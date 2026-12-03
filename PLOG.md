@@ -11,3 +11,6 @@ Verified non-destructive Cloudflare config: existing official preview project bu
 
 ## 2026-12-03 | Phase 1 Launcher hostname
 Registered launcher.postlain.com for newly deployed Launcher Pages project and created proxied CNAME without changing existing apex, mail or other services. Pages deploy success verified; custom-domain validation was pending. Documentation/status update only.
+
+## 2026-12-03 | Authenticated developer preview distribution
+Replaced private GitHub release links with fail-closed R2 metadata and OIDC-authenticated publisher. Added signature/claim validation, immutable preview objects, checksum verification and tests. Migrated main Pages hostname in Cloudflare; R2 public hostname and binding require live confirmation. Updated shared ecosystem policies, build/deployment contract and accessibility disabled state. CI/upload outcome tracked separately in the launcher workflow; no stable, phone verification or production ID implied.

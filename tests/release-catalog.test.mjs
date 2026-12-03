@@ -1,53 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { selectRelease } from "../lib/release-catalog.mjs";
-
-const sha = "ee9a5dc8c030480a2557b9c14b9366f4bb605ccd0f938faccf4728da6fb6f89c";
-function release(overrides = {}) {
-  return {
-    tag_name: "postlain-dev-257b90bcce52",
-    prerelease: true, draft: false, published_at: "2026-12-03T09:43:08Z",
-    assets: [{
-      name: "app-debug.apk", label: "postlain-android-dev-arm64.apk",
-      state: "uploaded", size: 2641460, digest: "sha256:" + sha,
-      browser_download_url: "https://github.com/postlainmusic/postlain_launcher/releases/download/postlain-dev-257b90bcce52/app-debug.apk"
-    }], ...overrides
-  };
-}
-test("identifies actual published developer preview by asset label and verified digest", () => {
-  const item = selectRelease([release()]);
-  assert.equal(item.channel, "preview");
-  assert.equal(item.sha256, sha);
-  assert.equal(item.size_bytes, 2641460);
+import { validatePublicPreview, previewKey } from "../lib/release-catalog.mjs";
+const commit = "0123456789abcdef0123456789abcdef01234567";
+const hash = "ee9a5dc8c030480a2557b9c14b9366f4bb605ccd0f938faccf4728da6fb6f89c";
+const example = () => ({
+  schema: 1, platform: "android", abi: "arm64-v8a", channel: "preview",
+  signing: "debug", device_validated: false, app_id: "com.postlain.launcher.dev",
+  source_commit: commit, tag: "postlain-dev-0123456789ab", filename: "postlain-android-dev-arm64.apk",
+  sha256: hash, size_bytes: 2641460, published_at: "2026-12-03T09:43:08Z"
 });
-test("never interprets a debug preview as approved stable", () => {
-  const x = release({ tag_name: "postlain-stable-1.0.0", prerelease: false });
-  assert.equal(selectRelease([x]), null);
+test("verified preview metadata derives immutable public R2 URL", () => {
+  const r = validatePublicPreview(example());
+  assert.equal(r.version, "postlain-dev-0123456789ab");
+  assert.equal(r.download_url, "https://downloads.postlain.com/" + previewKey(commit));
+  assert.equal(r.sha256, hash);
 });
-test("fails closed on missing digest, wrong host, draft, invalid asset and unrecognized tags", () => {
-  for (const bad of [
-    release({ draft: true }),
-    release({ tag_name: "latest" }),
-    release({ assets: [ { ...release().assets[0], digest: null } ] }),
-    release({ assets: [ { ...release().assets[0], state: "new" } ] }),
-    release({ assets: [ { ...release().assets[0], browser_download_url: "https://evil.example/file.apk" } ] }),
-    release({ assets: [ { ...release().assets[0], size: 0 } ] })
-  ]) assert.equal(selectRelease([bad]), null);
-});
-test("stable requires explicit approval marker and proper stable artifact", () => {
-  const stable = release({
-    tag_name: "postlain-stable-1.0.0", prerelease: false, body: "POSTLAIN-STABLE-APPROVED: yes",
-    assets: [{
-      ...release().assets[0],
-      name: "postlain-android-stable-arm64.apk",
-      label: "postlain-android-stable-arm64.apk",
-      browser_download_url: "https://github.com/postlainmusic/postlain_launcher/releases/download/postlain-stable-1.0.0/postlain-android-stable-arm64.apk"
-    }]
-  });
-  assert.equal(selectRelease([release(), stable]).channel, "stable");
-});
-test("empty and malformed sources are unavailable", () => {
-  assert.equal(selectRelease(undefined), null);
-  assert.equal(selectRelease([]), null);
-  assert.equal(selectRelease([null]), null);
+test("rejects untrusted mode, source, hash, size and unsupported stable", () => {
+  for (const patch of [
+    { channel: "stable" }, { signing: "release" }, { device_validated: true },
+    { source_commit: "f".repeat(40) }, { sha256: "wrong" }, { size_bytes: 0 },
+    { size_bytes: 999999999 }, { filename: "app-debug.apk" }, { app_id: "other" },
+    { tag: "postlain-stable-1.0.0" }, { published_at: "invalid" }
+  ]) assert.equal(validatePublicPreview({ ...example(), ...patch }), null);
 });

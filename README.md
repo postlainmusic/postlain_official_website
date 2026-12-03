@@ -9,7 +9,7 @@ Official public website for the POSTLAIN ecosystem and verified software downloa
 - Hosting: Cloudflare Pages project `postlain-official-website` (GitHub integration when authorized).
 - Long-lived downloads: Cloudflare R2 bucket `postlain-official-downloads` (not reused from music or runtime data).
 - Developer builds are labelled **preview** until validated on hardware.
-- Download links are populated from actual public GitHub Release assets; never link users to expiring CI artifacts as permanent downloads.
+- Download links come from checksum-verified R2 objects published by an OIDC-authenticated GitHub Actions workflow; private GitHub Releases and expiring CI artifacts are never public download URLs.
 - Do not publish a file without a version, verified GitHub release and SHA-256 information.
 - Official site content can evolve without coupling to Launcher native code.
 
@@ -30,3 +30,6 @@ GitHub-connected Pages projects: `postlain-official-website` builds `dist/main`,
 
 ## Custom domain rollout
 `launcher.postlain.com` now has a Pages custom-domain registration and CNAME, but domain validation/certificate activation was still pending at last inspection. `postlain.com` remains on the legacy project. Preview Pages deployments for both site outputs succeeded at commit d450deda27158695bd561a6a7cdd2df58e41a012. HTTP runtime smoke tests not completed from the tools environment.
+
+## Current deployment state (2026-12-03)
+The custom domain postlain.com has been migrated to Cloudflare Pages project postlain-official-website with active Pages validation; launcher.postlain.com is active. The private GitHub repo cannot serve anonymous release assets. The verified release catalog now reads R2 and shows unavailable before successful publication. downloads.postlain.com may require final TLS activation and an actual uploaded APK. See docs/PHASE1_DEPLOYMENT.md. Previous staging descriptions above are historical and superseded by this section.
