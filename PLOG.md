@@ -23,3 +23,6 @@ Moved APK path under launcher.postlain.com and removed public R2 custom hostname
 
 ## 2026-12-03 | Ecosystem site editorial experience
 Replaced generic main-site hero/cards with a distinct four-scene brand journey, original P emblem, editorial white/dark transitions, bounded pointer parallax, scroll progress and reduced-motion support. No fictitious business claims, analytics, placeholder products or new dependencies; launcher download remains a separate independent surface. UI quality requires human mobile/desktop acceptance, not CI alone.
+
+## 2026-12-03 | Interactive Launcher browser console and distinct download terminal
+Replaced Launcher generic hero/card site with a keyboard/controller-navigable fullscreen concept: Home/Library/System/Download tiles, edge-push focus rail, working contextual Hub, true clock and semantic keyboard/controller behavior. Distinct technical Download layout retains the real authenticated release catalog, checksum and fail-closed state. Site labels the experience as a web concept and does not claim real game scanning or finished native UI. No new third-party dependencies.

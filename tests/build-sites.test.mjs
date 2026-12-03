@@ -16,5 +16,8 @@ test("independent website outputs include brand, security headers and correct ca
   }
   assert.match(readFileSync("dist/launcher/download/index.html", "utf8"), /id="apk-link"/);
   assert.match(readFileSync("dist/launcher/index.html", "utf8"), /launcher\.postlain\.com/);
+  assert.ok(existsSync("dist/launcher/assets/console.js"));
+  assert.match(readFileSync("dist/launcher/index.html", "utf8"), /id="rail"/);
+  assert.match(readFileSync("dist/launcher/download/index.html", "utf8"), /id="release-sha"/);
   assert.match(readFileSync("dist/main/index.html", "utf8"), /postlain\.com/);
 });
