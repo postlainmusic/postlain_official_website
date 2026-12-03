@@ -41,3 +41,13 @@ test("Launcher HTML is styled without any external CSS request, with strict CSP 
   const main = readFileSync("dist/main/index.html", "utf8");
   assert.match(main, /ecosystem\.css/);
 });
+
+test("mobile and compact landscape console layouts avoid absolute overlap", () => {
+  const css = readFileSync("sites/launcher/assets/launcher.css", "utf8");
+  assert.match(css, /Responsive console: mobile content stays in normal flow/);
+  assert.match(css, /@media \(max-width:640px\)/);
+  assert.match(css, /\.console-stage\{display:flex;flex-direction:column/);
+  assert.match(css, /\.rail-zone\{position:relative/);
+  assert.match(css, /@media \(min-width:641px\) and \(max-height:500px\)/);
+  assert.match(css, /\.console-stage\{height:100svh;min-height:0\}/);
+});
