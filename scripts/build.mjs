@@ -20,6 +20,7 @@ function buildMain() {
                       "assets/site.css", "assets/site.js", "assets/brand-p.png"]) {
     copy(file, "dist/main/" + file);
   }
+  for (const [from, to] of [["sites/id/index.html", "id/index.html"], ["assets/id.css", "assets/id.css"], ["assets/id.js", "assets/id.js"]]) copy(from, "dist/main/" + to);
   console.log("Built dist/main from existing official site");
 }
 function buildLauncher() {

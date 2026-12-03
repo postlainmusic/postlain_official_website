@@ -17,3 +17,6 @@ Replaced private GitHub release links with fail-closed R2 metadata and OIDC-auth
 
 ## 2026-12-03 | Verified Phase 1 deployment and clean-slate results
 Official apex/www/launcher Pages custom domains active, R2 downloads domain active, both Pages builds and five Node tests successful. Authenticated Android CI published first SHA-256-verified preview to R2 and latest pointer. Old POSTLAIN Workers/Pages/KV cleared with unrelated projects protected. Free verified-only Email Sending configured but live test send returned 409 not-ready. Actual public browser GET and device tests remain unverified. Full evidence in docs/PHASE1_DEPLOYMENT.md.
+
+## 2026-12-03 | Canonical APK path and POSTLAIN ID backend
+Moved APK path under launcher.postlain.com and removed public R2 custom hostname. Added Google OIDC + D1 account/session foundation with issuer/signature/state/PKCE checks and conditional username. Google Client Secret and live OAuth callback remain owner gates. Native KL7, online browser acceptance and website redesign not completed.

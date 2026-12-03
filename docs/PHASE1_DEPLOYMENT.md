@@ -29,3 +29,6 @@ Phase 1 missing: real Google OAuth identity provider and recovery flows; issuer-
 - Canonical site is `https://launcher.postlain.com/download`; the immutable artifact download path is `https://launcher.postlain.com/download/android/<source-sha12>.apk` served from the private R2 binding through Pages Functions. The formerly public custom R2 hostname must be removed only after new Pages deployment succeeds.
 - Client releases validation allows only the known same-origin URL form. The route reads only the trusted R2 pointer, derives the immutable key, checks object SHA/size metadata, and streams bytes. It does not permit arbitrary R2 key access or pretend the debug preview is stable.
 - Real-device download and installation still require acceptance; CI checks are not a substitute.
+
+## POSTLAIN ID milestone, 2026-12-03
+Central Google OIDC endpoint and account page implemented on postlain.com; see docs/PHASE1_IDENTITY.md. Production Client Secret and Google redirect URI registration still pending. No live OAuth success claimed.
