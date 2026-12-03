@@ -32,7 +32,7 @@
   .console-home{height:100svh;overflow:hidden}
   .console-bar{min-height:58px;padding-top:9px;padding-bottom:9px}
   .console-stage{height:100svh;min-height:0}
-  .hero-copy{top:22%;left:4%;width:48%}
+  .hero-copy{top:15%;left:4%;width:48%}
   .hero-copy h1{font-size:clamp(30px,5vw,49px);margin:10px 0}
   .hero-copy>p:not(.focus-index):not(.hint-line){font-size:12px;line-height:1.35;max-width:340px}
   .focus-index{font-size:9px}
