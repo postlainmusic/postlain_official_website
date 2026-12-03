@@ -20,3 +20,7 @@ No live billing, auth, R2 upload, API secrets, donations or admin service in Pha
 - New `postlain-launcher-web` Pages project created from same GitHub repository/main, independently building `node scripts/build.mjs launcher` -> `dist/launcher`; no launcher custom hostname attached.
 - These non-destructive staging changes do not prove that latest builds passed or `/api/releases` is reachable. Inspect actual Pages deployment jobs and smoke-test both before attaching DNS.
 - Existing `postlain.com` still points to the historical `postlain` Pages project, and legacy Pages/Workers/email/R2 are untouched.
+
+## Launcher custom hostname registration
+- Pages domain `launcher.postlain.com` registered against `postlain-launcher-web` and Cloudflare DNS CNAME created (`launcher.postlain.com` -> `postlain-launcher-web.pages.dev`, proxied). Status observed `pending`; certificate and end-to-end HTTP validation remain open.
+- Legacy apex `postlain.com` retains its existing Pages project. No Workers, Pages, R2, mailbox or old DNS were deleted.

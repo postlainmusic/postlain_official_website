@@ -27,3 +27,6 @@ No API tokens or signing keys belong in this repository. HTTPS only, no third-pa
 ## Staging Pages configuration verified (2026-12-03)
 
 GitHub-connected Pages projects: `postlain-official-website` builds `dist/main`, `postlain-launcher-web` builds `dist/launcher`. Custom domains are NOT attached to the new projects. Deploy success and runtime checks must be verified separately; `postlain.com` still targets the legacy site.
+
+## Custom domain rollout
+`launcher.postlain.com` now has a Pages custom-domain registration and CNAME, but domain validation/certificate activation was still pending at last inspection. `postlain.com` remains on the legacy project. Preview Pages deployments for both site outputs succeeded at commit d450deda27158695bd561a6a7cdd2df58e41a012. HTTP runtime smoke tests not completed from the tools environment.

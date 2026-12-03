@@ -8,3 +8,6 @@ Split deployable static outputs for official main and Launcher public website/do
 
 ## 2026-12-03 | Phase 1 independent Pages staging
 Verified non-destructive Cloudflare config: existing official preview project builds dist/main, newly created Launcher preview project builds dist/launcher from this monorepo. Commit updates deployment instructions and triggers staging build. No apex, launcher DNS or email changes; build/runtime status checked separately.
+
+## 2026-12-03 | Phase 1 Launcher hostname
+Registered launcher.postlain.com for newly deployed Launcher Pages project and created proxied CNAME without changing existing apex, mail or other services. Pages deploy success verified; custom-domain validation was pending. Documentation/status update only.
