@@ -47,7 +47,7 @@ function inlineLauncherStyles() {
   if (headers.split(policy).length !== 2) throw new Error("Unexpected Pages CSS CSP");
   writeFileSync(headersFile, headers.replace(policy,
     "style-src 'self' 'sha256-" + hash + "';") +
-    "\n/index.html\n  Cache-Control: no-cache\n/download/index.html\n  Cache-Control: no-cache\n");
+    "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/download/\n  Cache-Control: no-cache\n/download/index.html\n  Cache-Control: no-cache\n");
 }
 
 function buildLauncher() {
