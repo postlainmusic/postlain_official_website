@@ -14,3 +14,6 @@ Registered launcher.postlain.com for newly deployed Launcher Pages project and c
 
 ## 2026-12-03 | Authenticated developer preview distribution
 Replaced private GitHub release links with fail-closed R2 metadata and OIDC-authenticated publisher. Added signature/claim validation, immutable preview objects, checksum verification and tests. Migrated main Pages hostname in Cloudflare; R2 public hostname and binding require live confirmation. Updated shared ecosystem policies, build/deployment contract and accessibility disabled state. CI/upload outcome tracked separately in the launcher workflow; no stable, phone verification or production ID implied.
+
+## 2026-12-03 | Verified Phase 1 deployment and clean-slate results
+Official apex/www/launcher Pages custom domains active, R2 downloads domain active, both Pages builds and five Node tests successful. Authenticated Android CI published first SHA-256-verified preview to R2 and latest pointer. Old POSTLAIN Workers/Pages/KV cleared with unrelated projects protected. Free verified-only Email Sending configured but live test send returned 409 not-ready. Actual public browser GET and device tests remain unverified. Full evidence in docs/PHASE1_DEPLOYMENT.md.
