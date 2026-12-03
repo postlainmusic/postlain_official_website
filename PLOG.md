@@ -35,3 +35,6 @@ User screenshot showed functioning JavaScript clock but absent CSS; production n
 
 ## 2026-12-03 | KL7 viewport overflow regression
 Screenshot from physical Android Chrome demonstrated page-level horizontal viewport scrolling despite previous synthetic screenshots. Constrained root/body/console and background floor widths, isolated rail overflow and removed initial auto edgePush, preserving controller-triggered edge-push. Added guard test for initial focus. Browser/physical device follow-up required.
+
+## 2026-12-03 | Download SSR and KL7 navigation correctness
+Added read-only Pages Function at /download/ that reads R2 verified latest pointer, renders a safe APK link, SHA256, version directly into HTML before browser JavaScript. Client JS keeps the server link if fetch fails; no fake latest or exposed storage. Existing /api/releases remains for programmatic clients. Added SSR tests and retain JS progressive enhancement. Browser/physical phone verification still required.

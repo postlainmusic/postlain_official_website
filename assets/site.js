@@ -15,7 +15,8 @@
     version.textContent = "Not published";
     sha.textContent = "Unavailable";
   }
-  unavailable("Checking for the newest verified developer preview…");
+  const serverVerified = link.hasAttribute("href") && /^https:\/\/launcher\.postlain\.com\/download\/android\/[a-f0-9]{12}\.apk$/.test(link.getAttribute("href") || "");
+  if (!serverVerified) unavailable("Checking for the newest verified developer preview…");
   const abort = new AbortController();
   const timeout = setTimeout(() => abort.abort(), 9000);
   fetch("/api/releases", { signal: abort.signal, headers: { Accept: "application/json" } })
@@ -39,6 +40,6 @@
       const pill = document.getElementById("release-channel");
       if (pill) pill.textContent = "DEVELOPER PREVIEW";
     })
-    .catch(function () { unavailable("Download metadata temporarily unavailable. Try again later."); })
+    .catch(function () { if (!serverVerified) unavailable("Download metadata temporarily unavailable. Try again later."); })
     .finally(function () { clearTimeout(timeout); });
 }());
