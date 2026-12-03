@@ -20,3 +20,6 @@ Official apex/www/launcher Pages custom domains active, R2 downloads domain acti
 
 ## 2026-12-03 | Canonical APK path and POSTLAIN ID backend
 Moved APK path under launcher.postlain.com and removed public R2 custom hostname. Added Google OIDC + D1 account/session foundation with issuer/signature/state/PKCE checks and conditional username. Google Client Secret and live OAuth callback remain owner gates. Native KL7, online browser acceptance and website redesign not completed.
+
+## 2026-12-03 | Ecosystem site editorial experience
+Replaced generic main-site hero/cards with a distinct four-scene brand journey, original P emblem, editorial white/dark transitions, bounded pointer parallax, scroll progress and reduced-motion support. No fictitious business claims, analytics, placeholder products or new dependencies; launcher download remains a separate independent surface. UI quality requires human mobile/desktop acceptance, not CI alone.
