@@ -1,5 +1,5 @@
 import { RELEASE_POINTER, previewKey, RELEASE_FILENAME, validatePublicPreview } from "../../../lib/release-catalog.mjs";
-const SHA12 = /^[0-9a-f]{12}\\.apk$/;
+const SHA12 = /^[0-9a-f]{12}\.apk$/;
 const headers = { "cache-control": "no-store", "x-content-type-options": "nosniff" };
 export async function onRequestGet({ params, env }) {
   if (!SHA12.test(params.id || "")) return new Response("Not found", { status: 404, headers });
