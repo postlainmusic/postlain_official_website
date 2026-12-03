@@ -56,7 +56,6 @@ function buildLauncher() {
     ["sites/launcher/index.html", "index.html"],
     ["sites/launcher/download/index.html", "download/index.html"],
     ["sites/launcher/assets/launcher.css", "assets/launcher.css"],
-    ["sites/launcher/assets/console.js", "assets/console.js"],
     ["assets/site.css", "assets/site.css"],
     ["assets/site.js", "assets/site.js"],
     ["assets/brand-p.png", "assets/brand-p.png"],

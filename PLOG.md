@@ -38,3 +38,6 @@ Screenshot from physical Android Chrome demonstrated page-level horizontal viewp
 
 ## 2026-12-03 | Download SSR and KL7 navigation correctness
 Added read-only Pages Function at /download/ that reads R2 verified latest pointer, renders a safe APK link, SHA256, version directly into HTML before browser JavaScript. Client JS keeps the server link if fetch fails; no fake latest or exposed storage. Existing /api/releases remains for programmatic clients. Added SSR tests and retain JS progressive enhancement. Browser/physical phone verification still required.
+
+## 2026-12-03 | Correct website roles and Launcher product focus
+Replaced the misleading interactive browser Console with a truthful native product introduction, keeping verified APK distribution under launcher.postlain.com/download. Updated mobile responsive styling, build checks, and isolated website shell assets. Main postlain.com now introduces the separate LOSTPAIN initiative without activating an unverified donation destination. Native APK source and public release pointer unchanged. Browser acceptance requires follow-up.
