@@ -32,7 +32,7 @@ function buildMain() {
  */
 function inlineLauncherStyles() {
   const css = readFileSync(join(root, "dist/launcher/assets/launcher.css"), "utf8");
-  if (css.length < 5000 || /<\\/style/i.test(css)) throw new Error("Unsafe or empty Launcher stylesheet");
+  if (css.length < 5000 || css.toLowerCase().includes("</style")) throw new Error("Unsafe or empty Launcher stylesheet");
   const link = '<link rel="stylesheet" href="/assets/launcher.css">';
   const hash = createHash("sha256").update(css, "utf8").digest("base64");
   for (const htmlPath of ["index.html", "download/index.html"]) {
