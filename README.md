@@ -15,3 +15,11 @@ Official public website for the POSTLAIN ecosystem and verified software downloa
 
 ## Security / release
 No API tokens or signing keys belong in this repository. HTTPS only, no third-party trackers. Never automatically redirect visitors to unsigned or unverified binaries. Release hashes should come from the actual packaged APK, not the ZIP artifact.
+
+## Phase 1 source deliverables (not live deployment)
+
+- Ecosystem build: `node scripts/build.mjs main` -> `dist/main`.
+- Independent Launcher build: `node scripts/build.mjs launcher` -> `dist/launcher`, includes `/download`.
+- Tests: `node --test tests/*.test.mjs`. Requires Node.js 22+; no third-party npm dependencies.
+- Release selection: `lib/release-catalog.mjs`, shared Pages Functions endpoint `/api/releases`, explicit debug preview; stable is blocked without manual approval metadata and validated asset.
+- See [Phase 1 deployment contract](docs/PHASE1_DEPLOYMENT.md) for Cloudflare configuration; no claim of created/deployed projects or signed stable artifacts.
