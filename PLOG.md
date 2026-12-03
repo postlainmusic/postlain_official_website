@@ -41,3 +41,6 @@ Added read-only Pages Function at /download/ that reads R2 verified latest point
 
 ## 2026-12-03 | Correct website roles and Launcher product focus
 Replaced the misleading interactive browser Console with a truthful native product introduction, keeping verified APK distribution under launcher.postlain.com/download. Updated mobile responsive styling, build checks, and isolated website shell assets. Main postlain.com now introduces the separate LOSTPAIN initiative without activating an unverified donation destination. Native APK source and public release pointer unchanged. Browser acceptance requires follow-up.
+
+## 2026-12-03 | POSTLAIN ID device registry foundation
+Added D1 migration for one pseudonymous installation hash per account/platform, authenticated same-origin GET/POST device API, strict conflict (no silent device transfer), test fixtures and docs. Cloudflare schema applied with pre-migration Time Travel bookmark. Native login and provider/possession verification are not claimed; restore proof requires separate non-production drill.

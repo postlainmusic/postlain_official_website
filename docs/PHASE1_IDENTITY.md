@@ -11,3 +11,9 @@ Cloudflare D1 database postlain-identity-dev holds users, one-use OAuth state an
 Out of scope and not yet working: native login, device registry, offline entitlement, password set/change, phone verification, Admin recovery, rate limits, operational usage monitoring, full recovery drills and end-to-end Google consent test. No public signup is claimed until Google login works.
 
 D1 free plan enforces daily cap by failing excess operations, rather than enabling paid overage automatically. No SMS, paid Google API or billing enabled.
+
+## Account-bound device registry foundation (2026-12-03)
+- D1 migration `0002_postlain_devices.sql` adds one registered pseudonymous installation hash per account and platform, with no raw hardware/device IDs.
+- GET/POST `/api/devices` is strictly POSTLAIN apex host + existing same-origin authenticated web session for changes, stores only lower-case SHA-256-formatted installation hashes and optional labels; one enrollment per platform, no silent transfer or cross-account takeover.
+- Developer tests exercise binding, idempotence, invalid origins and conflict. This is NOT Android native account authentication, cryptographic possession proof, QR transfer, revocation or a complete commercial entitlement issuer. Google login live and native enrollment remain gates.
+- The Cloudflare D1 migration was applied after recording a Time Travel bookmark; a full restore drill is still outstanding.
