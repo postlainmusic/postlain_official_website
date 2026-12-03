@@ -24,3 +24,8 @@ Phase 1 missing: real Google OAuth identity provider and recovery flows; issuer-
 - Obsolete POSTLAIN Pages/Workers/KV explicitly approved for disposal were deleted. Unrelated chess, music, personal portfolio, tunnels, Email Routing and registered domain remain.
 - Email Sending has been enabled for `postlain.com` in Cloudflare Free verified-recipient-only mode and DNS reports ready; initial test sends returned `409 sending_not_ready`. Do not claim outbound delivery or arbitrary-recipient OTP works. No paid sending activated.
 - Shared ecosystem blueprint policy updated byte-for-byte with Launcher repo; Commercial release channels/12-version retention are deferred to owner-approved commercial mode.
+
+## Download path migration (2026-12-03)
+- Canonical site is `https://launcher.postlain.com/download`; the immutable artifact download path is `https://launcher.postlain.com/download/android/<source-sha12>.apk` served from the private R2 binding through Pages Functions. The formerly public custom R2 hostname must be removed only after new Pages deployment succeeds.
+- Client releases validation allows only the known same-origin URL form. The route reads only the trusted R2 pointer, derives the immutable key, checks object SHA/size metadata, and streams bytes. It does not permit arbitrary R2 key access or pretend the debug preview is stable.
+- Real-device download and installation still require acceptance; CI checks are not a substitute.

@@ -9,10 +9,10 @@ const example = () => ({
   source_commit: commit, tag: "postlain-dev-0123456789ab", filename: "postlain-android-dev-arm64.apk",
   sha256: hash, size_bytes: 2641460, published_at: "2026-12-03T09:43:08Z"
 });
-test("verified preview metadata derives immutable public R2 URL", () => {
+test("verified preview metadata derives same-origin download route", () => {
   const r = validatePublicPreview(example());
   assert.equal(r.version, "postlain-dev-0123456789ab");
-  assert.equal(r.download_url, "https://downloads.postlain.com/" + previewKey(commit));
+  assert.equal(r.download_url, "https://launcher.postlain.com/download/android/" + commit.slice(0, 12) + ".apk");
   assert.equal(r.sha256, hash);
 });
 test("rejects untrusted mode, source, hash, size and unsupported stable", () => {
