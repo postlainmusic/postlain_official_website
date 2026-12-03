@@ -32,3 +32,6 @@ Phase 1 missing: real Google OAuth identity provider and recovery flows; issuer-
 
 ## POSTLAIN ID milestone, 2026-12-03
 Central Google OIDC endpoint and account page implemented on postlain.com; see docs/PHASE1_IDENTITY.md. Production Client Secret and Google redirect URI registration still pending. No live OAuth success claimed.
+
+## Immutable release link fix (2026-12-03)
+APK links now identify an immutable 12-hex source commit and serve only the fixed, authenticated-publisher R2 object path, validating its full 40-hex source_commit metadata, SHA-256 and size. Older retained APK URLs remain accessible after a newer preview is published. HEAD metadata is supported; arbitrary bucket keys are not. This does not replace actual browser download/device acceptance, and retention/restore lifecycle is still a separate test gate.

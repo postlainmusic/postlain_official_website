@@ -1,10 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { onRequestGet } from "../functions/download/android/[id].js";
-const commit = "0123456789abcdef0123456789abcdef01234567";
-const sha256 = "ee9a5dc8c030480a2557b9c14b9366f4bb605ccd0f938faccf4728da6fb6f89c";
-const record = { schema:1, platform:"android", abi:"arm64-v8a", channel:"preview", signing:"debug", device_validated:false, app_id:"com.postlain.launcher.dev", source_commit:commit, tag:"postlain-dev-"+commit.slice(0,12), filename:"postlain-android-dev-arm64.apk", sha256, size_bytes:2641460, published_at:"2026-12-03T09:43:08Z" };
-const env = { POSTLAIN_RELEASES: { async get(key) { if(key==="latest/android-arm64.json")return {json:async()=>record}; if(key.includes("/preview/"))return{size:2641460,customMetadata:{sha256},body:new Uint8Array([1,2,3])}; return null; } } };
-test("rejects untrusted artifact IDs",async()=>{const r=await onRequestGet({params:{id:"../../latest.json"},env});assert.equal(r.status,404);});
-test("serves verified current artifact only",async()=>{const r=await onRequestGet({params:{id:commit.slice(0,12)+".apk"},env});assert.equal(r.status,200);assert.equal(r.headers.get("x-postlain-sha256"),sha256);assert.equal(r.headers.get("content-type"),"application/vnd.android.package-archive");const wrong=await onRequestGet({params:{id:"bbbbbbbbbbbb.apk"},env});assert.equal(wrong.status,404);});
-test("fails closed when metadata mismatches",async()=>{const r=await onRequestGet({params:{id:commit.slice(0,12)+".apk"},env:{POSTLAIN_RELEASES:{...env.POSTLAIN_RELEASES,async get(key){if(key.startsWith("latest"))return{json:async()=>record};return{size:3,customMetadata:{sha256},body:new Uint8Array([1])};}}}});assert.equal(r.status,503);});
+import {onRequestGet,onRequestHead} from "../functions/download/android/[id].js";
+const current="9a0915347108023945a97c1721a9b1c420d8ad21";
+const prior="6dc757b5f1cfc2f7f8626e241ce95e54a99c36b3";
+const sha256="a93054f6ca702d4627d6f70aa647d0a352bbfa68d30bb36f14534cc59208e81a";
+const object=commit=>({size:2658852,customMetadata:{sha256,source_commit:commit},body:new Uint8Array([1,2,3])});
+const env={POSTLAIN_RELEASES:{async get(key){if(key.includes(current.slice(0,12)))return object(current);if(key.includes(prior.slice(0,12)))return object(prior);return null;},async head(key){return this.get(key);}}};
+test("rejects traversal and unsupported artifact IDs",async()=>{
+ for(const id of ["../../latest.json","123456789012.zip","AAAAAAAAAAAA.apk","123.apk"]){const r=await onRequestGet({params:{id},env});assert.equal(r.status,404);}
+});
+test("serves verified immutable current and retained old artifacts",async()=>{
+ for(const commit of [current,prior]){const id=commit.slice(0,12)+".apk";
+  const r=await onRequestGet({params:{id},env});assert.equal(r.status,200);
+  assert.equal(r.headers.get("x-postlain-sha256"),sha256);
+  assert.match(r.headers.get("cache-control"),/immutable/);
+  const h=await onRequestHead({params:{id},env});assert.equal(h.status,200);
+  assert.equal(h.headers.get("content-length"),"2658852");
+ }
+});
+test("fails closed on metadata mismatch or missing bytes",async()=>{
+ const wrong={POSTLAIN_RELEASES:{get:async()=>object(prior),head:async()=>object(prior)}};
+ const r=await onRequestGet({params:{id:current.slice(0,12)+".apk"},env:wrong});assert.equal(r.status,404);
+ const missing={POSTLAIN_RELEASES:{get:async()=>null,head:async()=>null}};
+ assert.equal((await onRequestGet({params:{id:current.slice(0,12)+".apk"},env:missing})).status,404);
+});

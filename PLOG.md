@@ -26,3 +26,6 @@ Replaced generic main-site hero/cards with a distinct four-scene brand journey, 
 
 ## 2026-12-03 | Interactive Launcher browser console and distinct download terminal
 Replaced Launcher generic hero/card site with a keyboard/controller-navigable fullscreen concept: Home/Library/System/Download tiles, edge-push focus rail, working contextual Hub, true clock and semantic keyboard/controller behavior. Distinct technical Download layout retains the real authenticated release catalog, checksum and fail-closed state. Site labels the experience as a web concept and does not claim real game scanning or finished native UI. No new third-party dependencies.
+
+## 2026-12-03 | Immutable APK rollback-link correctness
+Fixed R2 private Pages download Function to serve verified old and latest release-specific APK by immutable commit hash, with HEAD support and safety checks; stopped gating old files on latest pointer. Added tests for old/new links and metadata mismatch. Requires live public HTTP and KL7 installation acceptance.
