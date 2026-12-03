@@ -32,3 +32,6 @@ Fixed R2 private Pages download Function to serve verified old and latest releas
 
 ## 2026-12-03 | Fix unstyled Launcher in mobile Chrome
 User screenshot showed functioning JavaScript clock but absent CSS; production network status could not be independently inspected from this runtime. Build now inlines the full original Launcher stylesheet into both Launcher HTML entrypoints, with an exact SHA-256 Content Security Policy hash and no `unsafe-inline`. Added build-time fail-closed validation and tests proving each output is fully styled without a separate CSS request. Other websites, account/OAuth, R2 and APK workflow are untouched. External mobile browser acceptance remains mandatory.
+
+## 2026-12-03 | KL7 viewport overflow regression
+Screenshot from physical Android Chrome demonstrated page-level horizontal viewport scrolling despite previous synthetic screenshots. Constrained root/body/console and background floor widths, isolated rail overflow and removed initial auto edgePush, preserving controller-triggered edge-push. Added guard test for initial focus. Browser/physical device follow-up required.

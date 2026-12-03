@@ -51,3 +51,11 @@ test("mobile and compact landscape console layouts avoid absolute overlap", () =
   assert.match(css, /@media \(min-width:641px\) and \(max-height:500px\)/);
   assert.match(css, /\.console-stage\{height:100svh;min-height:0\}/);
 });
+
+test("mobile viewport and focus rail never move the whole page horizontally", () => {
+ const css=readFileSync("sites/launcher/assets/launcher.css","utf8");
+ const js=readFileSync("sites/launcher/assets/console.js","utf8");
+ assert.match(css,/html,body\{max-width:100%;overflow-x:clip\}/);
+ assert.match(css,/\.rail-zone\{min-width:0;max-width:100%;overflow:hidden\}/);
+ assert.match(js,/if\(focus\)edgePush\(tiles\[current\]\)/);
+});
