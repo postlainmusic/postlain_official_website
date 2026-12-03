@@ -1,4 +1,4 @@
-# Phase 1 deployment contract (GitHub source, NOT deployed infrastructure)
+# Phase 1 deployment contract (source + staging Pages projects)
 
 The two deploy targets share one public repository but have independent build outputs.
 
@@ -14,3 +14,9 @@ Release algorithm: public releases from postlainmusic/postlain_launcher are filt
 Test locally with \`node --test tests/*.test.mjs\` and \`node scripts/build.mjs all\`. Before going live verify CSP, accessibility, mobile layout, routing /download, a real /api/releases response, integrity checks, HTTPS and actual DNS. No automation or CI was created in the website repo.
 
 No live billing, auth, R2 upload, API secrets, donations or admin service in Phase 1 static site. POSTLAIN ID and entitlement contracts will be implemented separately from public download. Preserve the existing deployed portfolio until the new site is verified.
+
+## Verified Cloudflare staging configuration, 2026-12-03
+- Existing `postlain-official-website` Pages project build config changed to `node scripts/build.mjs main` -> `dist/main`; no apex custom domain switched.
+- New `postlain-launcher-web` Pages project created from same GitHub repository/main, independently building `node scripts/build.mjs launcher` -> `dist/launcher`; no launcher custom hostname attached.
+- These non-destructive staging changes do not prove that latest builds passed or `/api/releases` is reachable. Inspect actual Pages deployment jobs and smoke-test both before attaching DNS.
+- Existing `postlain.com` still points to the historical `postlain` Pages project, and legacy Pages/Workers/email/R2 are untouched.

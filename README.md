@@ -23,3 +23,7 @@ No API tokens or signing keys belong in this repository. HTTPS only, no third-pa
 - Tests: `node --test tests/*.test.mjs`. Requires Node.js 22+; no third-party npm dependencies.
 - Release selection: `lib/release-catalog.mjs`, shared Pages Functions endpoint `/api/releases`, explicit debug preview; stable is blocked without manual approval metadata and validated asset.
 - See [Phase 1 deployment contract](docs/PHASE1_DEPLOYMENT.md) for Cloudflare configuration; no claim of created/deployed projects or signed stable artifacts.
+
+## Staging Pages configuration verified (2026-12-03)
+
+GitHub-connected Pages projects: `postlain-official-website` builds `dist/main`, `postlain-launcher-web` builds `dist/launcher`. Custom domains are NOT attached to the new projects. Deploy success and runtime checks must be verified separately; `postlain.com` still targets the legacy site.

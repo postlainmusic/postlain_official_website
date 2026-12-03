@@ -5,3 +5,6 @@ Added shared ecosystem specification and documentation map. Documentation only; 
 
 ## 2026-12-03 | Phase 1 web source foundations
 Split deployable static outputs for official main and Launcher public website/download; reuse brand asset, release metadata selector and Pages function. Fixed real GitHub developer APK asset-name mismatch, made stable fail closed, added Node tests and build command plus deployment contract. Documentation and web-only change; Cloudflare deployment, real domain and runtime checks: NOT RUN.
+
+## 2026-12-03 | Phase 1 independent Pages staging
+Verified non-destructive Cloudflare config: existing official preview project builds dist/main, newly created Launcher preview project builds dist/launcher from this monorepo. Commit updates deployment instructions and triggers staging build. No apex, launcher DNS or email changes; build/runtime status checked separately.
