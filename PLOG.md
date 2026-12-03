@@ -29,3 +29,6 @@ Replaced Launcher generic hero/card site with a keyboard/controller-navigable fu
 
 ## 2026-12-03 | Immutable APK rollback-link correctness
 Fixed R2 private Pages download Function to serve verified old and latest release-specific APK by immutable commit hash, with HEAD support and safety checks; stopped gating old files on latest pointer. Added tests for old/new links and metadata mismatch. Requires live public HTTP and KL7 installation acceptance.
+
+## 2026-12-03 | Fix unstyled Launcher in mobile Chrome
+User screenshot showed functioning JavaScript clock but absent CSS; production network status could not be independently inspected from this runtime. Build now inlines the full original Launcher stylesheet into both Launcher HTML entrypoints, with an exact SHA-256 Content Security Policy hash and no `unsafe-inline`. Added build-time fail-closed validation and tests proving each output is fully styled without a separate CSS request. Other websites, account/OAuth, R2 and APK workflow are untouched. External mobile browser acceptance remains mandatory.

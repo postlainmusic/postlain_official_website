@@ -21,3 +21,23 @@ test("independent website outputs include brand, security headers and correct ca
   assert.match(readFileSync("dist/launcher/download/index.html", "utf8"), /id="release-sha"/);
   assert.match(readFileSync("dist/main/index.html", "utf8"), /postlain\.com/);
 });
+
+test("Launcher HTML is styled without any external CSS request, with strict CSP hashes", () => {
+  execFileSync(process.execPath, ["scripts/build.mjs", "launcher"], { stdio: "pipe" });
+  const css = readFileSync("dist/launcher/assets/launcher.css", "utf8");
+  const hash = createHash("sha256").update(css).digest("base64");
+  const headers = readFileSync("dist/launcher/_headers", "utf8");
+  assert.match(headers, /Content-Security-Policy:/);
+  assert.ok(headers.includes("style-src 'self' 'sha256-" + hash + "';"));
+  assert.ok(!headers.includes("'unsafe-inline'"));
+  assert.match(headers, /\/index\.html\n  Cache-Control: no-cache/);
+  for (const path of ["index.html", "download/index.html"]) {
+    const html = readFileSync("dist/launcher/" + path, "utf8");
+    assert.ok(html.includes("<style>" + css + "</style>"), path + " missing CSS");
+    assert.ok(!html.includes('rel="stylesheet"'), path + " unexpectedly depends on CSS network");
+    assert.match(html, /background:/);
+    assert.match(html, /\.console-bar\{/);
+  }
+  const main = readFileSync("dist/main/index.html", "utf8");
+  assert.match(main, /ecosystem\.css/);
+});
