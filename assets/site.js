@@ -26,7 +26,7 @@
     .then(function (item) {
       const trusted = item && item.available && item.channel === "preview" && item.signing === "debug" &&
         item.device_validated === false &&
-        /^https:\/\/downloads\.postlain\.com\/android\/preview\/postlain-dev-[a-f0-9]{12}\/postlain-android-dev-arm64\.apk$/.test(item.download_url || "") &&
+        /^https:\/\/launcher\.postlain\.com\/download\/android\/[a-f0-9]{12}\.apk$/.test(item.download_url || "") &&
         /^[a-f0-9]{64}$/.test(item.sha256 || "") && item.size_bytes > 1024;
       if (!trusted) return unavailable();
       link.href = item.download_url;
