@@ -1,17 +1,21 @@
-import {android,objectKey,fileId,filename,verifiedBytes,currentRelease} from "../../../lib/qualified-android.mjs";
-async function serveSigned(env,head){
+import {android,objectKey,fileId,filename,verifiedBytes,previous,previousKey} from "../../../lib/qualified-android.mjs";
+async function serveSigned(env,head,legacy=false){
   try {
-    const release=await currentRelease(env.POSTLAIN_RELEASES);
-    if(!release)return failure(503,"Download unavailable");
-    const bytes=head?null:await verifiedBytes(await env.POSTLAIN_RELEASES.get(objectKey),android);
+    const selected=legacy?previous:android;
+    const key=legacy?previousKey:objectKey;
+    const name=legacy?"POSTLAIN-Launcher-"+previous.version+".apk":filename;
+    const bucket=env.POSTLAIN_RELEASES;
+    const object=head?await bucket.head(key):await bucket.get(key);
+    if(!object||object.size!==selected.size_bytes)return failure(503,"Download unavailable");
+    const bytes=head?null:await verifiedBytes(object,selected);
     if(!head&&!bytes)return failure(503,"Download verification failed");
     return new Response(bytes,{headers:{
       "content-type":"application/vnd.android.package-archive",
-      "content-disposition":'attachment; filename="'+filename+'"',
-      "content-length":String(android.size_bytes),
+      "content-disposition":'attachment; filename="'+name+'"',
+      "content-length":String(selected.size_bytes),
       "cache-control":"public, max-age=31536000, immutable",
       "x-content-type-options":"nosniff",
-      "x-postlain-sha256":android.sha256
+      "x-postlain-sha256":selected.sha256
     }});
   } catch (_) {return failure(503,"Download unavailable");}
 }
@@ -43,6 +47,7 @@ function headers(object) {
 }
 export async function onRequestGet({params,env}) {
   if(params.id===fileId)return serveSigned(env,false);
+  if(params.id===previous.sha256+".apk")return serveSigned(env,false,true);
   const id=params.id || "";
   if (!RELEASE_ID.test(id)) return failure(404,"Not found");
   if (!env.POSTLAIN_RELEASES) return failure(503,"Unavailable");
@@ -54,6 +59,7 @@ export async function onRequestGet({params,env}) {
 }
 export async function onRequestHead({params,env}) {
   if(params.id===fileId)return serveSigned(env,true);
+  if(params.id===previous.sha256+".apk")return serveSigned(env,true,true);
   const id=params.id || "";
   if (!RELEASE_ID.test(id)) return failure(404,"Not found");
   if (!env.POSTLAIN_RELEASES) return failure(503,"Unavailable");

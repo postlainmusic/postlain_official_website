@@ -47,3 +47,6 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 
 ## 2026-12-17 | Launcher 1.0.149 web preview
 Release-signed package com.postlain.launcher for ARM64. GitHub Actions build 50028948901 and runtime qualification 50030558930 (identical application sources, emulator focus check adjusted). The server-rendered download page, JSON endpoint and GET/HEAD share one approved artifact. No OTA catalog change. Physical Google login is unverified.
+
+## Android 1.0.150 | Official distribution
+The Android page and release API select the production APK by digest. The previous 149 link remains readable. The startup links now resolve to dedicated service information and privacy pages. CI runs 50094144491 and 50094688978 cover Android qualification and production distribution respectively. Physical device validation and live Google account login remain unconfirmed.

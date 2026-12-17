@@ -9,7 +9,7 @@ Official public website for the POSTLAIN ecosystem and verified software downloa
 - Hosting: Cloudflare Pages project `postlain-official-website` (GitHub integration when authorized).
 - Long-lived downloads: Cloudflare R2 bucket `postlain-official-downloads` (not reused from music or runtime data).
 - Developer builds are labelled **preview** until validated on hardware.
-- Release-signed Android previews use the approved digest in `lib/qualified-android.mjs`. Legacy debug links still use the OIDC upload path. Never expose private GitHub links or expiring CI artifacts.
+- Signed Android releases use the approved digest in `lib/qualified-android.mjs`. Legacy debug links still use the OIDC upload path. Never expose private GitHub links or expiring CI artifacts.
 - Do not publish a file without a version, verified GitHub release and SHA-256 information.
 - Official site content can evolve without coupling to Launcher native code.
 
@@ -21,7 +21,7 @@ No API tokens or signing keys belong in this repository. HTTPS only, no third-pa
 - Ecosystem build: `node scripts/build.mjs main` -> `dist/main`.
 - Independent Launcher build: `node scripts/build.mjs launcher` -> `dist/launcher`, includes `/download`.
 - Tests: `node --test tests/*.test.mjs`. Requires Node.js 22+; no third-party npm dependencies.
-- Release selection: `lib/release-catalog.mjs`, shared Pages Functions endpoint `/api/releases`, explicit debug preview; stable is blocked without manual approval metadata and validated asset.
+- Release selection uses the approved entry in `lib/qualified-android.mjs` for the download route and `/api/releases`. The older debug API cannot select a stable release.
 - See [Phase 1 deployment contract](docs/PHASE1_DEPLOYMENT.md) for Cloudflare configuration; no claim of created/deployed projects or signed stable artifacts.
 
 ## Staging Pages configuration verified (2026-12-03)
@@ -34,6 +34,8 @@ GitHub-connected Pages projects: `postlain-official-website` builds `dist/main`,
 ## Current deployment state (2026-12-03)
 The custom domain postlain.com has been migrated to Cloudflare Pages project postlain-official-website with active Pages validation; launcher.postlain.com is active. The private GitHub repo cannot serve anonymous release assets. The verified release catalog now reads R2 and shows unavailable before successful publication. downloads.postlain.com may require final TLS activation and an actual uploaded APK. See docs/PHASE1_DEPLOYMENT.md. Previous staging descriptions above are historical and superseded by this section.
 
-## Signed Android web preview
+## Official Android distribution
 
-The launcher release workflow stages a signed APK under `web/android/<sha256>.apk` when both `[web-preview]` and `[apk-only]` are present. This leaves the OTA pointer unchanged. Before selecting a new build, match the commit, package, version, release certificate, byte size and digest to the workflow artifact and confirm that the Android runtime job passed on that commit. Update the approved record in `lib/qualified-android.mjs` and run `node --test tests/*.test.mjs`. The metadata API and download page share this record. GET checks the full digest before returning APK bytes. Roll back by restoring the previous approved record while its object is retained.
+The authorized Android release channel uses the same immutable R2 object as the signed OTA catalog. Match the package, version, commit, certificate, byte size and SHA-256 to the successful runtime and release jobs. Pin the record and stable object key in `lib/qualified-android.mjs`. Preserve the previous direct link. Run `node --test tests/*.test.mjs`, deploy and compare both download paths against the signed APK. Production GET verifies the digest before responding. An Android rollback requires a newer signed corrective build.
+
+Channel selection is separate from physical device validation. Keep `device_validated` false until physical evidence exists. This Android release does not enable paid services or change the Windows roadmap.

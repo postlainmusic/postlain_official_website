@@ -40,3 +40,12 @@ test("mobile website layout uses normal-flow sections and bounded grids",()=>{
   assert.match(css,/\.release-facts\{grid-template-columns:1fr/);
   assert.match(css,/\.marketing-copy\{width:100%/);
 });
+test("Android startup links resolve to distinct pages in the main build",()=>{
+  execFileSync(process.execPath,["scripts/build.mjs","main"],{stdio:"pipe"});
+  for(const page of ["terms","privacy"]){
+    const html=readFileSync("dist/main/"+page+"/index.html","utf8");
+    assert.ok(html.includes(page==="terms"?"Điều khoản sử dụng</h1>":"Quyền riêng tư</h1>"));
+    assert.ok(html.includes("mailto:contact@postlain.com"));
+    assert.ok(existsSync("dist/main/assets/launcher-info.css"));
+  }
+});

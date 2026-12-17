@@ -16,7 +16,7 @@
     sha.textContent = "Unavailable";
   }
   const serverVerified = link.hasAttribute("href") && /^https:\/\/launcher\.postlain\.com\/download\/android\/[a-f0-9]{64}\.apk$/.test(link.getAttribute("href") || "");
-  if (!serverVerified) unavailable("Checking for the newest verified developer preview…");
+  if (!serverVerified) unavailable("Checking for the verified Android release…");
   const abort = new AbortController();
   const timeout = setTimeout(() => abort.abort(), 9000);
   fetch("/api/releases", { signal: abort.signal, headers: { Accept: "application/json" } })
@@ -25,8 +25,8 @@
       return response.json();
     })
     .then(function (item) {
-      const trusted = item && item.available && item.channel === "preview" && item.signing === "release" && item.app_id === "com.postlain.launcher" &&
-        item.device_validated === false &&
+      const trusted = item && item.available && item.channel === "stable" && item.signing === "release" && item.app_id === "com.postlain.launcher" &&
+        item.platform === "android" && item.abi === "arm64-v8a" &&
         /^https:\/\/launcher\.postlain\.com\/download\/android\/[a-f0-9]{64}\.apk$/.test(item.download_url || "") &&
         /^[a-f0-9]{64}$/.test(item.sha256 || "") && item.download_url.endsWith("/"+item.sha256+".apk") && Number.isSafeInteger(item.size_bytes) && item.size_bytes > 1024 && item.size_bytes <= 33554432;
       if (!trusted) return unavailable();
@@ -38,7 +38,7 @@
       sha.textContent = item.sha256;
       link.title = "APK size: " + (item.size_bytes / 1048576).toFixed(2) + " MiB";
       const pill = document.getElementById("release-channel");
-      if (pill) pill.textContent = "DEVELOPER PREVIEW";
+      if (pill) pill.textContent = "STABLE · ANDROID";
     })
     .catch(function () { if (!serverVerified) unavailable("Download metadata temporarily unavailable. Try again later."); })
     .finally(function () { clearTimeout(timeout); });

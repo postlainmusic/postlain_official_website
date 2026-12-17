@@ -22,6 +22,8 @@ function buildMain() {
     copy(file, "dist/main/" + file);
   }
   for (const [from, to] of [["sites/id/index.html", "id/index.html"], ["assets/id.css", "assets/id.css"], ["assets/id.js", "assets/id.js"]]) copy(from, "dist/main/" + to);
+  for(const page of ["terms","privacy"]) copy("sites/"+page+"/index.html","dist/main/"+page+"/index.html");
+  copy("assets/launcher-info.css","dist/main/assets/launcher-info.css");
   console.log("Built dist/main from existing official site");
 }
 

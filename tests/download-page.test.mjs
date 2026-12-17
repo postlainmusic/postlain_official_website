@@ -10,13 +10,16 @@ const page=readFileSync("sites/launcher/download/index.html","utf8");
 const next=async()=>new Response(page,{headers:{"content-type":"text/html","content-length":String(page.length)}});
 const env={POSTLAIN_RELEASES:{head:async key=>key===objectKey?{size:android.size_bytes}:null}};
 const request=new Request("https://launcher.postlain.com/download/");
-test("the signed preview page, metadata and APK headers agree without JavaScript", async()=>{
+test("the signed release page, metadata and APK headers agree without JavaScript", async()=>{
  const result=await onRequestGet({request,env,next});
  assert.equal(result.status,200);
  const html=await result.text();
  const meta=await (await api({env})).json();
  assert.match(android.sha256,/^[a-f0-9]{64}$/);
  assert.ok(android.size_bytes>1024&&android.size_bytes<=33554432);
+ assert.equal(meta.channel,"stable");
+ assert.equal(meta.device_validated,false);
+ assert.equal(objectKey,"artifacts/apk/stable/"+android.version.split(".").pop()+"/postlain-"+android.sha256+".apk");
  assert.equal(meta.signing,"release");
  assert.equal(meta.download_url,"https://launcher.postlain.com/download/android/"+fileId);
  assert.ok(html.includes('href="'+meta.download_url+'"'));
