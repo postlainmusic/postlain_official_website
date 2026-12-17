@@ -1,9 +1,7 @@
-import {android,objectKey,fileId,filename,verifiedBytes,previous,previousKey} from "../../../lib/qualified-android.mjs";
-async function serveSigned(env,head,legacy=false){
+import {android,objectKey,fileId,filename,verifiedBytes,previous,previousKey,baseline,baselineKey} from "../../../lib/qualified-android.mjs";
+async function serveSigned(env,head,selected=android,key=objectKey){
   try {
-    const selected=legacy?previous:android;
-    const key=legacy?previousKey:objectKey;
-    const name=legacy?"POSTLAIN-Launcher-"+previous.version+".apk":filename;
+    const name=selected!==android?"POSTLAIN-Launcher-"+selected.version+".apk":filename;
     const bucket=env.POSTLAIN_RELEASES;
     const object=head?await bucket.head(key):await bucket.get(key);
     if(!object||object.size!==selected.size_bytes)return failure(503,"Download unavailable");
@@ -47,7 +45,8 @@ function headers(object) {
 }
 export async function onRequestGet({params,env}) {
   if(params.id===fileId)return serveSigned(env,false);
-  if(params.id===previous.sha256+".apk")return serveSigned(env,false,true);
+  if(params.id===previous.sha256+".apk")return serveSigned(env,false,previous,previousKey);
+  if(params.id===baseline.sha256+".apk")return serveSigned(env,false,baseline,baselineKey);
   const id=params.id || "";
   if (!RELEASE_ID.test(id)) return failure(404,"Not found");
   if (!env.POSTLAIN_RELEASES) return failure(503,"Unavailable");
@@ -59,7 +58,8 @@ export async function onRequestGet({params,env}) {
 }
 export async function onRequestHead({params,env}) {
   if(params.id===fileId)return serveSigned(env,true);
-  if(params.id===previous.sha256+".apk")return serveSigned(env,true,true);
+  if(params.id===previous.sha256+".apk")return serveSigned(env,true,previous,previousKey);
+  if(params.id===baseline.sha256+".apk")return serveSigned(env,true,baseline,baselineKey);
   const id=params.id || "";
   if (!RELEASE_ID.test(id)) return failure(404,"Not found");
   if (!env.POSTLAIN_RELEASES) return failure(503,"Unavailable");
