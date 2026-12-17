@@ -15,7 +15,7 @@
     version.textContent = "Not published";
     sha.textContent = "Unavailable";
   }
-  const serverVerified = link.hasAttribute("href") && /^https:\/\/launcher\.postlain\.com\/download\/android\/[a-f0-9]{12}\.apk$/.test(link.getAttribute("href") || "");
+  const serverVerified = link.hasAttribute("href") && /^https:\/\/launcher\.postlain\.com\/download\/android\/[a-f0-9]{64}\.apk$/.test(link.getAttribute("href") || "");
   if (!serverVerified) unavailable("Checking for the newest verified developer preview…");
   const abort = new AbortController();
   const timeout = setTimeout(() => abort.abort(), 9000);
@@ -25,15 +25,15 @@
       return response.json();
     })
     .then(function (item) {
-      const trusted = item && item.available && item.channel === "preview" && item.signing === "debug" &&
+      const trusted = item && item.available && item.channel === "preview" && item.signing === "release" && item.app_id === "com.postlain.launcher" &&
         item.device_validated === false &&
-        /^https:\/\/launcher\.postlain\.com\/download\/android\/[a-f0-9]{12}\.apk$/.test(item.download_url || "") &&
-        /^[a-f0-9]{64}$/.test(item.sha256 || "") && item.size_bytes > 1024;
+        /^https:\/\/launcher\.postlain\.com\/download\/android\/[a-f0-9]{64}\.apk$/.test(item.download_url || "") &&
+        /^[a-f0-9]{64}$/.test(item.sha256 || "") && item.download_url.endsWith("/"+item.sha256+".apk") && Number.isSafeInteger(item.size_bytes) && item.size_bytes > 1024 && item.size_bytes <= 33554432;
       if (!trusted) return unavailable();
       link.href = item.download_url;
       link.removeAttribute("aria-disabled");
-      link.textContent = "DOWNLOAD LATEST DEVELOPER PREVIEW ↗";
-      status.textContent = "DEBUG-SIGNED DEVELOPER PREVIEW. Verify SHA-256; not production or device validated.";
+      link.textContent = "DOWNLOAD APK " + item.version + " ↗";
+      status.textContent = "Signed Android APK · " + (item.size_bytes / 1048576).toFixed(2) + " MiB · ARM64";
       version.textContent = item.version;
       sha.textContent = item.sha256;
       link.title = "APK size: " + (item.size_bytes / 1048576).toFixed(2) + " MiB";

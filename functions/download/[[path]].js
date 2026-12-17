@@ -1,21 +1,20 @@
-import { RELEASE_POINTER, validatePublicPreview } from "../../lib/release-catalog.mjs";
+import {currentRelease} from "../../lib/qualified-android.mjs";
 const escape = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export async function onRequestGet({ request, env, next }) {
   const path = new URL(request.url).pathname;
   if (path !== "/download/" && path !== "/download") return next();
   if (!env.POSTLAIN_RELEASES) return unavailable(next, "storage_unconfigured");
   try {
-    const blob = await env.POSTLAIN_RELEASES.get(RELEASE_POINTER);
-    const release = blob && validatePublicPreview(await blob.json());
+    const release = await currentRelease(env.POSTLAIN_RELEASES);
     if (!release) return unavailable(next, "no_verified_release");
     const res = await next();
     if (!res.ok) return res;
     let html = await res.text();
     const replacements = [
       ['id="apk-link" aria-disabled="true" aria-describedby="release-note">DOWNLOAD UNAVAILABLE',
-       'id="apk-link" href="' + escape(release.download_url) + '" aria-describedby="release-note">DOWNLOAD DEVELOPER PREVIEW ↗'],
+       'id="apk-link" href="' + escape(release.download_url) + '" aria-describedby="release-note">DOWNLOAD APK ' + escape(release.version) + ' ↗'],
       ['id="release-note" aria-live="polite">Checking release authenticity…',
-       'id="release-note" aria-live="polite">DEBUG SIGNED. Check SHA-256 before installing.'],
+       'id="release-note" aria-live="polite">Signed Android APK · ' + (release.size_bytes/1048576).toFixed(2) + ' MiB · ARM64'],
       ['id="release-version">Checking…', 'id="release-version">' + escape(release.version)],
       ['id="release-sha">Checking…','id="release-sha">' + escape(release.sha256)]
     ];

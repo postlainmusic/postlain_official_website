@@ -44,3 +44,6 @@ Replaced the misleading interactive browser Console with a truthful native produ
 
 ## 2026-12-03 | POSTLAIN ID device registry foundation
 Added D1 migration for one pseudonymous installation hash per account/platform, authenticated same-origin GET/POST device API, strict conflict (no silent device transfer), test fixtures and docs. Cloudflare schema applied with pre-migration Time Travel bookmark. Native login and provider/possession verification are not claimed; restore proof requires separate non-production drill.
+
+## 2026-12-17 | Launcher 1.0.149 web preview
+Release-signed package com.postlain.launcher for ARM64. GitHub Actions build 50028948901 and runtime qualification 50030558930 (identical application sources, emulator focus check adjusted). The server-rendered download page, JSON endpoint and GET/HEAD share one approved artifact. No OTA catalog change. Physical Google login is unverified.

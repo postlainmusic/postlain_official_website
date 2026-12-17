@@ -1,3 +1,20 @@
+import {android,objectKey,fileId,filename,verifiedBytes,currentRelease} from "../../../lib/qualified-android.mjs";
+async function serveSigned(env,head){
+  try {
+    const release=await currentRelease(env.POSTLAIN_RELEASES);
+    if(!release)return failure(503,"Download unavailable");
+    const bytes=head?null:await verifiedBytes(await env.POSTLAIN_RELEASES.get(objectKey),android);
+    if(!head&&!bytes)return failure(503,"Download verification failed");
+    return new Response(bytes,{headers:{
+      "content-type":"application/vnd.android.package-archive",
+      "content-disposition":'attachment; filename="'+filename+'"',
+      "content-length":String(android.size_bytes),
+      "cache-control":"public, max-age=31536000, immutable",
+      "x-content-type-options":"nosniff",
+      "x-postlain-sha256":android.sha256
+    }});
+  } catch (_) {return failure(503,"Download unavailable");}
+}
 import { RELEASE_FILENAME } from "../../../lib/release-catalog.mjs";
 const RELEASE_ID = /^[a-f0-9]{12}\.apk$/, COMMIT = /^[a-f0-9]{40}$/, SHA = /^[a-f0-9]{64}$/;
 const failure = (status, message) => new Response(message, {
@@ -25,6 +42,7 @@ function headers(object) {
   };
 }
 export async function onRequestGet({params,env}) {
+  if(params.id===fileId)return serveSigned(env,false);
   const id=params.id || "";
   if (!RELEASE_ID.test(id)) return failure(404,"Not found");
   if (!env.POSTLAIN_RELEASES) return failure(503,"Unavailable");
@@ -35,6 +53,7 @@ export async function onRequestGet({params,env}) {
   } catch (_) {return failure(503,"Unavailable");}
 }
 export async function onRequestHead({params,env}) {
+  if(params.id===fileId)return serveSigned(env,true);
   const id=params.id || "";
   if (!RELEASE_ID.test(id)) return failure(404,"Not found");
   if (!env.POSTLAIN_RELEASES) return failure(503,"Unavailable");

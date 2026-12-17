@@ -9,7 +9,7 @@ Official public website for the POSTLAIN ecosystem and verified software downloa
 - Hosting: Cloudflare Pages project `postlain-official-website` (GitHub integration when authorized).
 - Long-lived downloads: Cloudflare R2 bucket `postlain-official-downloads` (not reused from music or runtime data).
 - Developer builds are labelled **preview** until validated on hardware.
-- Download links come from checksum-verified R2 objects published by an OIDC-authenticated GitHub Actions workflow; private GitHub Releases and expiring CI artifacts are never public download URLs.
+- Release-signed Android previews use the approved digest in `lib/qualified-android.mjs`. Legacy debug links still use the OIDC upload path. Never expose private GitHub links or expiring CI artifacts.
 - Do not publish a file without a version, verified GitHub release and SHA-256 information.
 - Official site content can evolve without coupling to Launcher native code.
 
@@ -33,3 +33,7 @@ GitHub-connected Pages projects: `postlain-official-website` builds `dist/main`,
 
 ## Current deployment state (2026-12-03)
 The custom domain postlain.com has been migrated to Cloudflare Pages project postlain-official-website with active Pages validation; launcher.postlain.com is active. The private GitHub repo cannot serve anonymous release assets. The verified release catalog now reads R2 and shows unavailable before successful publication. downloads.postlain.com may require final TLS activation and an actual uploaded APK. See docs/PHASE1_DEPLOYMENT.md. Previous staging descriptions above are historical and superseded by this section.
+
+## Signed Android web preview
+
+The launcher release workflow stages a signed APK under `web/android/<sha256>.apk` when both `[web-preview]` and `[apk-only]` are present. This leaves the OTA pointer unchanged. Before selecting a new build, match the commit, package, version, release certificate, byte size and digest to the workflow artifact and confirm that the Android runtime job passed on that commit. Update the approved record in `lib/qualified-android.mjs` and run `node --test tests/*.test.mjs`. The metadata API and download page share this record. GET checks the full digest before returning APK bytes. Roll back by restoring the previous approved record while its object is retained.
