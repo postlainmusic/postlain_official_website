@@ -36,3 +36,40 @@ test('contacts require consent, protect identifiers and consume a code once',asy
  db.exec('UPDATE friend_codes SET expires=1');
  assert.equal((await call('alpha',{action:'accept',code:invite.code})).status,409);
 });
+
+test('Android bearer contacts and website contacts share a single-use invitation',async t=>{
+ const native=await import('../functions/api/native/contacts.js');
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());
+ for(const sql of ['0001_postlain_identity','0002_postlain_native_identity','0003_contacts'])
+   db.exec(readFileSync('migrations/'+sql+'.sql','utf8'));
+ for(const name of ['alpha','beta']){
+   db.prepare('INSERT INTO users(id,google_sub,email,email_verified,username,created_at,updated_at) VALUES(?,?,?,1,?,0,0)')
+     .run(name,name,name+'@example.invalid',name);
+ }
+ const token='android-demo'.repeat(4);
+ db.prepare("INSERT INTO native_sessions VALUES(?,?,'android',?,0,?,NULL)").run(await hash(token),'alpha','a'.repeat(64),now()+3600);
+ const cookie='web-demo'.repeat(5);
+ db.prepare('INSERT INTO sessions VALUES(?,?,0,?)').run(await hash(cookie),'beta',now()+3600);
+ const env={POSTLAIN_ID_DB:{prepare(sql){
+   const stmt=db.prepare(sql);
+   return {bind(...v){return {first:()=>stmt.get(...v),all:()=>({results:stmt.all(...v)}),run:()=>({meta:stmt.run(...v)})}}};
+ }}};
+ const root='https://postlain.com';
+ const mobile=(action,auth=token)=>{
+   const request=new Request(root+'/api/native/contacts',{method:action?'POST':'GET',
+      headers:{authorization:'Bearer '+auth,'content-type':'application/json; charset=utf-8'},
+      body:action?JSON.stringify({action}):undefined});
+   return (action?native.onRequestPost:native.onRequestGet)({request,env});
+ };
+ assert.equal((await mobile(null,'')).status,401);
+ const {code}=await (await mobile('invite')).json();
+ assert.match(code,/^[a-zA-Z0-9_-]{43}$/);
+ const body=JSON.stringify({action:'accept',code});
+ const accept=()=>onRequestPost({request:new Request(root+'/api/contacts',{method:'POST',body,
+    headers:{origin:root,cookie:SESSION_COOKIE+'='+cookie,'content-type':'application/json','content-length':String(body.length)}}),env});
+ assert.equal((await accept()).status,200);
+ assert.equal((await accept()).status,409);
+ assert.deepEqual(await (await mobile()).json(),{contacts:['beta']});
+ db.exec("UPDATE native_sessions SET revoked_at=1");
+ assert.equal((await mobile()).status,401);
+});

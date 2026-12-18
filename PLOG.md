@@ -56,3 +56,6 @@ The Android page and release API select the production APK by digest. The previo
 - Add registered device listing and one-use, username-only contacts. Contacts require the 0003 migration, not applied by this build.
 - Publish the Vietnamese LOSTPAIN information page at /lostpain/ and build an isolated static target. No payment links, donor data or estimated remittances.
 - Provide a loopback-only Management API, simulation dashboard, immutable SQLite journal, subscription and reversal scenarios, lifetime, gifting, support allocations and local process metrics. No live billing or real disbursement. See sandbox/README.md.
+
+## Android contacts
+The website and Android use the same invitation codes and contact relationships through separate cookie and bearer checks. The native endpoint returns only usernames and invitation state. Production activation depends on the separate contacts migration. The local fixture uses two synthetic accounts.
