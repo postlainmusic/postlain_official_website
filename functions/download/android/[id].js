@@ -1,4 +1,4 @@
-import {android,objectKey,fileId,filename,verifiedBytes,previous,previousKey,legacy151,legacy151Key,baseline,baselineKey,legacy150,legacy150Key} from "../../../lib/qualified-android.mjs";
+import {android,objectKey,fileId,filename,verifiedBytes,previous,previousKey,legacy152,legacy152Key,legacy151,legacy151Key,baseline,baselineKey,legacy150,legacy150Key} from "../../../lib/qualified-android.mjs";
 async function serveSigned(env,head,selected=android,key=objectKey){
   try {
     const name=selected!==android?"POSTLAIN-Launcher-"+selected.version+".apk":filename;
@@ -46,6 +46,7 @@ function headers(object) {
 export async function onRequestGet({params,env}) {
   if(params.id===fileId)return serveSigned(env,false);
   if(params.id===previous.sha256+".apk")return serveSigned(env,false,previous,previousKey);
+  if(params.id===legacy152.sha256+".apk")return serveSigned(env,false,legacy152,legacy152Key);
   if(params.id===legacy151.sha256+".apk")return serveSigned(env,false,legacy151,legacy151Key);
   if(params.id===legacy150.sha256+".apk")return serveSigned(env,false,legacy150,legacy150Key);
   if(params.id===baseline.sha256+".apk")return serveSigned(env,false,baseline,baselineKey);
@@ -61,6 +62,7 @@ export async function onRequestGet({params,env}) {
 export async function onRequestHead({params,env}) {
   if(params.id===fileId)return serveSigned(env,true);
   if(params.id===previous.sha256+".apk")return serveSigned(env,true,previous,previousKey);
+  if(params.id===legacy152.sha256+".apk")return serveSigned(env,true,legacy152,legacy152Key);
   if(params.id===legacy151.sha256+".apk")return serveSigned(env,true,legacy151,legacy151Key);
   if(params.id===legacy150.sha256+".apk")return serveSigned(env,true,legacy150,legacy150Key);
   if(params.id===baseline.sha256+".apk")return serveSigned(env,true,baseline,baselineKey);
