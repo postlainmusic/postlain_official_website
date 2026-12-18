@@ -50,3 +50,9 @@ Release-signed package com.postlain.launcher for ARM64. GitHub Actions build 500
 
 ## Android 1.0.150 | Official distribution
 The Android page and release API select the production APK by digest. The previous 149 link remains readable. The startup links now resolve to dedicated service information and privacy pages. CI runs 50094144491 and 50094688978 cover Android qualification and production distribution respectively. Physical device validation and live Google account login remain unconfirmed.
+
+## 2026-12-18 | POSTLAIN 152 and operations
+- Validate signed Android distribution, retain historic URLs and reject changed bytes.
+- Add registered device listing and one-use, username-only contacts. Contacts require the 0003 migration, not applied by this build.
+- Publish the Vietnamese LOSTPAIN information page at /lostpain/ and build an isolated static target. No payment links, donor data or estimated remittances.
+- Provide a loopback-only Management API, simulation dashboard, immutable SQLite journal, subscription and reversal scenarios, lifetime, gifting, support allocations and local process metrics. No live billing or real disbursement. See sandbox/README.md.

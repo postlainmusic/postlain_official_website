@@ -4,5 +4,13 @@
 <section id="anonymous" hidden><a id="signin" class="cta" href="/api/auth/google/start" hidden>CONTINUE WITH GOOGLE ↗</a><p id="closed" hidden>Google sign-in is being configured. No accounts are being accepted yet.</p></section>
 <section id="account" hidden><p class="label">SIGNED IN</p><p class="email" id="account-email"></p><p class="id" id="account-id"></p>
 <div id="username-wrap"><label for="username">CHOOSE YOUR PERMANENT USERNAME</label><p class="note">One-time choice. Cannot be changed.</p><form id="username-form"><input id="username" required minlength="3" maxlength="20" pattern="[a-z][a-z0-9_]{2,19}" autocomplete="off" placeholder="username"><button type="submit">SAVE USERNAME</button></form></div>
-<div id="username-saved" class="saved" hidden></div><button id="logout">SIGN OUT</button></section><p class="footnote">POSTLAIN ID is in development. Native sessions and offline entitlements are not active yet.</p></main>
+<div id="username-saved" class="saved" hidden></div><div id="devices" hidden><h2>Registered devices</h2><ul id="devices-list"></ul></div>
+<div id="friends" hidden>
+<h2>Friends</h2><ul id="friends-list"></ul>
+<p class="note">Accepting an invite shares your username with the other person. No email is shared.</p>
+<button id="invite-create">New invitation</button> <button id="invite-cancel">Revoke invitation</button>
+<input id="invite" readonly hidden aria-label="One-time invitation">
+<form id="accept"><input required minlength="43" maxlength="43" id="friend-code" placeholder="Invitation code" aria-label="Invitation code"><button>Accept</button></form>
+<p role="status" id="friends-status"></p></div>
+<button id="logout">SIGN OUT</button></section><p class="footnote">POSTLAIN ID is in development. Native sessions and offline entitlements are not active yet.</p></main>
 <footer><span>© POSTLAIN 2026</span><a href="/">BACK TO POSTLAIN</a></footer></body></html>

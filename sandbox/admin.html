@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>POSTLAIN · Operations</title>
+<link rel="stylesheet" href="/admin.css"><script defer src="/admin.js"></script>
+<header><b>P O S T L A I N</b><span>LOCAL SANDBOX</span></header>
+<main><h1>Operations</h1><p id="notice" role="status">Only simulated events. No payments or transfers.</p>
+<form id="signin"><label>Local session key <input type="password" autocomplete="off" id="key" required></label><button>Connect</button></form>
+<section hidden id="panel"><div id="stats"></div>
+<h2>Accounts</h2><div class="scroll"><table><thead><tr><th>Test ID</th><th>Plan</th><th>Renewal</th><th>Lifetime</th><th>Buyout</th><th>Rewards</th></tr></thead><tbody id="accounts"></tbody></table></div>
+<h2>LOSTPAIN · Reserved</h2><div id="reserve"></div>
+<h2>Process resources</h2><div id="resources"></div>
+<h2>Record test event</h2>
+<form id="event"><label>Actor<input name="actor" required pattern="[A-Za-z0-9_-]{1,64}"></label>
+<label>Action<select name="type"><option>purchase</option><option>renew</option><option>trial</option><option>cancel</option><option>gift</option><option>redirect</option><option>claim</option><option>settleGift</option><option>refund</option><option>chargeback</option><option>support</option><option>buyout</option></select></label>
+<label>Plan<select name="plan"><option>Plus</option><option>Pro</option><option>Elite</option></select></label>
+<label>Months<select name="duration"><option>1</option><option>12</option></select></label>
+<label>Recipient<input name="recipient"></label><label>Order ID<input name="order"></label>
+<label>Support in PC cents<input name="amount" type="number" min="1" max="1000000"></label>
+<label>Event ID<input name="id" required></label><button>Record</button></form>
+<button id="refresh">Refresh</button> <button id="logout">Disconnect</button></section></main></html>

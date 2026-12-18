@@ -5,8 +5,8 @@ import { createHash } from "node:crypto";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mode = process.argv[2] || "all";
-if (!["main", "launcher", "all"].includes(mode)) {
-  console.error("Usage: node scripts/build.mjs [main|launcher|all]");
+if (!["main", "launcher", "lostpain", "all"].includes(mode)) {
+  console.error("Usage: node scripts/build.mjs [main|launcher|lostpain|all]");
   process.exit(2);
 }
 const copy = (from, to) => {
@@ -22,7 +22,8 @@ function buildMain() {
     copy(file, "dist/main/" + file);
   }
   for (const [from, to] of [["sites/id/index.html", "id/index.html"], ["assets/id.css", "assets/id.css"], ["assets/id.js", "assets/id.js"]]) copy(from, "dist/main/" + to);
-  for(const page of ["terms","privacy"]) copy("sites/"+page+"/index.html","dist/main/"+page+"/index.html");
+  for(const page of ["terms","privacy","lostpain"]) copy("sites/"+page+"/index.html","dist/main/"+page+"/index.html");
+  copy("assets/lostpain.css","dist/main/assets/lostpain.css");
   copy("assets/launcher-info.css","dist/main/assets/launcher-info.css");
   console.log("Built dist/main from existing official site");
 }
@@ -76,3 +77,10 @@ function buildLauncher() {
 }
 if (mode === "main" || mode === "all") buildMain();
 if (mode === "launcher" || mode === "all") buildLauncher();
+
+if (mode === "lostpain" || mode === "all") {
+  rmSync(join(root,"dist/lostpain"),{recursive:true,force:true});
+  copy("sites/lostpain/index.html","dist/lostpain/index.html");
+  copy("assets/lostpain.css","dist/lostpain/assets/lostpain.css");
+  copy("_headers","dist/lostpain/_headers");
+}
