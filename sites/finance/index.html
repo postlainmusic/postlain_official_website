@@ -21,22 +21,44 @@ section.details{padding:72px 0;border-top:1px solid var(--line)}h2{font-size:cla
 @media(max-width:900px){.main{grid-template-columns:1fr 310px;gap:20px}.intro p{font-size:16px}.cols{gap:4%}h1{font-size:50px}}
 @media(max-width:720px){nav{height:66px}nav .links a:first-child{display:none}.brand{gap:8px;font-size:11px}.brand img{width:24px}.brand span{font-size:13px;padding-left:8px}.main,.install,.cols{grid-template-columns:1fr;gap:34px}.main{padding:48px 0 36px}.intro p{margin-bottom:24px;max-width:390px}.intro{padding-bottom:8px}h1{font-size:clamp(42px,11.6vw,65px);margin:16px 0}.cta{width:100%;justify-content:center}.meta{text-align:center;font-size:12px}.phone{max-width:100%}.stage{gap:12px}.stage:before{inset:-23% -75%}.waves{width:240%}section.details{padding:46px 0}h2{margin-bottom:26px}.install h2{margin-bottom:0}.install{gap:18px}.cols h3{margin-top:8px}footer{font-size:11px}.tag{font-size:10px}nav .links{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta{transition:none}}
+
+body{background:#080f1e;--blue:#96b8ff;--line:#29354a}
+.hero{background:#f2f6ff;color:#0b1834;--muted:#475772;--blue:#154be8;--line:#cdd8ec}
+.hero nav .links,.hero .brand span,.intro p,.stage>span{color:#465876}
+.hero .brand span{border-color:#cdd8ec}.brand img{background:#113998;border-radius:7px}
+.hero a:hover{color:#154be8}.cta,.hero .cta:hover{color:white;background:#154be8;border-radius:16px;box-shadow:0 8px 24px #114ae82b}
+h1{font-size:clamp(42px,5.65vw,78px);line-height:1.1;letter-spacing:-.058em}h1 span{color:#154be8}
+.stage:before{opacity:.45}.waves{width:175%;opacity:.86}.phone{box-shadow:0 36px 65px -15px #18367166;max-width:100%}
+.screen{color:#0b1834;background:#f5f8ff;padding-inline:13px}.status{color:#50607d}
+.wallet{background:#103bc4;color:white;border-radius:18px;padding:15px;margin:20px 0 16px}
+.wallet .total{margin:6px 0 12px;font-size:28px}.wallet .row{color:#dbe6ff}
+.wallet .today{margin:0;padding:10px 0 0;background:none;color:white;border-radius:0;border-top:1px solid #ffffff47}
+.wallet .today b{display:inline;font-size:14px;letter-spacing:0}.wallet .today div{margin-top:4px}
+.lines .row,.lines b{color:#263956}.track{height:6px;margin:10px 0}.track i{background:#154be8}.track i:nth-child(2){background:#89b7fb}.track i:last-child{background:#f68d62}
+.tools{display:flex;justify-content:space-between;text-align:center;font-size:11px;margin:0 0 18px}
+.tools b{display:block;background:#fff;color:#154be8;font:24px/40px Arial;border-radius:13px;margin:0 auto 5px;width:42px}
+.tabs{gap:10px;font-size:10px;margin-top:16px}.tabs button,.preview button{background:#154be8;color:white}.preview{color:white;--muted:#d0dbef}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}.calc label{display:block;margin:12px 0}.calc input{width:100%;accent-color:#91afff}.calc output{float:right;font-weight:bold}
+.calc strong{font-size:clamp(30px,4.4vw,60px);letter-spacing:-.045em;display:block;color:#a3c2ff}
+.calc p{color:var(--muted)}.split{display:flex;height:12px;border-radius:7px;overflow:hidden;background:#84e5c7;margin:20px 0}.split i{background:#4071ff;width:60%}
+@media(max-width:720px){.calc{grid-template-columns:1fr;gap:20px}.main{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}h1{font-size:clamp(35px,10.8vw,62px)}.waves{width:230%}.tabs{gap:7px}}
 </style></head><body>
 <div class="hero"><nav class="wrap"><a class="brand" href="https://postlain.com/"><img src="https://postlain.com/assets/brand-p.png" alt="">POSTLAIN <span>Finance</span></a><div class="links"><a href="#tinh-nang">Tính năng</a><a href="#cai-dat">Cách cài đặt ↓</a></div></nav>
 <main class="wrap main">
-<div class="intro"><div class="tag">POSTLAIN FINANCE &nbsp; / &nbsp; ANDROID</div>
-<h1>Chung một quỹ.<br><span>Riêng từng ví.</span></h1>
+<div class="intro"><div class="tag">Sổ chi tiêu cho hai người</div>
+<h1>Tiền chung.<br>Ví riêng.<br><span>Cùng kế hoạch.</span></h1>
 <p>Hai người nhận lương khác ngày vẫn có thể cùng lên kế hoạch. Ghi một khoản chi, xem quỹ chung còn bao nhiêu và biết hôm nay có thể tiêu bao nhiêu.</p>
 <a class="cta" href="/download" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Tải APK cho Android</a>
-<div class="meta">Bản xem trước {{VERSION}} &nbsp; · &nbsp; {{SIZE}} MB &nbsp; · &nbsp; Android 8.0+</div></div>
+<div class="meta">Phiên bản {{VERSION}} &nbsp; · &nbsp; {{SIZE}} MB &nbsp; · &nbsp; Android 8.0+</div></div>
 <div class="stage">
 <svg class="waves" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ice"><stop stop-color="#557cf4"/><stop offset=".46" stop-color="#d6e6ff"/><stop offset="1" stop-color="#668cf7"/></linearGradient></defs><g id="silk" fill="none" stroke="url(#ice)" stroke-width=".9"></g></svg>
 <div class="phone"><div class="screen"><div class="lens"></div><div class="row"><div class="micro">POSTLAIN</div><span class="status">05.02 — 05.03</span></div>
-<h3>Quỹ chung</h3><div class="total" id="balance">12.850.000 ₫</div><div class="track"><i></i><i></i><i></i></div>
-<div class="lines"><div class="row">Còn sau dự trù <b id="free">7.350.000 ₫</b></div><div class="row">Đã dành riêng <b>5.500.000 ₫</b></div><div class="row">Đã chi chung <b id="spent">3.150.000 ₫</b></div></div>
-<div class="today">Hôm nay có thể chi<b id="allow">350.000 ₫</b><div>Còn 21 ngày trong kỳ</div></div>
-<div class="row" style="margin:18px 0">Tiền riêng của tôi <b>4.250.000 ₫</b></div>
-<div class="tabs"><span>Nhà</span><span>Sổ</span><button id="add" aria-label="Thử ghi khoản chi">+</button><span>Kế hoạch</span><span>Báo cáo</span></div>
+<div class="wallet"><div class="row"><b>Khả dụng</b>Quỹ chung · Ví riêng</div><div class="total" id="free">7.350.000 ₫</div>
+<div class="today">Hôm nay có thể chi &nbsp; <b id="allow">350.000 ₫</b><div>Còn 21 ngày trong kỳ</div></div></div>
+<div class="tools"><span><b>↗</b>Ghi chi</span><span><b>↙</b>Ghi thu</span><span><b>⇄</b>Chuyển ví</span><span><b>⌗</b>Quét ảnh</span></div>
+<b>Dòng tiền chung</b><div class="track"><i></i><i></i><i></i></div>
+<div class="lines"><div class="row">Số dư quỹ <b id="balance">12.850.000 ₫</b></div><div class="row">Đã dành riêng <b>5.500.000 ₫</b></div><div class="row">Đã chi <b id="spent">3.150.000 ₫</b></div></div>
+<div class="tabs"><span>Trang chủ</span><span>Giao dịch</span><button id="add" aria-label="Thử ghi khoản chi">+</button><span>Kế hoạch</span><span>Khám phá</span></div>
 <form class="preview" hidden><div class="micro">GHI THỬ · QUỸ CHUNG</div><strong>Chi bao nhiêu?</strong><label for="amount">Số tiền (đồng)</label><input id="amount" inputmode="numeric" type="number" min="1" max="7350000" value="45000" required>
 <p>Khoản này chỉ dùng để xem thử trên trang. Bạn có thể thay số tiền và thử lại.</p><button type="submit">Xem số dư mới</button><button type="button" id="cancel" style="background:none;color:#b6ceff">Quay lại</button></form>
 </div></div><span id="caption" aria-live="polite">Dữ liệu minh họa · Chạm + để thử ghi chi</span></div></main></div>
@@ -44,6 +66,11 @@ section.details{padding:72px 0;border-top:1px solid var(--line)}h2{font-size:cla
 <article><small>01 / Chia tiền</small><h3>Chốt kỳ theo ngày lương</h3><p>Một người nhận ngày 30, người kia ngày 5. Kỳ mới bắt đầu ngày 5, sau khi cả hai đồng ý cách chia.</p></article>
 <article><small>02 / Ghi nhanh</small><h3>Gõ “cơm trưa 45k”</h3><p>Chạm widget trên màn hình chính, chọn ví rồi lưu. Khi mất mạng, khoản mới sẽ chờ trên máy và gửi lại khi có kết nối.</p></article>
 <article><small>03 / Theo dõi</small><h3>Biết khoản nào đã dành</h3><p>Xem số tiền còn lại sau khi dành cho hóa đơn và mục tiêu. Các giao dịch riêng chỉ hiện trên tài khoản của bạn.</p></article></div></section>
+<section class="wrap details calc"><div><small>Thử chia theo thu nhập</small><h2>Mỗi người góp bao nhiêu?</h2>
+<label>Thu nhập của bạn <output id="oa"></output><input id="a" type="range" min="0" max="50000000" step="500000" value="15000000"></label>
+<label>Thu nhập người kia <output id="ob"></output><input id="b" type="range" min="0" max="50000000" step="500000" value="10000000"></label>
+<label>Quỹ chung dự kiến <output id="of"></output><input id="f" type="range" min="0" max="100000000" step="500000" value="15000000"></label></div>
+<div aria-live="polite"><small>Phần bạn góp</small><strong id="share"></strong><div class="split"><i id="part"></i></div><p id="other"></p><p>Phép tính chạy trên máy của bạn. Trang này không ghi dữ liệu vào sổ.</p></div></section>
 <section id="cai-dat" class="wrap details install"><div><small>Android · {{VERSION}}</small><h2>Cài đặt và cập nhật</h2></div><div>
 <details open><summary>Cài lần đầu thế nào?</summary><p>Tải APK trên điện thoại, mở tệp và xác nhận cài đặt. Nếu Android hỏi, cho phép trình duyệt cài ứng dụng từ nguồn này. Finance chỉ dành cho hai tài khoản đã được cấp.</p></details>
 <details><summary>Đã dùng phiên bản trước?</summary><p>Với bản 1.0.0, mở APK mới để cập nhật trực tiếp. Nếu còn dùng bản thử 0.2, đồng bộ hết các khoản chờ gửi trước khi chuyển sang bản mới.</p></details>
@@ -52,6 +79,16 @@ section.details{padding:72px 0;border-top:1px solid var(--line)}h2{font-size:cla
 <footer class="wrap"><span>© POSTLAIN Finance</span><a href="https://postlain.com/">Hệ sinh thái POSTLAIN ↗</a></footer>
 <script>
 const el=id=>document.getElementById(id),form=document.querySelector('form');
+function split(){
+ const [a,b,f]=['a','b','f'].map(id=>Number(el(id).value)),fmt=x=>x.toLocaleString('vi-VN')+' ₫';
+ [a,b,f].forEach((x,i)=>el(['oa','ob','of'][i]).textContent=fmt(x))
+ const sum=a+b,share=sum?Math.round(Math.min(sum,f)*a/sum):0;
+ el('part').style.width=(sum&&f?100*a/sum:0)+'%';
+ el('share').textContent=fmt(share);
+ el('other').textContent='Người kia góp '+fmt(Math.min(sum,f)-share)+(f>sum?'. Quỹ còn thiếu '+fmt(f-sum):'. Bạn còn '+fmt(a-share)+' cho ví riêng.')
+}
+for(const id of ['a','b','f'])el(id).oninput=split;
+split()
 for(let i=0;i<64;i++){
  const line=document.createElementNS('http://www.w3.org/2000/svg','path');
  line.setAttribute('d','M0 '+(395+i*2.1)+' C 255 '+(615-i*4)+' 310 '+(15+i*6)+' 520 '+(282+i*2)+' S 780 '+(560-i*7)+' 1000 '+(72+i*3.8));
