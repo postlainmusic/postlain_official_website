@@ -2,7 +2,7 @@
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080a0e">
-<title>POSTLAIN Finance — Sổ chi tiêu cho hai người</title>
+<title>POSTLAIN Finance — Sổ chung cho hai người</title>
 <meta name="description" content="Quản lý quỹ chung, giữ riêng từng khoản cá nhân và cùng chốt kỳ lương. Tải POSTLAIN Finance cho Android.">
 <link rel="canonical" href="https://finance.postlain.com/">
 <link rel="icon" href="https://postlain.com/assets/brand-p.png">
@@ -45,9 +45,9 @@ h1{font-size:clamp(42px,5.65vw,78px);line-height:1.1;letter-spacing:-.058em}h1 s
 </style></head><body>
 <div class="hero"><nav class="wrap"><a class="brand" href="https://postlain.com/"><img src="https://postlain.com/assets/brand-p.png" alt="">POSTLAIN <span>Finance</span></a><div class="links"><a href="#tinh-nang">Tính năng</a><a href="#cai-dat">Cách cài đặt ↓</a></div></nav>
 <main class="wrap main">
-<div class="intro"><div class="tag">Sổ chi tiêu cho hai người</div>
-<h1>Tiền chung.<br>Ví riêng.<br><span>Cùng kế hoạch.</span></h1>
-<p>Hai người nhận lương khác ngày vẫn có thể cùng lên kế hoạch. Ghi một khoản chi, xem quỹ chung còn bao nhiêu và biết hôm nay có thể tiêu bao nhiêu.</p>
+<div class="intro"><div class="tag">Sổ chung cho hai người</div>
+<h1>Tiền bạc và<br>việc nhà.<br><span>Cùng lo.</span></h1>
+<p>Chia quỹ theo ngày lương, ghi chi và xem lịch chung trên hai điện thoại. Mỗi người vẫn có ví riêng.</p>
 <a class="cta" href="/download" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Tải APK cho Android</a>
 <div class="meta">Phiên bản {{VERSION}} &nbsp; · &nbsp; {{SIZE}} MB &nbsp; · &nbsp; Android 8.0+</div></div>
 <div class="stage">
@@ -62,10 +62,10 @@ h1{font-size:clamp(42px,5.65vw,78px);line-height:1.1;letter-spacing:-.058em}h1 s
 <form class="preview" hidden><div class="micro">GHI THỬ · QUỸ CHUNG</div><strong>Chi bao nhiêu?</strong><label for="amount">Số tiền (đồng)</label><input id="amount" inputmode="numeric" type="number" min="1" max="7350000" value="45000" required>
 <p>Khoản này chỉ dùng để xem thử trên trang. Bạn có thể thay số tiền và thử lại.</p><button type="submit">Xem số dư mới</button><button type="button" id="cancel" style="background:none;color:#b6ceff">Quay lại</button></form>
 </div></div><span id="caption" aria-live="polite">Dữ liệu minh họa · Chạm + để thử ghi chi</span></div></main></div>
-<section class="wrap details" id="tinh-nang"><small>Trong ứng dụng</small><h2>Từ lúc nhận lương đến cuối kỳ</h2><div class="cols">
+<section class="wrap details" id="tinh-nang"><small>Trong ứng dụng</small><h2>Một ngày của hai người</h2><div class="cols">
 <article><small>01 / Chia tiền</small><h3>Chốt kỳ theo ngày lương</h3><p>Một người nhận ngày 30, người kia ngày 5. Kỳ mới bắt đầu ngày 5, sau khi cả hai đồng ý cách chia.</p></article>
 <article><small>02 / Ghi nhanh</small><h3>Gõ “cơm trưa 45k”</h3><p>Chạm widget trên màn hình chính, chọn ví rồi lưu. Khi mất mạng, khoản mới sẽ chờ trên máy và gửi lại khi có kết nối.</p></article>
-<article><small>03 / Theo dõi</small><h3>Biết khoản nào đã dành</h3><p>Xem số tiền còn lại sau khi dành cho hóa đơn và mục tiêu. Các giao dịch riêng chỉ hiện trên tài khoản của bạn.</p></article></div></section>
+<article><small>03 / Việc nhà</small><h3>Hôm nay ai làm gì?</h3><p>Giao việc cho một người hoặc cả hai, xem lịch trùng giờ và đánh dấu món đã mua. Chạm Ghi chi để đưa tiền mua sắm vào sổ.</p></article></div></section>
 <section class="wrap details calc"><div><small>Thử chia theo thu nhập</small><h2>Mỗi người góp bao nhiêu?</h2>
 <label>Thu nhập của bạn <output id="oa"></output><input id="a" type="range" min="0" max="50000000" step="500000" value="15000000"></label>
 <label>Thu nhập người kia <output id="ob"></output><input id="b" type="range" min="0" max="50000000" step="500000" value="10000000"></label>
