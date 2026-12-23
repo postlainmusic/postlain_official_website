@@ -76,9 +76,9 @@ test("public ecosystem surfaces consume the shared POSTLAIN design language",()=
   const ds=readFileSync("assets/design-system.css","utf8");
   assert.ok(launcher.includes(ds));
   assert.ok(download.includes(ds));
-  const life=readFileSync("sites/finance/index.html","utf8");
-  assert.ok(life.includes("--ds-font-ui"));
-  assert.ok(life.includes("var(--ds-font-ui)"));
+  const artist=readFileSync("dist/artist/index.html","utf8");
+  assert.ok(artist.includes('/assets/design-system.css'));
+  assert.ok(existsSync("dist/artist/assets/design-system.css"));
 });
 
 test("canonical design architecture has no historical override strata",()=> {
@@ -90,7 +90,7 @@ test("canonical design architecture has no historical override strata",()=> {
 test("context shifts separate semantic states and launcher owns landscape composition",()=> {
  const main=readFileSync("assets/ecosystem.css","utf8");
  const launcher=readFileSync("sites/launcher/assets/launcher.css","utf8");
- assert.ok(main.includes("@keyframes state-out")&&main.includes("@keyframes state-in"));
+ assert.ok(main.includes(".launcher-flow")&&main.includes(".artist-flow")&&main.includes(".lostpain-flow"));
  assert.ok(launcher.includes("@keyframes leave")&&launcher.includes("@keyframes enter"));
  assert.ok(launcher.includes("@media(max-height:520px) and (orientation:landscape)"));
 });
