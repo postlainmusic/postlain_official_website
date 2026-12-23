@@ -925,3 +925,24 @@ Creative Track chỉ đủ điều kiện qualification khi:
 - live desktop/mobile visual QA pass;
 - product claims reconciled với blueprint;
 - không tự gọi “Awwwards-ready” trước visual/performance/accessibility qualification.
+
+
+# Qualification Record — Playbook 1–6 / Source Gate
+
+Date: 2026-12-23
+
+## PASS at source/design-contract level
+- Ch.1 First Principles: product-first first view, system-truth actions, input/device geometry.
+- Ch.2 Visual/Spatial: distinct depth models, semantic roles, contrast fallbacks, controlled type roles.
+- Ch.3 Motion: interruptible core interaction, direct scroll mapping, reduced-motion alternatives, no decorative loops.
+- Ch.4 System: shared primitive/accessibility contract without universalizing product art direction.
+- Ch.5 Story: Context Shift signature derives from product truth and progressively enhances without scroll hijack.
+- Ch.6 Anti-Slop: no universal pills, backdrop glass, infinite decorative loops, custom cursor or gratuitous WebGL on audited core surfaces.
+
+## NOT YET QUALIFIED
+- Production visual QA across desktop, portrait mobile and landscape mobile.
+- Runtime frame pacing/performance profiling of signature scenes on representative hardware.
+- Full accessibility audit with browser/assistive technology.
+- Final copy/product-truth reconciliation after any concurrent product changes.
+
+Therefore this record does **not** declare the site Awwwards-ready. It declares the current source eligible for final production qualification.
