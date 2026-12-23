@@ -38,10 +38,12 @@ function inlineLauncherStyles() {
   if (css.length < 1500 || css.toLowerCase().includes("</style")) throw new Error("Unsafe or empty Launcher stylesheet");
   const link = '<link rel="stylesheet" href="/assets/launcher.css">';
   const hash = createHash("sha256").update(css, "utf8").digest("base64");
-  const file = join(root, "dist/launcher/index.html");
-  const html = readFileSync(file, "utf8");
-  if (html.split(link).length !== 2) throw new Error("Missing or duplicated CSS link: index.html");
-  writeFileSync(file, html.replace(link, "<style>" + css + "</style>"));
+  for (const entry of ["index.html","download/index.html"]) {
+    const file = join(root, "dist/launcher/" + entry);
+    const html = readFileSync(file, "utf8");
+    if (html.split(link).length !== 2) throw new Error("Missing or duplicated CSS link: " + entry);
+    writeFileSync(file, html.replace(link, "<style>" + css + "</style>"));
+  }
   const headersFile = join(root, "dist/launcher/_headers");
   const headers = readFileSync(headersFile, "utf8");
   const policy = "style-src 'self';";
@@ -56,6 +58,8 @@ function buildLauncher() {
   const files = [
     ["sites/launcher/index.html", "index.html"],
     ["sites/launcher/assets/launcher.css", "assets/launcher.css"],
+    ["sites/launcher/download/index.html", "download/index.html"],
+    ["assets/site.js", "assets/site.js"],
     ["assets/brand-p.png", "assets/brand-p.png"],
     ["_headers", "_headers"]
   ];
