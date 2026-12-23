@@ -145,3 +145,24 @@ Failing three or more means redesign, not polish.
 - Life mobile gained quiet live-state evidence. Desktop headline/card proportions were reduced after giant-type syndrome appeared in production render.
 - LOSTPAIN mobile now surfaces the 96% allocation evidence in the first viewport. Desktop was recomposed so purpose, evidence and current support status can coexist in the first trustworthy frame.
 - These corrections follow Clarity, Deference, Depth, hardware/software symbiosis and the Anti-Slop gate rather than adding spectacle.
+
+
+## POSTLAIN Web Big Update — Phase 1 foundation lock — 2026-12-24
+Owner decisions supersede stale creative assumptions:
+- Main is the canonical overall introduction to POSTLAIN, not a hub that reproduces full branch experiences.
+- Internal Main story order is overall POSTLAIN → Launcher → Artist → LOSTPAIN → Future/Labs, while public presentation stays continuous and does not announce those worlds with section-title signposts.
+- Launcher web exists to explain truthful features/product experience and lead to download. Browser simulation/mock Launcher interaction is explicitly rejected as wasteful and misleading.
+- Artist is a dedicated public surface; it may present chronology, releases, projects, image/film/artwork/archive and routes listening/viewing/actions outward. It does not play music.
+- Future/Labs is Main-only. It presents real projects currently in development and their truthful state/evidence; there is no Future/Labs sub-site.
+- LOSTPAIN mechanics are not re-designed ad hoc. Canonical blueprint/live evidence governs support, allocation, transfer, reporting and evidence semantics.
+- POSTLAIN Life/Finance remains private/family infrastructure and is excluded from public POSTLAIN storytelling even if its separate code/deployment continues to exist.
+- No shared/global ecosystem navigation is required. Public sub-sites use POSTLAIN in the header as the return path to Main.
+- Public copy must carry information or narrative meaning. Generic premium-tech slogans and filler copy are rejected.
+- Design Gate remains mandatory before production UI implementation. No replacement public copy is authorized by this documentation update.
+
+### Phase 1 source audit
+- Current Main source still contains public Life marketing, explicit product-section navigation, staged/fake UI objects and repeated landing-page section grammar. These are confirmed Big Update removal/rebuild targets.
+- No Artist public source/site currently exists in the repository.
+- Launcher has an existing product/download engineering foundation that should be preserved while its storytelling/design is rebuilt after approval.
+- LOSTPAIN has an existing static factual foundation; financial/support truth remains governed by the ecosystem blueprint and live state.
+- Existing Finance/Life deployment is preserved as a separate private/family surface; Phase 1 does not delete or mutate it.
