@@ -69,3 +69,13 @@ Failing three or more means redesign, not polish.
 - Public actions now respect system truth: LOSTPAIN no longer labels a disabled legal/payment path as an active donation CTA.
 - Interaction geometry now includes explicit 44px-class hit areas, keyboard focus and mobile safe-area handling on the primary surfaces.
 - Chapter 1 does not authorize typography/material/motion spectacle. Those are gated by Chapters 2 and 3.
+
+
+## Apple-grade Playbook — Chapter 2 applied
+- Geometry is now surface-specific: Main editorial, Launcher device-led, Life temporal/handheld, LOSTPAIN document-led.
+- Semantic color roles were introduced at each public surface instead of letting raw hex values carry component meaning.
+- High-contrast and forced-colors fallbacks are explicit on the core public CSS surfaces.
+- Display typography uses balanced wrapping and controlled reading measure; metadata tracking is reduced and monospace remains reserved for system/time/ledger semantics.
+- LOSTPAIN pills were deliberately reduced to document-like control geometry; charity/report content must not inherit Launcher-style hardware curvature.
+- Numeric/report surfaces use tabular numerals where comparison matters.
+- Material depth remains strongest on Launcher, moderate on Life, low on Main, and lowest on LOSTPAIN.
