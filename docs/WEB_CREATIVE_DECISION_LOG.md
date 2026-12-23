@@ -11,7 +11,7 @@ Creative work follows `docs/ECOSYSTEM_MASTER_BLUEPRINT.md`, especially section 3
 - Depth and material must communicate hierarchy or state, not decorate empty space.
 - Motion stays restrained, interruptible, reduced-motion safe and low-idle-cost.
 - Shared grammar: typography hierarchy, spacing, focus/press response, navigation logic and accessibility contracts.
-- Product art direction stays distinct: Main refined; Launcher cinematic/machine-like; Life temporal/intimate; ID precise; LOSTPAIN transparent/editorial.
+- Product art direction stays distinct: Main refined/product-led; Launcher cinematic and controller-aware; Life temporal/intimate; LOSTPAIN human, transparent and donation-led. POSTLAIN ID is an in-app Launcher identity capability, not a public product website.
 - No generic glass cards, SaaS dashboard composition, meaningless glow, decorative blob fields or placeholder product screens.
 - Progressive enhancement first. Core navigation and product comprehension must work without animation or JavaScript.
 
@@ -19,8 +19,8 @@ Creative work follows `docs/ECOSYSTEM_MASTER_BLUEPRINT.md`, especially section 3
 1. Main is an ecosystem universe, not a stack of product cards.
 2. Launcher uses landscape console space and a distinct portrait Personal space. Its website demonstrates the change of mode instead of describing it only in copy.
 3. Life is organized as a day timeline rather than a fintech feature dashboard.
-4. ID is intentionally the quietest product surface.
-5. LOSTPAIN uses editorial/public-record language and does not inherit the dark product aesthetic wholesale.
+4. POSTLAIN ID is not a public web product surface. Identity belongs inside Launcher/account infrastructure per the ecosystem blueprint.
+5. LOSTPAIN is a voluntary-support and charity-reporting surface. It explains the two independent funding sources, 96/4 voluntary-support policy, transfer states and evidence without claiming registered-charity status or fabricating totals.
 6. Mobile layouts are composed separately where the product metaphor changes, rather than merely stacking desktop columns.
 7. Launcher download is part of the Machine visual system and is included in the production build with existing CSP hashing.
 8. Ecosystem portal uses semantic `details` and ordinary links, avoiding SPA dependency.
@@ -42,7 +42,6 @@ Failing three or more means redesign, not polish.
 - Main production visually checked at 1440×1000 and 390×844. Handheld wordmark overflow found and corrected before acceptance.
 - Launcher production visually checked at 1440×1000 and 390×844; landscape-machine metaphor and handheld composition remain distinct without horizontal overflow.
 - Life production visually checked at 390×844 after deploying the repo-owned Worker build; the Worker custom domain and existing R2 release binding were preserved.
-- ID production visually checked at 390×844; keyboard skip/focus path added without changing auth element contracts.
 - LOSTPAIN production visually checked at 390×844; public-record art direction remains separate and the skip-link styling is included in the accepted deployment.
 - Main and Launcher Cloudflare production builds passed 35/35 repository tests and deployed successfully.
 - Unreferenced legacy `assets/site.css` was removed after repository search found no live dependency.
@@ -51,3 +50,12 @@ Failing three or more means redesign, not polish.
 ## Remaining external coordination
 - Reconcile any new Antigravity design/local skill files if they later land on main.
 - Cross-site View Transition enhancement remains an engineering integration item and must not block ordinary navigation.
+
+
+## Web 3.0 content truth correction — 2026-12-23
+- Public product storytelling is limited to surfaces supported by blueprint truth. Identity is infrastructure, not a standalone marketing world.
+- Main must explain POSTLAIN through real products and native principles before brand manifesto.
+- Launcher web demonstrates the Console → Personal context shift and may describe only blueprint-backed capabilities.
+- Life copy prioritizes understandable daily outcomes over fintech/AI slogans; uncertain automation is framed as reviewable, not omniscient.
+- LOSTPAIN content follows blueprint section 8: eligible commercial allocation and voluntary support are independent sources; voluntary support uses the planned 96% charity / 4% project split before applicable costs; acceptance remains disabled until legal/payment gates; public reporting distinguishes reserved, payable, remitted, recipient and evidence.
+- Visual qualification requires composition, typography, interaction and mobile art direction to remain strong with decorative effects removed.
