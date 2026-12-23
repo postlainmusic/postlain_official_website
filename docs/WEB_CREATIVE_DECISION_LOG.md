@@ -118,3 +118,13 @@ Failing three or more means redesign, not polish.
 - Life natural-language capture text moved from monospace to the UI reading face because it represents human input, not machine metadata.
 - Existing shadows/gradients on Main and Launcher were reviewed rather than mechanically deleted: device/material depth and the signature Context Shift retain only effects with a spatial job.
 - No custom cursor, decorative infinite loop, particle field, WebGL, fake donation totals, testimonials or public POSTLAIN ID surface is authorized.
+
+
+## Ecosystem-wide visual language correction
+- The Apple-grade playbook applies to the complete public POSTLAIN ecosystem, not only Main and Launcher.
+- Shared POSTLAIN DNA is defined as typography roles, spacing rhythm, metadata treatment, focus/hit geometry, action language, safe areas, motion rules and accessibility behavior.
+- Product surfaces retain distinct dialects: Main = editorial/spatial; Launcher = device/tactile; Life = temporal/calm; LOSTPAIN = documentary/trust.
+- Launcher Download, Terms and Privacy are now explicitly inside the same design language instead of behaving like detached utility pages.
+- Life's self-contained Worker keeps its deployment architecture but maps to the same visual grammar.
+- CV remains outside the public product design system because it is a noindex personal document, not an ecosystem/product surface.
+- Consistency means recognizable authorship and behavior, not identical layouts, colors or cards.
