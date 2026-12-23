@@ -198,3 +198,132 @@ Nếu câu 1 không trả lời được trong một câu, hoặc câu 10 là �
 
 ---
 Chương 1 khóa **behavioral hierarchy** trước aesthetics. Typography, materials, semantic color và spatial rendering chi tiết thuộc Chương 2; spring/interruptibility/velocity thuộc Chương 3. Không dùng kiến thức chương sau để che một IA hoặc interaction model sai từ chương này.
+
+
+# Chương 2 — Visual & Spatial Architecture
+
+Chương này không định nghĩa “style đẹp”. Nó định nghĩa cách mắt người đọc hierarchy, cách vật thể chiếm không gian và cách visual system giữ được coherence khi đổi surface, theme và thiết bị.
+
+# 10. Geometry — grid là điểm bắt đầu, optical balance mới là kết quả
+
+Mathematical alignment đảm bảo hệ thống có quy luật. Optical alignment sửa sai lệch do hình dạng glyph, icon, negative space và perceived mass tạo ra. Hai thứ không đối lập: **mathematical grid tạo consistency; optical correction tạo cảm giác đúng.**
+
+## Alignment hierarchy
+1. **Structural alignment:** section edge, content column, baseline, grid.
+2. **Component alignment:** icon-label, control-label, nested surface.
+3. **Optical correction:** overshoot/offset nhỏ sau khi hai tầng trên đúng.
+
+Không được dùng optical correction để cứu một grid sai.
+
+## Continuous geometry
+Radius là quan hệ hình học, không phải decoration token rải đều.
+- Surface gắn với device có thể dùng continuous-looking curvature.
+- Document/ledger/list ưu tiên cạnh phẳng hoặc radius thấp.
+- Nested surface phải giảm radius theo inset và optical relation.
+- Pill chỉ dành cho control/state thực sự có capsule semantics. Không pill hóa navigation chỉ để trông “premium”.
+
+### POSTLAIN
+Launcher device surfaces có curvature lớn nhất. Life handheld surface có curvature vừa. Main product regions chủ yếu dùng composition + whitespace. LOSTPAIN gần document nhất nên geometry phẳng nhất.
+
+# 11. Typography — hierarchy bằng metric trước màu
+
+Typography là layout engine. Một type system tốt phải kiểm soát **size, weight, leading, tracking, measure, wrapping và optical edge** cùng lúc.
+
+## Display
+Display type lớn cần tracking âm dần khi size tăng vì khoảng trắng nội tại của glyph cũng phóng đại. Leading phải chặt nhưng không làm dấu tiếng Việt va nhau. Không dùng ultra-light chỉ để tạo vẻ sang nếu contrast giảm.
+
+## Reading
+Body copy ưu tiên reading measure khoảng 45–75 ký tự mỗi dòng tùy ngữ cảnh. Leading tăng khi line dài hoặc contrast thấp. Body không được dùng tracking âm kiểu display.
+
+## Metadata
+Monospace chỉ dùng cho dữ liệu có bản chất machine/system: version, time, ledger state, coordinate, build. Không dùng monospace như gia vị “tech”.
+
+## Dynamic scale
+Web không sao chép Dynamic Type API của iOS, nhưng phải giữ cùng tư duy:
+- dùng `clamp()` có biên hợp lý;
+- zoom 200% không mất nội dung;
+- mobile display scale theo viewport nhưng không chiếm hết first screen;
+- text wrapping được coi là một state cần thiết kế.
+
+### POSTLAIN
+Main: editorial product hierarchy.
+Launcher: display condensed về cảm giác không gian, metadata machine-only.
+Life: reading-first, mềm hơn nhưng không “lifestyle magazine”.
+LOSTPAIN: report/editorial, con số lớn chỉ khi con số là nội dung.
+
+# 12. Materiality & Vibrancy — material phải giải thích layer
+
+Blur, translucency và shadow không phải dấu hiệu cao cấp. Chúng là công cụ phân tách spatial layer.
+
+## Material contract
+Một material chỉ hợp lệ nếu trả lời được:
+- Nó nằm trước hay sau content?
+- Nó có di chuyển độc lập không?
+- Background có cần tiếp tục được nhận biết qua layer không?
+- Contrast sau compositing có còn đạt không?
+
+Nếu không, dùng opaque surface.
+
+## Vibrancy
+Vibrancy là cách foreground giữ legibility trong translucent material bằng quan hệ luminance/contrast, không phải chữ neon trên glass. Web implementation phải ưu tiên semantic foreground/background và fallback opaque khi `backdrop-filter` không phù hợp.
+
+## Shadow
+Shadow tốt thường có nhiều thành phần cảm nhận: contact separation gần + ambient falloff xa. Nhưng shadow không được thay border/hierarchy khi surface thực chất cùng plane.
+
+### POSTLAIN
+Main P có thể có atmospheric light vì nó là material anchor.
+Launcher console/device có elevation vì nó là simulated hardware surface.
+Life phone có elevation vừa đủ để tách khỏi timeline.
+LOSTPAIN ledger/report không dùng floating-card shadow.
+
+# 13. Semantic Color — màu mô tả vai trò, không mô tả file CSS
+
+Không đặt tư duy hệ thống ở `#fff`, `#111`, “blue-500”. Primitive có thể là raw values, nhưng component phải tiêu thụ **semantic tokens**.
+
+## Token ladder
+Primitive → Semantic → Component.
+
+Ví dụ:
+`neutral-950` → `surface-canvas-dark` → `launcher-console-background`.
+
+Semantic roles tối thiểu:
+- canvas / elevated / recessed
+- text-primary / secondary / tertiary
+- separator
+- accent / accent-foreground
+- status-success / warning / danger / info
+- focus-ring
+- disabled foreground/background
+
+## Adaptation
+Light/Dark/High Contrast phải đổi semantic mapping, không sửa từng component. `prefers-contrast`, `forced-colors`, `color-scheme` và browser/system controls phải được xem là input của design system.
+
+Màu không bao giờ là tín hiệu duy nhất cho state.
+
+# 14. Spatial Architecture — mỗi surface có một depth model
+
+Shared brand không có nghĩa mọi website cùng material.
+
+**Main:** canvas → content → material anchor. Depth thấp, editorial.
+**Launcher:** environment → device surface → focused object → system metadata. Depth cao nhất vì focus/navigation cần spatial separation.
+**Life:** day canvas → contextual event → handheld summary. Depth vừa, temporal hierarchy quan trọng hơn elevation.
+**LOSTPAIN:** document canvas → section → ledger/evidence. Depth thấp nhất, trust đến từ legibility.
+
+Điều này ngăn design system biến thành một bộ card dùng lại ở mọi nơi.
+
+# 15. Chương 2 Acceptance Gate
+
+- Heading/body/metadata có role rõ; monospace không dùng để “trông tech”.
+- Display text không phá tiếng Việt, không clipping khi zoom.
+- Reading measure có chủ đích.
+- Radius phản ánh object class; pill có semantics.
+- Nested radii có quan hệ hình học.
+- Shadow/blur/translucency đều có spatial reason.
+- Hierarchy vẫn hoạt động khi bỏ shadow.
+- Component dùng semantic color role thay raw visual intention.
+- Focus/disabled/error không dựa chỉ vào màu.
+- High contrast/forced colors không làm mất action.
+- Main/Launcher/Life/LOSTPAIN giữ depth model khác nhau theo job.
+- Optical correction được ghi thành reusable rule nếu lặp lại.
+
+Không đạt gate này thì chưa được sang motion polish.
