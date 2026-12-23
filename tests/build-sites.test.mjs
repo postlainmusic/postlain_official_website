@@ -53,8 +53,9 @@ test("Android startup links resolve to distinct pages in the main build",()=>{
 test("public transparency pages do not expose payment or sandbox controls",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","all"]);
   const html=readFileSync("dist/lostpain/index.html","utf8");
-  assert.equal(html,readFileSync("dist/main/lostpain/index.html","utf8"));
   assert.match(html,/CHƯA TIẾP NHẬN TIỀN/i);
   assert.doesNotMatch(html,/<form|<script|checkout|sandbox/i);
+  assert.ok(!existsSync("dist/main/lostpain/index.html"));
+  assert.ok(!existsSync("dist/main/id/index.html"));
   for(const d of ['main','launcher','lostpain'])assert.ok(!existsSync('dist/'+d+'/sandbox'));
 });
