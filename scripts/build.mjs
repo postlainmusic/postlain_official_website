@@ -187,5 +187,6 @@ function buildFinance() {
 
 if (mode === "main" || mode === "all") buildMain();
 if (mode === "launcher" || mode === "all") buildLauncher();
-if (mode === "artist" || mode === "all") buildArtist();\nif (mode === "lostpain" || mode === "all") buildLostpain();
+if (mode === "artist" || mode === "all") buildArtist();
+if (mode === "lostpain" || mode === "all") buildLostpain();
 if (mode === "finance" || mode === "all") buildFinance();
