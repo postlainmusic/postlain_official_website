@@ -80,3 +80,14 @@ test("public ecosystem surfaces consume the shared POSTLAIN design language",()=
   assert.ok(life.includes("--ds-font-ui"));
   assert.ok(life.includes("var(--ds-font-ui)"));
 });
+
+test("shared composition grammar is present across product dialects",()=> {
+ const ds=readFileSync("assets/design-system.css","utf8");
+ assert.ok(ds.includes("--ds-page-x"));
+ assert.ok(ds.includes("--ds-display-weight"));
+ assert.ok(readFileSync("assets/ecosystem.css","utf8").includes("spatial editorial dialect"));
+ assert.ok(readFileSync("sites/launcher/assets/launcher.css","utf8").includes("tactile/device dialect"));
+ assert.ok(readFileSync("sites/finance/index.html","utf8").includes("temporal/human dialect"));
+ assert.ok(readFileSync("assets/lostpain.css","utf8").includes("documentary/trust dialect"));
+ assert.ok(readFileSync("assets/launcher-info.css","utf8").includes("legal/utility document dialect"));
+});
