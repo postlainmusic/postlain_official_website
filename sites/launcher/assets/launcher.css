@@ -21,3 +21,7 @@
   .phone{width:min(72vw,330px);transform:none}.section-tag span:last-child{display:none}
   .split h2,.personal-copy h2,.studio-world h2,.friends-copy h2,.release-world h2{font-size:16vw;line-height:.86}
 }
+
+/* Final shared POSTLAIN grammar */
+.machine-brand{font-size:10px}.machine-brand b{font-weight:600;color:#7f8a98}.machine-meta,.section-tag{font-size:9px}.hero-copy h1,.split h2,.personal-copy h2,.studio-world>h2,.friends-copy h2,.release-world h2{font-weight:560;letter-spacing:-.08em}.hero-copy h1 em,.split h2 em,.personal-copy h2 em,.studio-world>h2 em,.friends-copy h2 em,.release-world h2 em{font-weight:270}
+@media(max-width:900px),(hover:none) and (orientation:portrait){.machine-brand b{display:inline!important}.machine-hero{padding-top:112px}.machine-meta{top:94px}.hero-copy h1,.split h2,.personal-copy h2,.studio-world>h2,.friends-copy h2,.release-world h2{font-size:15.5vw;line-height:.87}}
