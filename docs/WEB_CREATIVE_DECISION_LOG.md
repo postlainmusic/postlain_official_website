@@ -38,8 +38,16 @@ Before accepting a creative change:
 
 Failing three or more means redesign, not polish.
 
-## Pending creative qualification
-- Browser-level visual QA at desktop and handheld widths.
-- Reconcile any new Antigravity design/local skill files after they land on main.
-- Audit legacy `assets/site.css` and older product CSS only after proving no live surface depends on them.
-- Cross-site transition enhancement may be added only after routing/deployment topology is confirmed and no navigation is blocked.
+## Qualification evidence — 2026-12-23
+- Main production visually checked at 1440×1000 and 390×844. Handheld wordmark overflow found and corrected before acceptance.
+- Launcher production visually checked at 1440×1000 and 390×844; landscape-machine metaphor and handheld composition remain distinct without horizontal overflow.
+- Life production visually checked at 390×844 after deploying the repo-owned Worker build; the Worker custom domain and existing R2 release binding were preserved.
+- ID production visually checked at 390×844; keyboard skip/focus path added without changing auth element contracts.
+- LOSTPAIN production visually checked at 390×844; public-record art direction remains separate and the skip-link styling is included in the accepted deployment.
+- Main and Launcher Cloudflare production builds passed 35/35 repository tests and deployed successfully.
+- Unreferenced legacy `assets/site.css` was removed after repository search found no live dependency.
+- Signature Digital Matter scene is progressive CSS: static/reduced-motion composition remains complete without scroll animation.
+
+## Remaining external coordination
+- Reconcile any new Antigravity design/local skill files if they later land on main.
+- Cross-site View Transition enhancement remains an engineering integration item and must not block ordinary navigation.
