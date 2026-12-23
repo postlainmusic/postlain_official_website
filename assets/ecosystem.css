@@ -10,3 +10,6 @@
 /* Shared interaction grammar: approach → focus → press. Kept CSS-native for low idle cost. */
 .eco-nav a,.world,.action{will-change:transform}.world{transform-origin:left center}.world:hover h3{letter-spacing:-.065em}.world .arrow{transition:transform .3s var(--ease)}.world:hover .arrow{transform:translate(5px,-5px)}.world:active{transform:scale(.992)}.action:active{transform:translateY(1px)}
 @media(pointer:fine){.world{transition:padding .35s var(--ease),transform .35s var(--ease)}}
+
+/* Mobile is composed as its own cover, not a collapsed desktop. */
+@media(max-width:700px){.arrival{min-height:100svh;padding-top:92px;padding-bottom:28px;align-content:end}.arrival-meta{top:82px}.arrival-object{top:12vh;height:46vh}.arrival-object:before{width:82vw}.arrival-object:after{width:58vw}.arrival-object img{width:54vw}.arrival .display{font-size:19.7vw;letter-spacing:-.09em}.arrival-bottom{margin-top:18px}.arrival-bottom .lede{font-size:15px;max-width:92%}.worlds{padding-top:88px}.world-intro{margin:45px 0 80px}.world{padding:22px 0}.world h3{font-size:34px}.principles .display{margin:60px 0 80px}.human-grid{margin-top:70px}}
