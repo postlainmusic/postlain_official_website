@@ -68,14 +68,15 @@ function buildMain() {
   ]) {
     copy(file, "dist/main/" + file);
   }
-  for (const page of ["terms", "privacy"]) {
+  for (const page of ["terms", "privacy", "about"]) {
     copy("sites/" + page + "/index.html", "dist/main/" + page + "/index.html");
   }
   copy("assets/launcher-info.css", "dist/main/assets/launcher-info.css");
   verifySurface("dist/main", [
     "index.html",
     "privacy/index.html",
-    "terms/index.html"
+    "terms/index.html",
+    "about/index.html"
   ]);
   console.log("Built dist/main from existing official site");
 }
