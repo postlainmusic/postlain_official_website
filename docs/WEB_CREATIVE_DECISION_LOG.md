@@ -79,3 +79,13 @@ Failing three or more means redesign, not polish.
 - LOSTPAIN pills were deliberately reduced to document-like control geometry; charity/report content must not inherit Launcher-style hardware curvature.
 - Numeric/report surfaces use tabular numerals where comparison matters.
 - Material depth remains strongest on Launcher, moderate on Life, low on Main, and lowest on LOSTPAIN.
+
+
+## Apple-grade Playbook — Chapter 3 applied
+- Motion is classified as input response, state transition, narrative transform, or atmosphere; decorative loops are not part of the core language.
+- Main scroll mapping is direct while fine-pointer response uses a small interruptible spring. The old CSS transform transition was removed because it introduced artificial input lag.
+- Launcher focus geometry is now spring-state driven and interruptible. New keyboard/pointer focus changes replace the target instead of queueing animation.
+- Launcher color feedback remains a short interpolation; geometry and color no longer pretend to share the same physical model.
+- Reduced Motion removes travel while retaining focus/state contrast.
+- 120Hz is treated as an 8.33ms frame-budget constraint, not a visual claim.
+- LOSTPAIN remains motion-minimal by design because stable reading and evidence comparison outrank spectacle.
