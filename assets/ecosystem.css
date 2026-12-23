@@ -7,3 +7,12 @@
 @supports(animation-timeline:view()){.context-screen{animation:context-shape linear both;animation-timeline:view();animation-range:entry 25% exit 75%}.context-focus{animation:context-out linear both;animation-timeline:view();animation-range:entry 45% exit 55%}.context-day{animation:context-in linear both;animation-timeline:view();animation-range:entry 45% exit 65%}@keyframes context-shape{0%,35%{width:min(100%,760px);aspect-ratio:16/10;border-radius:34px}70%,100%{width:min(62%,420px);aspect-ratio:9/16;border-radius:48px}}@keyframes context-out{0%,35%{opacity:1;transform:none}60%,100%{opacity:0;transform:translateY(-6%)}}@keyframes context-in{0%,35%{opacity:0;transform:translateY(8%)}65%,100%{opacity:1;transform:none}}}
 @media(max-width:760px){.context-stage{min-height:auto;display:block;padding:90px var(--pad)}.context-copy{position:static}.context-copy h2{font-size:11.5vw}.context-object{position:relative;top:auto;height:auto;margin-top:58px}.context-screen{width:100%;aspect-ratio:10/16;border-radius:34px}.context-focus{display:none}.context-day{opacity:1;transform:none}.context-labels{display:none}}
 @media(prefers-reduced-motion:reduce){.context-stage{min-height:auto}.context-copy,.context-object{position:static}.context-object{height:auto;margin-top:60px}.context-screen{width:min(62%,420px);aspect-ratio:9/16;border-radius:48px;transform:none}.context-focus{display:none}.context-day{opacity:1;transform:none}}
+
+/* Ecosystem big-update pass: Main = spatial editorial dialect */
+.nav,.hero,.context-stage,.products,.foundation,.principle,.human,footer{--pad:var(--ds-page-x)}
+.nav{height:var(--ds-nav-h);background:linear-gradient(to bottom,#050506e8,#05050600);backdrop-filter:none}
+.hero h1,.context-copy h2,.section-intro h2,.product-copy h3,.foundation-head h2,.principle blockquote,.human h2{font-weight:var(--ds-display-weight);letter-spacing:var(--ds-display-track)}
+.hero-copy>p,.context-copy p,.product-copy p,.foundation-head p,.principle p,.human p{line-height:var(--ds-copy-leading)}
+.product{border-top:1px solid var(--separator)}.product-copy b{min-height:var(--ds-hit-min);display:inline-flex;align-items:center;font-weight:600}
+.foundation-flow>div{transition:background-color .22s ease-out}.foundation-flow>div:hover{background:#ffffff04}
+@media(max-width:760px){.nav{height:var(--ds-nav-h)}.hero h1,.context-copy h2,.section-intro h2,.product-copy h3,.foundation-head h2,.principle blockquote,.human h2{letter-spacing:var(--ds-display-track)}}
