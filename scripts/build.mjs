@@ -60,6 +60,7 @@ function buildMain() {
     "sitemap.xml",
     "_headers",
     "assets/platform.css",
+    "assets/design-system.css",
     "assets/platform.js",
     "assets/ecosystem.css",
     "assets/ecosystem.js",
@@ -112,6 +113,7 @@ function buildLauncher() {
   rmSync(join(root, "dist/launcher"), { recursive: true, force: true });
   const files = [
     ["sites/launcher/index.html", "index.html"],
+    ["assets/design-system.css", "assets/design-system.css"],
     ["sites/launcher/assets/launcher.css", "assets/launcher.css"],
     ["sites/launcher/assets/launcher.js", "assets/launcher.js"],
     ["sites/launcher/download/index.html", "download/index.html"],
@@ -139,6 +141,7 @@ function buildLostpain() {
   rmSync(join(root, "dist/lostpain"), { recursive: true, force: true });
   copy("sites/lostpain/index.html", "dist/lostpain/index.html");
   copy("assets/platform.css", "dist/lostpain/assets/platform.css");
+  copy("assets/design-system.css", "dist/lostpain/assets/design-system.css");
   copy("assets/lostpain.css", "dist/lostpain/assets/lostpain.css");
   copy("assets/brand-p.png", "dist/lostpain/assets/brand-p.png");
   copy("_headers", "dist/lostpain/_headers");
