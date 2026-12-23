@@ -74,6 +74,7 @@ function buildMain() {
     copy("sites/" + page + "/index.html", "dist/main/" + page + "/index.html");
   }
   copy("assets/launcher-info.css", "dist/main/assets/launcher-info.css");
+  copy("sites/main/artwork-worker.mjs", "dist/main/_worker.js");
   verifySurface("dist/main", [
     "index.html",
     "privacy/index.html",
