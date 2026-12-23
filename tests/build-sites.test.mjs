@@ -90,7 +90,7 @@ test("canonical design architecture has no historical override strata",()=> {
 test("context shifts separate semantic states and launcher owns landscape composition",()=> {
  const main=readFileSync("assets/ecosystem.css","utf8");
  const launcher=readFileSync("sites/launcher/assets/launcher.css","utf8");
- assert.ok(main.includes(".launcher-flow")&&main.includes(".artist-flow")&&main.includes(".lostpain-flow"));
+ assert.ok(main.includes(".launcher-flow")&&main.includes(".artist-stage")&&main.includes(".lostpain-flow"));
  assert.ok(launcher.includes("@keyframes leave")&&launcher.includes("@keyframes enter"));
  assert.ok(launcher.includes("@media(max-height:520px) and (orientation:landscape)"));
 });
