@@ -25,3 +25,13 @@
  .hero h1{font-size:13vw;line-height:.91}
  .hero-copy p{font-size:16px;max-width:34rem}
 }
+
+/* Live desktop correction: one focus, supporting context */
+@media(min-width:761px){
+ .hero{grid-template-columns:minmax(390px,.78fr) minmax(600px,1.22fr);gap:clamp(56px,7vw,116px)}
+ .hero h1{font-size:clamp(76px,7vw,108px);line-height:.91}
+ .console{max-width:760px;justify-self:end}
+ .game{opacity:.64;transform:scale(.985);transform-origin:center bottom}
+ .game.active{opacity:1;transform:none;border-color:#ffffff26;box-shadow:0 22px 54px #0007}
+ .game:not(.active) strong{color:#9299a4}
+}
