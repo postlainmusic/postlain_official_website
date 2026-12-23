@@ -128,3 +128,11 @@ Failing three or more means redesign, not polish.
 - Life's self-contained Worker keeps its deployment architecture but maps to the same visual grammar.
 - CV remains outside the public product design system because it is a noindex personal document, not an ecosystem/product surface.
 - Consistency means recognizable authorship and behavior, not identical layouts, colors or cards.
+
+
+## Full-ecosystem Apple × Awwwards big-update pass
+- The six-chapter Apple-grade playbook remains the governing design standard for every public POSTLAIN web surface.
+- Consistency is now enforced at composition level, not only token level: page inset, nav height, display weight/tracking, reading leading, metadata grammar, hit targets and action behavior share one system.
+- Main remains spatial/editorial; Launcher tactile/device-first; Life temporal/human; LOSTPAIN documentary/trust; legal/download utility surfaces use a restrained document dialect.
+- Product dialects may change palette, depth and scene structure, but may not invent incompatible typography, spacing, focus, action or accessibility behavior.
+- No surface may gain spectacle by violating the Anti-Slop gate: no default glass, universal pills, scroll hijacking, decorative WebGL or animation without semantic work.
