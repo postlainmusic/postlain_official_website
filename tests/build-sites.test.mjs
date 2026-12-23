@@ -23,16 +23,18 @@ test("independent marketing and main website builds retain shared brand and secu
 });
 test("marketing HTML inlines exact hashed CSS without external CSS request",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","launcher"],{stdio:"pipe"});
+  const ds=readFileSync("dist/launcher/assets/design-system.css","utf8");
   const css=readFileSync("dist/launcher/assets/launcher.css","utf8");
-  const hash=createHash("sha256").update(css).digest("base64");
+  const inlined=ds+"\n"+css;
+  const hash=createHash("sha256").update(inlined).digest("base64");
   const headers=readFileSync("dist/launcher/_headers","utf8");
   assert.ok(headers.includes("style-src 'self' 'sha256-"+hash+"';"));
   assert.ok(!headers.includes("'unsafe-inline'"));
   const html=readFileSync("dist/launcher/index.html","utf8");
-  assert.ok(html.includes("<style>"+css+"</style>"));
+  assert.ok(html.includes("<style>"+inlined+"</style>"));
   assert.ok(!html.includes('rel="stylesheet"'));
   const download=readFileSync("dist/launcher/download/index.html","utf8");
-  assert.ok(download.includes("<style>"+css+"</style>"));
+  assert.ok(download.includes("<style>"+inlined+"</style>"));
   assert.ok(download.includes('id="apk-link"'));
   assert.ok(existsSync("dist/launcher/assets/site.js"));
 });
