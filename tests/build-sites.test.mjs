@@ -19,6 +19,7 @@ test("independent marketing and main website builds retain shared brand and secu
   assert.match(launcher,/src="\/assets\/launcher\.js"/);
   assert.doesNotMatch(launcher,/<script(?![^>]*(?:type="application\/ld\+json"|src="\/assets\/launcher\.js"))[^>]*>|SHA-256|console\.js/i);
   assert.ok(existsSync("dist/launcher/assets/launcher.js"));
+  assert.ok(existsSync("dist/launcher/assets/design-system.css"));
 });
 test("marketing HTML inlines exact hashed CSS without external CSS request",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","launcher"],{stdio:"pipe"});
