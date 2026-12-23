@@ -59,3 +59,11 @@ The Android page and release API select the production APK by digest. The previo
 
 ## Android contacts
 The website and Android use the same invitation codes and contact relationships through separate cookie and bearer checks. The native endpoint returns only usernames and invitation state. Production activation depends on the separate contacts migration. The local fixture uses two synthetic accounts.
+
+## 2026-12-24 | POSTLAIN Web Big Update Phase 4
+- Owner provisionally approved Design Gate v3 as the production implementation baseline.
+- Replaced the obsolete Main landing-page/product-card architecture with the continuous POSTLAIN → Launcher → Artist → LOSTPAIN → Future narrative. Removed public POSTLAIN Life marketing, fake Console/Daily product demo, Foundation marketing section and explicit product-section navigation from Main.
+- Added independent Artist source/build surface for artist.postlain.com with a distinct editorial dialect and no on-site music playback.
+- Main Launcher material remains capture-ready rather than fabricating native UI while the Android product is still changing.
+- LOSTPAIN preview uses current blueprint state and does not invent support intake, transfers or evidence.
+- Production deployment/live browser/device qualification is not claimed here; that remains Phase 5 evidence.
