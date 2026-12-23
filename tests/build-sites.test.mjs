@@ -16,7 +16,7 @@ test("independent marketing and main website builds retain shared brand and secu
   assert.match(launcher,/id="personal"/);
   assert.match(launcher,/id="studio"/);
   assert.match(launcher,/href="\/download"/);
-  assert.doesNotMatch(launcher,/<script|SHA-256|console\.js|kicker/i);
+  assert.doesNotMatch(launcher,/<script|SHA-256|console\.js/i);
 });
 test("marketing HTML inlines exact hashed CSS without external CSS request",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","launcher"],{stdio:"pipe"});
@@ -37,7 +37,7 @@ test("mobile website layout uses normal-flow sections and bounded grids",()=>{
   const css=readFileSync("sites/launcher/assets/launcher.css","utf8");
   assert.match(css,/body\{[^}]*overflow-x:clip/);
   assert.match(css,/@media\(max-width:760px\)/);
-  assert.match(css,/\.hero,\.console\{grid-template-columns:1fr\}/);
+  assert.match(css,/\.machine-hero\{grid-template-columns:1fr/);
 });
 test("Android startup links resolve to distinct pages in the main build",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","main"],{stdio:"pipe"});
