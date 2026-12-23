@@ -89,3 +89,12 @@ Failing three or more means redesign, not polish.
 - Reduced Motion removes travel while retaining focus/state contrast.
 - 120Hz is treated as an 8.33ms frame-budget constraint, not a visual claim.
 - LOSTPAIN remains motion-minimal by design because stable reading and evidence comparison outrank spectacle.
+
+
+## Apple-grade Playbook — Chapter 4 applied
+- Added `assets/design-system.css` as a deliberately small shared primitive/accessibility layer, not a universal visual component library.
+- Shared contracts cover font roles, spacing primitives, minimum hit target, focus geometry, safe areas, reduced-motion behavior and visually-hidden content.
+- Main, Launcher and LOSTPAIN consume the shared asset; Launcher build inlines it with product CSS and recomputes strict CSP hash.
+- Life remains a self-contained Worker surface and embeds the same primitive contract rather than changing deployment architecture for styling convenience.
+- Product composition, radius, depth and storytelling remain product-owned. No shared Card/Hero/Glass abstraction was introduced.
+- Build tests now enforce shared primitive distribution where external assets are part of the surface contract.
