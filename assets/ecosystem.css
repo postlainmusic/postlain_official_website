@@ -25,3 +25,13 @@
  .hero h1{font-size:13.2vw;line-height:.91;margin-bottom:24px}
  .hero-copy>p{max-width:34rem}
 }
+
+/* Live desktop correction: editorial hierarchy over typography spectacle */
+@media(min-width:761px){
+ .hero{grid-template-columns:minmax(0,1.08fr) minmax(420px,.92fr);column-gap:clamp(54px,7vw,120px);align-items:center}
+ .hero-copy{max-width:760px}
+ .hero h1{font-size:clamp(72px,7.15vw,112px);line-height:.91;letter-spacing:-.068em;max-width:7.4ch}
+ .hero-copy>p{font-size:clamp(17px,1.35vw,20px);max-width:38rem;margin-top:34px}
+ .hero-mark{justify-self:center;width:min(44vw,620px);height:min(68vh,650px)}
+ .hero-mark img{width:min(32vw,470px)}
+}
