@@ -27,3 +27,23 @@
 @media(prefers-reduced-motion:reduce){.matter{height:auto;min-height:100svh}.matter-stage{position:relative}.plane{animation:none!important}.p1{opacity:.9}.p2,.p3,.p4{opacity:0}}
 
 .matter-copy{display:grid;grid-template-rows:auto 1fr}.matter-copy strong{align-self:center}.matter-copy small{position:absolute;top:0;right:0}.matter-labels{z-index:2}@media(max-width:700px){.matter-copy small{top:0;right:0;max-width:42%;text-align:right}}
+
+/* Real-device handheld contract. Do not rely on CSS width alone: some Android browsers expose a wide layout viewport while painting to a narrow visual viewport. */
+html,body{width:100%;max-width:100%;min-width:0}
+@media (max-width:900px),(hover:none) and (orientation:portrait){
+  :root{--space:22px}
+  .eco-nav{width:100%;max-width:100vw;height:72px;padding:18px 22px;gap:12px;background:#07080ae8;mix-blend-mode:normal}
+  .eco-nav nav{display:none!important}.eco-brand{min-width:0}.eco-brand img{width:24px;height:24px}.portal{margin-left:auto}
+  .scene{width:100%;max-width:100vw;min-height:auto;padding:104px 22px;overflow:hidden}
+  .arrival{min-height:100svh;padding:96px 22px 28px;align-content:end}
+  .arrival-meta{top:94px;left:22px;right:22px}.arrival-meta span:last-child{display:none}
+  .arrival-object{inset:13vh 0 auto;height:43vh;width:100%}.arrival-object img{width:min(58vw,280px);max-width:58vw}
+  .arrival-object:before{width:82vw}.arrival-object:after{width:58vw}
+  .arrival .display{font-size:17.4vw;line-height:.84;letter-spacing:-.085em;max-width:100%;white-space:nowrap}
+  .arrival-bottom{display:block;margin-top:18px}.arrival-bottom .lede{font-size:15px;line-height:1.48;max-width:94%}.arrival-bottom .micro{display:block;margin-top:28px}
+  .matter{height:145svh;width:100%;max-width:100vw}.matter-stage{width:100%;padding:22px}.matter-copy{inset:88px 22px 28px}.matter-copy strong{font-size:17vw}.matter-core{width:58vw;max-width:280px}.matter-labels{left:22px;right:22px;bottom:28px;grid-template-columns:1fr 1fr}
+  .scene-label span:last-child{display:none}.display{font-size:16vw;line-height:.86}
+  .world-intro,.human-grid{display:block;margin:52px 0 78px}.world{grid-template-columns:38px 1fr auto;gap:12px;padding:22px 0}.world h3{font-size:34px}.world p{grid-column:2/4;margin:0 0 8px;line-height:1.45}
+  .principle{grid-template-columns:38px 1fr;gap:12px}.principle p{grid-column:2;margin-top:4px}
+  .eco-footer{padding:60px 22px 28px}.eco-footer div{margin-top:40px;flex-direction:column}
+}
