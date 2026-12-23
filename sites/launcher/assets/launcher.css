@@ -35,3 +35,17 @@
  .game.active{opacity:1;transform:none;border-color:#ffffff26;box-shadow:0 22px 54px #0007}
  .game:not(.active) strong{color:#9299a4}
 }
+
+/* Console-landscape viewport: product evidence must fit the first frame */
+@media(max-height:520px) and (orientation:landscape){
+ .nav{height:58px}
+ .hero{min-height:calc(100svh - 58px);padding-top:52px;padding-bottom:26px;grid-template-columns:minmax(260px,.72fr) minmax(420px,1.28fr);gap:38px;align-items:center}
+ .hero-copy>span{font-size:8px}
+ .hero h1{font-size:clamp(48px,7.4vw,66px);line-height:.86;margin:18px 0}
+ .hero-copy p{display:none}
+ .hero-copy .download{margin-top:8px}
+ .console{width:100%;max-width:560px;max-height:270px;padding:22px 28px;border-radius:22px}
+ .console-main{margin-top:16px}.console-main>strong{font-size:46px}
+ .games{margin-top:22px}.game{min-height:86px}.game strong{font-size:17px}
+ .console-foot{margin-top:16px}
+}
