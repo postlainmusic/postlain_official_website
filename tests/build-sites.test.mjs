@@ -52,7 +52,7 @@ test("public transparency pages do not expose payment or sandbox controls",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","all"]);
   const html=readFileSync("dist/lostpain/index.html","utf8");
   assert.equal(html,readFileSync("dist/main/lostpain/index.html","utf8"));
-  assert.match(html,/Chưa tiếp nhận tiền/);
+  assert.match(html,/CHƯA TIẾP NHẬN TIỀN/i);
   assert.doesNotMatch(html,/<form|<script|checkout|sandbox/i);
   for(const d of ['main','launcher','lostpain'])assert.ok(!existsSync('dist/'+d+'/sandbox'));
 });
