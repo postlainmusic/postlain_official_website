@@ -94,3 +94,23 @@ test("context shifts separate semantic states and launcher owns landscape compos
  assert.ok(launcher.includes("@keyframes leave")&&launcher.includes("@keyframes enter"));
  assert.ok(launcher.includes("@media(max-height:520px) and (orientation:landscape)"));
 });
+
+test("Phase 2 Main and About preserve semantic content and static navigation",()=>{
+ execFileSync(process.execPath,["scripts/build.mjs","main"],{stdio:"pipe"});
+ const main=readFileSync("dist/main/index.html","utf8");
+ const about=readFileSync("dist/main/about/index.html","utf8");
+ const css=readFileSync("dist/main/assets/ecosystem.css","utf8");
+ const js=readFileSync("dist/main/assets/ecosystem.js","utf8");
+ for(const href of ["https://launcher.postlain.com/","https://artist.postlain.com/","https://lostpain.postlain.com/","/about"])assert.ok(main.includes('href="'+href+'"'));
+ assert.doesNotMatch(main,/console-plane|personal-plane|artist-plane|product-plane/);
+ assert.match(main,/<figure class="release-material">/);
+ for(const id of ["official","launcher","artist","lostpain","principles","legal"]){assert.ok(about.includes('href="#'+id+'"'));assert.ok(about.includes('id="'+id+'"'))}
+ assert.match(css,/prefers-reduced-motion/);
+ assert.match(css,/max-width:600px/);
+ assert.match(css,/max-width:1024px/);
+ assert.match(css,/orientation:landscape/);
+ assert.equal((js.match(/requestAnimationFrame\(/g)||[]).length,1);
+ assert.ok(existsSync("dist/main/_worker.js"));
+ execFileSync(process.execPath,["--check","dist/main/assets/ecosystem.js"]);
+ execFileSync(process.execPath,["--check","dist/main/assets/about.js"]);
+});
