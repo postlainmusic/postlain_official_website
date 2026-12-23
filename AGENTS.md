@@ -13,17 +13,24 @@ MANDATORY ENTRYPOINT FOR ALL AI/AGENT SESSIONS.
 8. For Launcher claims/downloads, verify current release truth rather than copying stale marketing text
 
 ## Public ecosystem boundaries
-- Main is the parent POSTLAIN identity.
-- Launcher, Artist/Future-Labs and LOSTPAIN follow current approved ecosystem truth.
+- Main at `postlain.com` is the parent POSTLAIN identity and canonical first encounter.
+- Main is one continuous authored journey. Its internal narrative order is overall POSTLAIN → Launcher → Artist → LOSTPAIN → Future/Labs, but these are not exposed as section-title navigation.
+- Launcher is a public native-product surface at `launcher.postlain.com`. Its website explains truthful product capabilities and leads to download; it must not simulate or mock the native Launcher as a browser experience.
+- Artist is a public identity/history surface intended for `artist.postlain.com`. It may present releases, projects, chronology, artwork, film/image and authorized archive material, but does not play music; listening/viewing/actions route to appropriate destinations.
+- Future/Labs is NOT a separate public site. It lives only inside Main as a truthful, flexible presentation of real work in progress.
+- LOSTPAIN is a public community/transparency surface intended for `lostpain.postlain.com`; financial/support behavior remains governed by the canonical ecosystem blueprint and live evidence.
+- No shared/global ecosystem navigation is required across sub-sites. On each public sub-site, POSTLAIN in the header returns to Main.
 - POSTLAIN ID is infrastructure, not a public product page unless owner policy changes.
-- POSTLAIN Life/Finance is private/family and must not be presented as a public POSTLAIN ecosystem branch.
+- POSTLAIN Life/Finance is private/family and must not be presented, linked, marketed or semantically indexed as a public POSTLAIN ecosystem branch.
 - User-facing copy that is new or materially revised must be shown to the owner for approval before commit/publication.
 
 ## Creative execution
 Target original Awwwards-WOTY-level craft without cloning reference brands. Use POSTLAIN truth first. Apply the current creative directive and the four-reference synthesis where documented: Aesop for contextual direction, MUJI for restraint, Apple for motion discipline, Framer for interaction grammar. Never turn these into visual skins.
 
+Main must communicate through real POSTLAIN material and continuous transformation rather than visible chapter headings, repeated cards or a sitemap-like sequence. Internal storyboard labels such as Launcher, Artist and LOSTPAIN are production planning labels, not automatic public headings.
+
 ## Skill routing
 Load `.agents/skills/postlain-governance/SKILL.md` first. Then load only task-relevant web/design/performance/accessibility/SEO/Cloudflare skills.
 
 ## Engineering
-Keep content crawlable, interactions interruptible, mobile separately composed, reduced-motion intentional, and performance budgets real. Avoid patch CSS and duplicated visual systems.
+Keep content crawlable, interactions interruptible, mobile separately composed, reduced-motion intentional, and performance budgets real. Avoid patch CSS and duplicated visual systems. Prefer the lowest-cost rendering layer that expresses the approved design. Fake/mock product interaction is not a substitute for real product evidence.
