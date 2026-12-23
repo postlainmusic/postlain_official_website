@@ -611,3 +611,125 @@ Product-owned:
 - Business logic không nằm trong design primitive.
 
 Chỉ sau khi library contract ổn định mới được xây storytelling phức tạp ở Chương 5.
+
+
+# Chương 5 — Awwwards × Apple Web Storytelling
+
+Một product page tốt không phải chuỗi section. Nó là **chuỗi thay đổi hiểu biết**: mỗi scene trả lời một câu hỏi và tạo lý do tự nhiên để đi tiếp.
+
+# 35. Narrative Architecture
+
+Một scene chỉ hợp lệ khi có:
+- **Question:** user đang cần hiểu gì?
+- **Evidence:** visual/interaction nào chứng minh câu trả lời?
+- **Transition:** hiểu biết mới dẫn sang câu hỏi kế tiếp thế nào?
+
+Không có ba thứ này thì section chỉ là content inventory.
+
+## Product-page rhythm
+Apple-grade pacing thường luân phiên:
+**orientation → proof → detail → breath → transformation → proof → decision**.
+
+Khoảng trắng là temporal device. Nó cho mắt đóng một ý trước khi mở ý khác. Không dùng whitespace khổng lồ để giả sophistication.
+
+# 36. Bento Grid
+
+Bento không phải default layout. Nó phù hợp khi nhiều capability **đồng cấp nhưng khác loại bằng chứng** cần scan trong một viewport.
+
+Không dùng Bento:
+- cho narrative tuần tự;
+- cho ledger/report;
+- khi card chỉ chứa icon + title + 2 dòng copy;
+- để lấp khoảng trống.
+
+Một Bento tốt có dominant tile, supporting tiles và reading order rõ. Nếu mọi tile cùng weight, đó chỉ là dashboard.
+
+# 37. Sticky Scroll-telling
+
+Sticky hợp lệ khi một object cần giữ reference frame trong lúc evidence/state xung quanh thay đổi.
+
+### Contract
+- Native scroll không bị hijack.
+- Sticky region có exit rõ.
+- Nội dung text vẫn ở DOM/reading order.
+- Không yêu cầu user cuộn 5000px để xem một animation 3 giây.
+- Mobile có composition thay thế nếu sticky làm viewport quá chật.
+
+# 38. Signature Moment
+
+Website of the Year cần ít nhất một khoảnh khắc không thể thay logo bằng brand khác mà vẫn hợp lý. Signature moment phải sinh từ **product truth**, không từ shader.
+
+POSTLAIN signature:
+**Context Shift** — cùng một computational object thay đổi hình học và interaction model theo context.
+
+Trên Main, hai product không xuất hiện như hai card độc lập. Một stage cho thấy “context” là nguyên tắc chung: play → daily life. Trên Launcher, cùng device frame chuyển từ landscape Console sang portrait Personal. Đây là bằng chứng trực tiếp cho câu “một launcher, hai ngữ cảnh”.
+
+# 39. Progressive Enhancement Stack
+
+Ưu tiên theo thứ tự:
+1. semantic HTML + CSS composition;
+2. CSS sticky/scroll progress khi browser hỗ trợ;
+3. small JS state/physics;
+4. Canvas/WebGL/video chỉ khi nội dung cần raster/3D/time-based evidence.
+
+WebGL không được dùng chỉ vì giải thưởng. Nếu CSS transform truyền đạt cùng thông tin với ít CPU/GPU/battery hơn, CSS thắng.
+
+# 40. Video / Canvas / WebGL Performance
+
+Nếu dùng:
+- poster/first frame phải có meaning;
+- lazy-load ngoài critical path;
+- media query cho reduced-data/reduced-motion khi khả thi;
+- resolution/DPR có cap;
+- offscreen work dừng;
+- interaction không phụ thuộc asset nặng tải xong;
+- fallback HTML vẫn truyền product claim.
+
+Video scrubbing phải map frame với progress có chủ đích; không decode hàng trăm frame chỉ để background “xịn”.
+
+# 41. Editorial Composition
+
+Typography lớn chỉ được dùng khi câu chữ xứng đáng với diện tích. Một scene có thể dùng asymmetry, overlap hoặc off-grid optical placement, nhưng reading order và responsive logic vẫn phải rõ.
+
+Awwwards craft đến từ **controlled exception** trên một system mạnh, không phải phá grid ở mọi section.
+
+# 42. POSTLAIN Story Map
+
+## Main
+1. Orientation: POSTLAIN làm Launcher + Life.
+2. Context Stage: một nguyên tắc, hai context.
+3. Product proof: Launcher và Life bằng UI evidence.
+4. Native foundation: vì sao behavior đó khả thi.
+5. Principle/breath.
+6. Human responsibility: LOSTPAIN.
+7. Exit paths.
+
+## Launcher
+1. Orientation: một launcher, hai context.
+2. Live Console focus proof.
+3. Context Shift stage: landscape → portrait.
+4. Personal proof.
+5. Capability details.
+6. Release/download decision.
+
+## Life
+Story là một ngày, không phải feature catalogue.
+
+## LOSTPAIN
+Story là money flow + evidence, không phải cinematic brand journey.
+
+# 43. Chương 5 Acceptance Gate
+
+- Mỗi scene có question/evidence/transition.
+- Có ít nhất một signature interaction bắt nguồn từ product truth.
+- Signature vẫn hiểu được khi motion giảm.
+- Sticky không hijack native scroll.
+- Mobile có narrative composition riêng.
+- Bento chỉ dùng cho capability scan thật.
+- Heavy media không nằm trên critical path nếu không bắt buộc.
+- WebGL/Canvas có fallback và lý do vượt CSS/DOM.
+- Story không che product status hoặc CTA.
+- Không có section tồn tại chỉ vì “website award cần section này”.
+- Performance budget có quyền veto visual spectacle.
+
+Awwwards craft chỉ được tính khi usability và product truth vẫn thắng.
