@@ -136,3 +136,12 @@ Failing three or more means redesign, not polish.
 - Main remains spatial/editorial; Launcher tactile/device-first; Life temporal/human; LOSTPAIN documentary/trust; legal/download utility surfaces use a restrained document dialect.
 - Product dialects may change palette, depth and scene structure, but may not invent incompatible typography, spacing, focus, action or accessibility behavior.
 - No surface may gain spectacle by violating the Anti-Slop gate: no default glass, universal pills, scroll hijacking, decorative WebGL or animation without semantic work.
+
+
+## Live browser visual qualification — correction pass
+- Production browser rendering is now part of the design gate; source-level correctness is insufficient.
+- Main desktop failed the first visual pass for giant-type hierarchy and excessive emblem competition. Desktop display scale/object proportion were reduced; mobile emblem pacing was reduced earlier.
+- Launcher desktop focus hierarchy was strengthened so Recent is current focus and Library/Discover are supporting context. Console-landscape received a dedicated <=520px-height composition so product evidence fits the first physical frame.
+- Life mobile gained quiet live-state evidence. Desktop headline/card proportions were reduced after giant-type syndrome appeared in production render.
+- LOSTPAIN mobile now surfaces the 96% allocation evidence in the first viewport. Desktop was recomposed so purpose, evidence and current support status can coexist in the first trustworthy frame.
+- These corrections follow Clarity, Deference, Depth, hardware/software symbiosis and the Anti-Slop gate rather than adding spectacle.
