@@ -115,6 +115,7 @@ function buildLauncher() {
   const files = [
     ["sites/launcher/index.html", "index.html"],
     ["sites/launcher/assets/launcher.css", "assets/launcher.css"],
+    ["sites/launcher/assets/launcher.js", "assets/launcher.js"],
     ["sites/launcher/download/index.html", "download/index.html"],
     ["assets/site.js", "assets/site.js"],
     ["assets/brand-p.png", "assets/brand-p.png"],
