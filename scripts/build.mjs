@@ -87,16 +87,20 @@ function buildMain() {
  */
 function inlineLauncherStyles() {
   const css = readFileSync(join(root, "dist/launcher/assets/launcher.css"), "utf8");
-  if (css.length < 1500 || css.toLowerCase().includes("</style")) {
+  const ds = readFileSync(join(root, "dist/launcher/assets/design-system.css"), "utf8");
+  if (css.length < 1500 || css.toLowerCase().includes("</style") || ds.toLowerCase().includes("</style")) {
     throw new Error("Unsafe or empty Launcher stylesheet");
   }
   const link = '<link rel="stylesheet" href="/assets/launcher.css">';
-  const hash = createHash("sha256").update(css, "utf8").digest("base64");
+  const dsLink = '<link rel="stylesheet" href="/assets/design-system.css">';
+  const inlined = ds + "\n" + css;
+  const hash = createHash("sha256").update(inlined, "utf8").digest("base64");
   for (const entry of ["index.html", "download/index.html"]) {
     const file = join(root, "dist/launcher/" + entry);
     const html = readFileSync(file, "utf8");
+    if (html.includes(dsLink) && html.split(dsLink).length !== 2) throw new Error("Duplicated design-system CSS link: " + entry);
     if (html.split(link).length !== 2) throw new Error("Missing or duplicated CSS link: " + entry);
-    writeFileSync(file, html.replace(link, "<style>" + css + "</style>"));
+    writeFileSync(file, html.replace(dsLink, "").replace(link, "<style>" + inlined + "</style>"));
   }
   const headersFile = join(root, "dist/launcher/_headers");
   const headers = readFileSync(headersFile, "utf8");
