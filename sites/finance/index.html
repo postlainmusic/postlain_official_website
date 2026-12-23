@@ -22,6 +22,13 @@ a,.hero-action,.download{min-height:44px}.hero-action,.download{display:inline-f
 .hero-copy p,.trust-head p,.event p{max-width:42rem}.hero-copy h1,.day-title,.closing h2,.trust-head h2{text-wrap:balance}.today-card{border-radius:clamp(24px,2.4vw,32px)}.event time,.available strong,.goal b{font-variant-numeric:tabular-nums}@media(prefers-contrast:more){:root{--text-secondary:#3e423d;--separator:#17181566}.today-card>p,.today-card .time,.next span{color:#d2d5d2}.night .day-head,.night .event time,.night .event small,.night .event p{color:#d3d7d3}}@media(forced-colors:active){.today-card,.night{forced-color-adjust:auto}.hero-action:focus-visible,.download:focus-visible{outline:2px solid CanvasText;outline-offset:5px}}
 
 /* Ecosystem big-update pass: Life = temporal/human dialect */
+@media(min-width:900px){
+ .hero-copy h1{font-size:clamp(84px,8.6vw,132px);line-height:.94;max-width:7.4ch}
+ .hero-copy{max-width:720px}
+ .hero-copy p{max-width:37rem}
+ .life-card{width:min(31vw,440px);transform:rotate(1.8deg)}
+}
+
 .life-state{display:flex;align-items:center;gap:8px;margin-top:16px;font:600 9px var(--ds-font-data);letter-spacing:.06em;color:#89918d}.life-state i{width:6px;height:6px;border-radius:50%;background:#a8c5ad;box-shadow:0 0 0 4px #a8c5ad12}
 :root{--ds-page-x:clamp(24px,5.5vw,92px);--ds-nav-h:72px;--ds-display-weight:560;--ds-display-track:-.065em;--ds-copy-leading:1.58}
 .life-nav{height:var(--ds-nav-h);padding-left:var(--ds-page-x);padding-right:var(--ds-page-x)}
