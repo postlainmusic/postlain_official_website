@@ -64,6 +64,8 @@ function buildMain() {
     "assets/platform.js",
     "assets/ecosystem.css",
     "assets/ecosystem.js",
+    "assets/about.css",
+    "assets/about.js",
     "assets/brand-p.png"
   ]) {
     copy(file, "dist/main/" + file);
