@@ -91,3 +91,15 @@ test("shared composition grammar is present across product dialects",()=> {
  assert.ok(readFileSync("assets/lostpain.css","utf8").includes("documentary/trust dialect"));
  assert.ok(readFileSync("assets/launcher-info.css","utf8").includes("legal/utility document dialect"));
 });
+
+test("context-shift semantic states do not share a readable opacity window",()=> {
+ const main=readFileSync("assets/ecosystem.css","utf8");
+ const launcher=readFileSync("sites/launcher/assets/launcher.css","utf8");
+ assert.ok(main.includes("0%,34%{opacity:1")&&main.includes("0%,52%{opacity:0"));
+ assert.ok(launcher.includes("0%,32%{opacity:1")&&launcher.includes("0%,54%{opacity:0"));
+});
+test("launcher has a dedicated short landscape composition",()=> {
+ const css=readFileSync("sites/launcher/assets/launcher.css","utf8");
+ assert.ok(css.includes("@media(max-height:520px) and (orientation:landscape)"));
+ assert.ok(css.includes("min-height:calc(100svh - 58px)"));
+});
