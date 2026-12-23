@@ -20,7 +20,9 @@ $("logout").addEventListener("click",async()=>{try{await api("/api/auth/logout",
    for(const username of result.contacts){
      const item=document.createElement("li"),button=document.createElement("button");
      item.textContent="@"+username+" ";
+     button.type="button";
      button.textContent="Remove";
+     button.setAttribute("aria-label","Remove @"+username);
      button.onclick=()=>{if(confirm("Remove @"+username+"?"))action({action:"remove",username})};
      item.append(button);list.append(item);
    }

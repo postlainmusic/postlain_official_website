@@ -22,9 +22,10 @@ export async function onRequestGet({request,env}){
   const u=await db.prepare("SELECT id FROM users WHERE google_sub=?").bind(identity.sub).first();
   if(!u)throw Error("user not saved");
   const token=random();
+  await db.prepare("DELETE FROM sessions WHERE expires_at<?").bind(ts).run();
   await db.prepare("INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES(?,?,?,?)").bind(await hash(token),u.id,ts,ts+604800).run();
   const h=new Headers({location:ORIGIN+"/id/","cache-control":"no-store","referrer-policy":"no-referrer"});
   h.append("set-cookie",clearCookie(STATE_COOKIE));h.append("set-cookie",cookie(SESSION_COOKIE,token,604800));
   return new Response(null,{status:302,headers:h});
- }catch(_){return failed(503,"sign_in_unavailable");}
+ }catch(_){console.error(JSON.stringify({level:"error",scope:"auth.google.callback",code:"sign_in_unavailable"}));return failed(503,"sign_in_unavailable");}
 }

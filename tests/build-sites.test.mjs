@@ -16,7 +16,7 @@ test("independent marketing and main website builds retain shared brand and secu
   assert.match(launcher,/id="personal"/);
   assert.match(launcher,/id="studio"/);
   assert.match(launcher,/href="\/download"/);
-  assert.doesNotMatch(launcher,/<script|SHA-256|console\.js/i);
+  assert.doesNotMatch(launcher,/<script(?![^>]*type="application\/ld\+json")|SHA-256|console\.js/i);
 });
 test("marketing HTML inlines exact hashed CSS without external CSS request",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","launcher"],{stdio:"pipe"});
