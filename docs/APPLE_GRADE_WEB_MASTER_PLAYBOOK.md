@@ -327,3 +327,134 @@ Shared brand không có nghĩa mọi website cùng material.
 - Optical correction được ghi thành reusable rule nếu lặp lại.
 
 Không đạt gate này thì chưa được sang motion polish.
+
+
+# Chương 3 — Fluid Interfaces & Motion Physics
+
+Motion không phải lớp polish phủ sau UI. Nó là **mô hình thời gian của state change**. Một chuyển động Apple-grade phải giúp não theo dõi object, causality hoặc input. Nếu animation không làm một trong ba việc đó, mặc định bỏ.
+
+# 16. Bezier vs Spring — chọn theo bản chất chuyển động
+
+Cubic Bezier mô tả tiến độ theo thời gian định trước. Nó phù hợp với transition có duration hữu hạn, không phụ thuộc vận tốc đầu vào: opacity reveal, color interpolation, disclosure nhỏ.
+
+Spring mô tả hệ động lực. Trạng thái được xác định bởi **mass, stiffness, damping, velocity** thay vì “chạy 350ms”. Nó phù hợp khi object phản hồi gesture/focus/drag và cần tiếp tục tự nhiên từ trạng thái hiện tại.
+
+Phương trình khái niệm:
+`m x'' + c x' + k(x-target) = 0`
+
+- **Mass (m):** quán tính cảm nhận.
+- **Stiffness (k):** lực kéo về target.
+- **Damping (c):** mức tiêu tán năng lượng.
+- **Velocity:** điều kiện ban đầu, đặc biệt quan trọng khi gesture kết thúc.
+
+Linear easing gần như không phù hợp với vật thể tương tác vì vận tốc đổi đột ngột ở start/stop. Nhưng cũng không được “spring hóa” opacity hoặc text chỉ để khoe physics.
+
+# 17. Interruptibility — input mới luôn thắng animation cũ
+
+Animation không được khóa UI. Nếu user đổi ý giữa chừng, target mới phải được áp vào **state hiện tại**, không reset object về điểm đầu rồi chạy animation khác.
+
+### Contract
+- State source of truth tách khỏi animation state.
+- Mỗi frame tiến từ current → latest target.
+- Input mới chỉ thay target/velocity.
+- Không queue animation interaction trừ khi sequence là semantic bắt buộc.
+- Focus/navigation phải phản hồi trong frame kế tiếp.
+
+CSS transition có thể interrupt trong nhiều trường hợp, nhưng khi cần velocity continuity hoặc nhiều target liên tục, dùng frame loop/spring state.
+
+# 18. Velocity Preservation
+
+Gesture kết thúc không đồng nghĩa velocity bằng 0. Nếu object đang di chuyển 800px/s rồi pointer/touch thả ra, motion tiếp theo phải bắt đầu với vận tốc đó hoặc một projection có kiểm soát.
+
+### Áp dụng web
+- Scroll-driven transform đọc scroll position trực tiếp, không thêm smoothing làm input bị trễ.
+- Drag/carousel có thể estimate velocity từ delta position / delta time.
+- Focus rail từ keyboard không có gesture velocity vật lý, nên spring dùng current displacement và target mới, không giả inertia quá mức.
+- Pointer parallax phải có biên rất nhỏ; không “đuổi chuột” chậm như vật thể nặng.
+
+# 19. Motion hierarchy
+
+POSTLAIN có bốn lớp motion:
+
+1. **Input response** — 0–1 frame để feedback bắt đầu.
+2. **State transition** — spring/short interpolation để object đi tới state mới.
+3. **Narrative transform** — scroll-linked, chỉ khi continuity giúp hiểu câu chuyện.
+4. **Atmosphere** — gần như tĩnh; không được cạnh tranh với content.
+
+Thứ tự ưu tiên cũng chính là thứ tự được giữ khi thiết bị yếu hoặc user bật Reduce Motion.
+
+# 20. Scroll-driven storytelling
+
+Scroll là navigation input, không phải timeline video mặc định.
+
+### Quy tắc
+- Content phải đọc được khi animation không chạy.
+- Không chặn native scroll.
+- Không ép scroll distance dài chỉ để xem effect.
+- Scroll-linked transform phải map trực tiếp với progress hoặc dùng browser-native timeline khi đủ support.
+- Sticky chỉ dùng khi object continuity cần một reference frame ổn định.
+- Video scrubbing/WebGL chỉ hợp lệ nếu visual đó mang thông tin mà HTML/CSS tĩnh không truyền đạt đủ.
+
+Main có thể dùng P anchor để tạo continuity. Launcher có thể dùng transformation Console → Personal khi implementation đủ thật. LOSTPAIN không cần cinematic scroll quanh ledger.
+
+# 21. Haptics & Sound
+
+Web không được giả haptic bằng rung tùy tiện. Haptic/sound chỉ hợp lý trong native Launcher/Life khi:
+- feedback trùng đúng event semantic;
+- latency thấp;
+- không lặp gây mệt;
+- user/system setting được tôn trọng.
+
+Motion, audio và haptic phải cùng xác nhận một state change, không ba hiệu ứng độc lập.
+
+# 22. Frame Budget
+
+Ở 120Hz, frame budget lý thuyết khoảng **8.33ms**; ở 60Hz khoảng **16.67ms**. JS animation phải giữ main-thread work rất thấp để còn budget cho style/layout/paint/composite.
+
+### Engineering rules
+- Animate ưu tiên `transform` và `opacity`.
+- Không đọc layout rồi ghi layout lặp lại trong cùng frame.
+- Event pointer/scroll chỉ cập nhật target; render qua một `requestAnimationFrame`.
+- Không tạo nhiều RAF loop cạnh tranh.
+- Không animate blur lớn liên tục trên mobile.
+- Không animate layout properties trong hot interaction nếu transform giải quyết được.
+- Background tab/visibility phải không tiêu animation work vô ích.
+
+# 23. Reduced Motion
+
+Reduce Motion không phải `animation:none` rồi xong. Nó giữ **causality và state**, bỏ travel/zoom/parallax không cần thiết.
+- Focus vẫn đổi contrast/outline.
+- Disclosure vẫn hiện kết quả.
+- Scroll narrative chuyển thành static composition.
+- Không dùng opacity fade quá dài để thay thế chuyển động đã bỏ.
+
+# 24. POSTLAIN Motion Contracts
+
+## Main
+P anchor phản hồi pointer/scroll bằng transform nhỏ. Input scroll map trực tiếp; pointer có spring nhẹ chỉ để tránh discontinuity. Không thêm ambient loop.
+
+## Launcher
+Game focus là interaction vật lý chính. Focus response bắt đầu ngay; visual offset dùng spring có thể interrupt. Keyboard đổi target liên tục không queue. Console → Personal về sau chỉ được làm khi giữ semantic continuity.
+
+## Life
+Motion theo temporal disclosure, không “dashboard cards floating”. Confirmation/error ưu tiên feedback rõ hơn spectacle.
+
+## LOSTPAIN
+Motion tối thiểu. Ledger, allocation và evidence không dịch chuyển khi user đang đọc/đối chiếu. Trust surface ưu tiên stability.
+
+# 25. Chương 3 Acceptance Gate
+
+- Mỗi animation có semantic reason: input, state, continuity hoặc narrative.
+- Interaction animation interruptible.
+- Input feedback bắt đầu trong frame kế tiếp.
+- Gesture-driven motion không xóa velocity vô cớ.
+- Không queue focus animation.
+- Scroll native không bị khóa.
+- Content hoàn chỉnh khi JS/motion tắt.
+- Hot-path animation chỉ dùng compositor-friendly properties khi khả thi.
+- Không có infinite decorative loop trên core surfaces.
+- Reduce Motion giữ state clarity.
+- 120Hz target được xem như frame-budget constraint, không phải claim marketing.
+- LOSTPAIN không nhận cinematic motion chỉ vì các surface khác có.
+
+Không qua gate này thì chưa được gọi motion “premium”.
