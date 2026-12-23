@@ -28,6 +28,10 @@ test("marketing HTML inlines exact hashed CSS without external CSS request",()=>
   const html=readFileSync("dist/launcher/index.html","utf8");
   assert.ok(html.includes("<style>"+css+"</style>"));
   assert.ok(!html.includes('rel="stylesheet"'));
+  const download=readFileSync("dist/launcher/download/index.html","utf8");
+  assert.ok(download.includes("<style>"+css+"</style>"));
+  assert.ok(download.includes('id="apk-link"'));
+  assert.ok(existsSync("dist/launcher/assets/site.js"));
 });
 test("mobile website layout uses normal-flow sections and bounded grids",()=>{
   const css=readFileSync("sites/launcher/assets/launcher.css","utf8");
