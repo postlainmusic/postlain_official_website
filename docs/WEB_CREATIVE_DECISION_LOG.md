@@ -109,3 +109,12 @@ Failing three or more means redesign, not polish.
 - No WebGL, Canvas or video was added because current product truth can be communicated with DOM/CSS at materially lower runtime cost.
 - Native scrolling remains untouched; sticky regions provide a reference frame but do not hijack scroll.
 - LOSTPAIN remains outside cinematic storytelling; its narrative is money flow and evidence.
+
+
+## Apple-grade Playbook — Chapter 6 applied
+- Anti-patterns are now a qualification gate, not aesthetic preference: unjustified glass, radius inflation, giant-type syndrome, decorative motion, cardification, fake-premium copy, AI decoration, monospace costume, gradient hierarchy, scroll hijacking, fake product UI and award-first engineering are explicitly rejected.
+- LOSTPAIN residual 999px capsule styling was removed from navigation/actions/disabled support controls; its geometry now remains document-like.
+- Launcher download navigation CTA no longer uses the generic universal pill treatment.
+- Life natural-language capture text moved from monospace to the UI reading face because it represents human input, not machine metadata.
+- Existing shadows/gradients on Main and Launcher were reviewed rather than mechanically deleted: device/material depth and the signature Context Shift retain only effects with a spatial job.
+- No custom cursor, decorative infinite loop, particle field, WebGL, fake donation totals, testimonials or public POSTLAIN ID surface is authorized.
