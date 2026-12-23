@@ -12,9 +12,9 @@ test("independent marketing and main website builds retain shared brand and secu
     assert.equal(sha(base+"assets/brand-p.png"),sha("assets/brand-p.png"));
   }
   const launcher=readFileSync("dist/launcher/index.html","utf8");
-  assert.match(launcher,/class="console-session"/);
-  assert.match(launcher,/class="personal-scene"/);
-  assert.match(launcher,/class="system-strip"/);
+  assert.match(launcher,/class="console"/);
+  assert.match(launcher,/class="personal"/);
+  assert.match(launcher,/class="features"/);
   assert.match(launcher,/href="\/download"/);
   assert.doesNotMatch(launcher,/<script(?![^>]*type="application\/ld\+json")|SHA-256|console\.js/i);
 });
@@ -37,7 +37,7 @@ test("mobile website layout uses normal-flow sections and bounded grids",()=>{
   const css=readFileSync("sites/launcher/assets/launcher.css","utf8");
   assert.match(css,/body\{[^}]*(?:overflow-x:clip|overflow-x:hidden)/);
   assert.match(css,/@media\(max-width:760px\)/);
-  assert.match(css,/\.transform-scene,\.personal-scene,\.release-scene\{[^}]*display:flex/);
+  assert.match(css,/\.hero\{[^}]*display:flex/);
 });
 test("Android startup links resolve to distinct pages in the main build",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","main"],{stdio:"pipe"});
