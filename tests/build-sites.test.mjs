@@ -62,3 +62,21 @@ test("public transparency pages do not expose payment or sandbox controls",()=>{
   assert.ok(!existsSync("dist/main/id/index.html"));
   for(const d of ['main','launcher','lostpain'])assert.ok(!existsSync('dist/'+d+'/sandbox'));
 });
+
+test("public ecosystem surfaces consume the shared POSTLAIN design language",()=> {
+  execFileSync(process.execPath,["scripts/build.mjs","all"],{stdio:"pipe"});
+  for(const file of ["dist/main/index.html","dist/main/terms/index.html","dist/main/privacy/index.html","dist/lostpain/index.html"]){
+    const html=readFileSync(file,"utf8");
+    assert.ok(html.includes('/assets/design-system.css'),file+" must load shared design system");
+  }
+  const launcher=readFileSync("dist/launcher/index.html","utf8");
+  const download=readFileSync("dist/launcher/download/index.html","utf8");
+  assert.ok(!launcher.includes('rel="stylesheet"'));
+  assert.ok(!download.includes('rel="stylesheet"'));
+  const ds=readFileSync("assets/design-system.css","utf8");
+  assert.ok(launcher.includes(ds));
+  assert.ok(download.includes(ds));
+  const life=readFileSync("sites/finance/index.html","utf8");
+  assert.ok(life.includes("--ds-font-ui"));
+  assert.ok(life.includes("var(--ds-font-ui)"));
+});
