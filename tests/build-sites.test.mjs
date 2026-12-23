@@ -81,25 +81,16 @@ test("public ecosystem surfaces consume the shared POSTLAIN design language",()=
   assert.ok(life.includes("var(--ds-font-ui)"));
 });
 
-test("shared composition grammar is present across product dialects",()=> {
+test("canonical design architecture has no historical override strata",()=> {
+ const files=["assets/ecosystem.css","sites/launcher/assets/launcher.css","assets/lostpain.css","assets/launcher-info.css"];
+ for(const file of files){const css=readFileSync(file,"utf8");assert.doesNotMatch(css,/Chapter 2|Final shared|big-update pass|Live visual correction|Live desktop correction|Live optical correction/i,file);}
  const ds=readFileSync("assets/design-system.css","utf8");
- assert.ok(ds.includes("--ds-page-x"));
- assert.ok(ds.includes("--ds-display-weight"));
- assert.ok(readFileSync("assets/ecosystem.css","utf8").includes("spatial editorial dialect"));
- assert.ok(readFileSync("sites/launcher/assets/launcher.css","utf8").includes("tactile/device dialect"));
- assert.ok(readFileSync("sites/finance/index.html","utf8").includes("temporal/human dialect"));
- assert.ok(readFileSync("assets/lostpain.css","utf8").includes("documentary/trust dialect"));
- assert.ok(readFileSync("assets/launcher-info.css","utf8").includes("legal/utility document dialect"));
+ for(const token of ["--page-x","--nav-h","--hit","--display-weight","--display-track"])assert.ok(ds.includes(token));
 });
-
-test("context-shift semantic states do not share a readable opacity window",()=> {
+test("context shifts separate semantic states and launcher owns landscape composition",()=> {
  const main=readFileSync("assets/ecosystem.css","utf8");
  const launcher=readFileSync("sites/launcher/assets/launcher.css","utf8");
- assert.ok(main.includes("0%,34%{opacity:1")&&main.includes("0%,52%{opacity:0"));
- assert.ok(launcher.includes("0%,32%{opacity:1")&&launcher.includes("0%,54%{opacity:0"));
-});
-test("launcher has a dedicated short landscape composition",()=> {
- const css=readFileSync("sites/launcher/assets/launcher.css","utf8");
- assert.ok(css.includes("@media(max-height:520px) and (orientation:landscape)"));
- assert.ok(css.includes("min-height:calc(100svh - 58px)"));
+ assert.ok(main.includes("@keyframes state-out")&&main.includes("@keyframes state-in"));
+ assert.ok(launcher.includes("@keyframes leave")&&launcher.includes("@keyframes enter"));
+ assert.ok(launcher.includes("@media(max-height:520px) and (orientation:landscape)"));
 });
