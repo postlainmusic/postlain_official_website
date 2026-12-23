@@ -14,10 +14,10 @@ MANDATORY ENTRYPOINT FOR ALL AI/AGENT SESSIONS.
 
 ## Public ecosystem boundaries
 - Main at `postlain.com` is the parent POSTLAIN identity and canonical first encounter.
-- Main is one continuous authored journey. Its internal narrative order is overall POSTLAIN → Launcher → Artist → LOSTPAIN → Future/Labs, but these are not exposed as section-title navigation.
+- Main is one continuous authored journey. Its internal narrative order is overall POSTLAIN → Launcher → Artist → LOSTPAIN → About link, but these are not exposed as section-title navigation.
 - Launcher is a public native-product surface at `launcher.postlain.com`. Its website explains truthful product capabilities and leads to download; it must not simulate or mock the native Launcher as a browser experience.
 - Artist is a public identity/history surface intended for `artist.postlain.com`. It may present releases, projects, chronology, artwork, film/image and authorized archive material, but does not play music; listening/viewing/actions route to appropriate destinations.
-- Future/Labs is NOT a separate public site. It lives only inside Main as a truthful, flexible presentation of real work in progress.
+- About at postlain.com/about is the shared public information page for Main and all public sub-sites. Main links to About without repeating its content. Future/Labs is not part of the current Main structure.
 - LOSTPAIN is a public community/transparency surface intended for `lostpain.postlain.com`; financial/support behavior remains governed by the canonical ecosystem blueprint and live evidence.
 - No shared/global ecosystem navigation is required across sub-sites. On each public sub-site, POSTLAIN in the header returns to Main.
 - POSTLAIN ID is infrastructure, not a public product page unless owner policy changes.
