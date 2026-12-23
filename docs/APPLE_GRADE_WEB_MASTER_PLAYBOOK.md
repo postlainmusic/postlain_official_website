@@ -733,3 +733,195 @@ Story là money flow + evidence, không phải cinematic brand journey.
 - Performance budget có quyền veto visual spectacle.
 
 Awwwards craft chỉ được tính khi usability và product truth vẫn thắng.
+
+
+# Chương 6 — Anti-Patterns: Những thứ một hệ Apple-grade không được phép dùng để che thiết kế yếu
+
+Anti-pattern không phải “style bị cấm vĩnh viễn”. Nó là một kỹ thuật bị dùng **không đúng nguyên nhân**, khiến visual trông có vẻ hoàn thiện nhưng interaction model và hierarchy vẫn rỗng.
+
+# 44. Glassmorphism Without Layer Semantics
+
+Sai: blur + translucent panel chỉ để tạo cảm giác premium.
+
+Vì sao hỏng:
+- compositing cost cao;
+- contrast phụ thuộc background;
+- mọi panel cùng nổi khiến depth hierarchy sụp;
+- che việc layout không đủ mạnh.
+
+Chỉ dùng translucent material khi background continuity là thông tin cần giữ. Nếu layer chỉ là content container, opaque thường tốt hơn.
+
+# 45. Radius Inflation
+
+Sai: bo mọi section/card/control 24–40px.
+
+Vì sao hỏng:
+- object class mất phân biệt;
+- nested curvature trở nên vô nghĩa;
+- UI giống template SaaS/mobile mockup;
+- radius trở thành decoration thay vì geometry.
+
+POSTLAIN: curvature lớn thuộc device/screen. Document/ledger gần phẳng. Control chỉ pill khi capsule semantics hợp lý.
+
+# 46. Giant-Type Syndrome
+
+Sai: headline chiếm 80–100vh chỉ vì “editorial”.
+
+Vì sao hỏng:
+- first viewport không còn đủ context;
+- tiếng Việt wrap xấu hơn tiếng Anh ngắn;
+- mobile biến thành poster thay vì interface;
+- visual scale cố thay thế content quality.
+
+Display size phải tỷ lệ với semantic importance và lượng context còn lại trong viewport.
+
+# 47. Decorative Motion / Parallax Everywhere
+
+Sai: fade-up mọi section, pointer parallax mọi object, infinite ambient loop.
+
+Vì sao hỏng:
+- motion không còn signal;
+- input latency cảm nhận tăng;
+- vestibular/accessibility cost;
+- GPU/battery trả tiền cho decoration.
+
+Motion phải chứng minh input/state/continuity/narrative.
+
+# 48. Cardification
+
+Sai: mọi nội dung thành rounded card có border/shadow.
+
+Vì sao hỏng:
+- proximity/grid không còn làm việc;
+- hierarchy phẳng vì mọi thứ cùng container weight;
+- responsive trở thành stack card;
+- sản phẩm khác nhau nhìn cùng template.
+
+Dùng card khi object cần boundary/action/state độc lập. Không dùng card để “có layout”.
+
+# 49. Fake Premium Copy
+
+Sai: “reimagine”, “seamless”, “intelligent”, “future”, “made personal” mà không có evidence.
+
+Vì sao hỏng:
+- tăng uncertainty thay vì giảm;
+- claim không test được;
+- brand voice thay thế product truth.
+
+Mỗi headline phải có noun/verb/context đủ để người mới hiểu job hoặc dẫn ngay tới proof.
+
+# 50. AI as Decoration
+
+Sai: dán “AI-powered”, sparkle icon, gradient orb, assistant persona vào feature không cần AI.
+
+Vì sao hỏng:
+- người dùng không biết AI được phép làm gì;
+- trust boundary mơ hồ;
+- automation dễ bị hiểu thành authority.
+
+Life: Intelligence phải thể hiện qua **proposal → review → confirmation → correction**, không qua visual trope.
+
+# 51. Monospace Tech Costume
+
+Sai: label nào cũng monospace + ALL CAPS + tracking rộng.
+
+Vì sao hỏng:
+- metadata và content không còn khác vai;
+- readability giảm;
+- tạo cảm giác concept site thay vì product.
+
+Monospace chỉ dành cho machine-readable/system-like data: version, time, build, ledger identifiers, compact status.
+
+# 52. Gradient as Hierarchy
+
+Sai: dùng gradient/glow để cứu composition thiếu focal point.
+
+Vì sao hỏng:
+- focal point phụ thuộc effect;
+- dark mode nhanh thành neon fog;
+- visual không còn đứng được khi forced colors/reduced effects.
+
+Gradient chỉ hợp lệ khi mô tả light/material hoặc image content, không làm separator/hierarchy mặc định.
+
+# 53. Scroll Hijacking
+
+Sai: thay native scroll bằng smoothing/timeline engine để “cinematic”.
+
+Vì sao hỏng:
+- phá input expectation;
+- keyboard/accessibility/history behavior dễ lỗi;
+- latency và motion sickness;
+- mobile browser chrome/dynamic viewport phức tạp.
+
+POSTLAIN giữ native scroll. Storytelling bám vào scroll, không sở hữu scroll.
+
+# 54. Fake Product UI
+
+Sai: mockup chứa card/cover/data ngẫu nhiên chỉ để lấp hero.
+
+Vì sao hỏng:
+- visual không chứng minh claim;
+- dễ lộ AI/template;
+- product expectation bị sai.
+
+Mock surface chỉ được dùng khi nó biểu diễn interaction model thật. Khi product UI đủ ổn định, thay placeholder bằng capture/component fidelity cao.
+
+# 55. Award-First Engineering
+
+Sai: thêm WebGL/video/custom cursor vì “Awwwards”.
+
+Vì sao hỏng:
+- performance và accessibility thành hậu quả;
+- spectacle không liên quan brand;
+- site già rất nhanh.
+
+Giải thưởng là outcome của craft, không phải dependency.
+
+# 56. Anti-Slop Qualification Gate
+
+Mỗi scene/component phải trả lời:
+1. Nếu bỏ logo, nó còn có lý do riêng thuộc POSTLAIN không?
+2. Nếu bỏ gradient/shadow/radius, hierarchy còn đúng không?
+3. Có visual nào tồn tại chỉ vì “premium” không?
+4. Có card nào proximity/alignment có thể thay thế không?
+5. Có headline nào không nói được product/job/state?
+6. Có monospace/uppercase/tracking nào chỉ đóng vai costume không?
+7. Motion có semantic reason không?
+8. Có mock data/UI nào người dùng có thể hiểu nhầm là product thật không?
+9. Có claim nào source/product/backend chưa chứng minh?
+10. Mobile có composition riêng hay chỉ stack desktop?
+11. Reduced Motion/Forced Colors có giữ information architecture?
+12. Performance cost có tương xứng information gain?
+
+Fail từ 2 câu trở lên: scene phải redesign, không polish tiếp.
+
+# 57. POSTLAIN Explicit Bans
+
+Trên core public surfaces, mặc định cấm nếu không có documented exception:
+- custom cursor;
+- scroll hijacking;
+- infinite decorative animation;
+- random particle field;
+- gratuitous WebGL;
+- glass card grid;
+- universal 999px pills;
+- fake device chrome chỉ để trang trí;
+- “AI-powered” không mô tả authority/confirmation;
+- stock imagery giả authenticity;
+- fake donation totals/reports;
+- fake testimonials/reviews;
+- duplicated public product surface cho infrastructure như POSTLAIN ID.
+
+# 58. Definition of Done cho Playbook 1–6
+
+Creative Track chỉ đủ điều kiện qualification khi:
+- First Principles gate pass;
+- Visual/Spatial gate pass;
+- Motion gate pass;
+- Design System gate pass;
+- Storytelling gate pass;
+- Anti-Slop gate pass;
+- production build pass;
+- live desktop/mobile visual QA pass;
+- product claims reconciled với blueprint;
+- không tự gọi “Awwwards-ready” trước visual/performance/accessibility qualification.
