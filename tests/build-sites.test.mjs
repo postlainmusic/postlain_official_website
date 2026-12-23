@@ -109,6 +109,9 @@ test("Phase 2 Main and About preserve semantic content and static navigation",()
  assert.match(css,/max-width:600px/);
  assert.match(css,/max-width:1024px/);
  assert.match(css,/orientation:landscape/);
+ assert.match(css,/\.release-material\{width:calc\(100% \+ 2 \* var\(--gutter\)\)/);
+ const aboutCss=readFileSync("dist/main/assets/about.css","utf8");
+ assert.match(aboutCss,/\.about-index\{position:sticky;top:0;z-index:5;display:flex;flex-direction:row;overflow-x:auto/);
  assert.equal((js.match(/requestAnimationFrame\(/g)||[]).length,1);
  assert.ok(existsSync("dist/main/_worker.js"));
  execFileSync(process.execPath,["--check","dist/main/assets/ecosystem.js"]);
