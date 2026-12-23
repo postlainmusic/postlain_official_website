@@ -9,3 +9,15 @@
 .source-list article{transition:background-color .18s ease-out}.source-list article:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
 .support button{font-family:var(--ds-font-ui);letter-spacing:0;text-transform:none}
 @media(max-width:760px){.nav{height:var(--ds-nav-h)}}
+
+/* Live visual correction: evidence enters the first mobile viewport */
+@media(max-width:760px){
+ .hero{padding-top:118px;padding-bottom:72px}
+ .hero-copy h1{font-size:13.1vw;line-height:.91}
+ .hero-copy>p{font-size:16px;line-height:1.55}
+ .hero-number{display:grid;grid-template-columns:auto auto 1fr;align-items:end;gap:6px 10px;margin-top:42px;padding-top:20px;border-top:1px solid var(--separator)}
+ .hero-number b{font-size:clamp(58px,20vw,82px);line-height:.8;font-weight:520;letter-spacing:-.075em}
+ .hero-number>span{font-size:20px;padding-bottom:4px}
+ .hero-number p{margin:0 0 1px 10px;font-size:12px;line-height:1.45;max-width:13rem}
+ .hero-copy small{font-size:11px;line-height:1.5}
+}
