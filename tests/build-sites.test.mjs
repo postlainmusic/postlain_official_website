@@ -12,33 +12,28 @@ test("independent marketing and main website builds retain shared brand and secu
     assert.equal(sha(base+"assets/brand-p.png"),sha("assets/brand-p.png"));
   }
   const launcher=readFileSync("dist/launcher/index.html","utf8");
-  assert.match(launcher,/native software for Android/i);
-  assert.match(launcher,/id="experience"/);
-  assert.match(launcher,/id="architecture"/);
-  assert.match(launcher,/id="status"/);
-  assert.doesNotMatch(launcher,/id="rail"|id="hub"|console\.js|interactive browser concept/i);
-  assert.match(readFileSync("dist/launcher/download/index.html","utf8"),/id="apk-link"/);
+  assert.match(launcher,/id="console"/);
+  assert.match(launcher,/id="personal"/);
+  assert.match(launcher,/id="studio"/);
+  assert.match(launcher,/href="\/download"/);
+  assert.doesNotMatch(launcher,/<script|SHA-256|console\.js|kicker/i);
 });
-test("marketing and download HTML inline exact hashed CSS without external CSS request",()=>{
+test("marketing HTML inlines exact hashed CSS without external CSS request",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","launcher"],{stdio:"pipe"});
   const css=readFileSync("dist/launcher/assets/launcher.css","utf8");
   const hash=createHash("sha256").update(css).digest("base64");
   const headers=readFileSync("dist/launcher/_headers","utf8");
   assert.ok(headers.includes("style-src 'self' 'sha256-"+hash+"';"));
   assert.ok(!headers.includes("'unsafe-inline'"));
-  for(const path of ["index.html","download/index.html"]){
-    const html=readFileSync("dist/launcher/"+path,"utf8");
-    assert.ok(html.includes("<style>"+css+"</style>"));
-    assert.ok(!html.includes('rel="stylesheet"'));
-  }
+  const html=readFileSync("dist/launcher/index.html","utf8");
+  assert.ok(html.includes("<style>"+css+"</style>"));
+  assert.ok(!html.includes('rel="stylesheet"'));
 });
 test("mobile website layout uses normal-flow sections and bounded grids",()=>{
   const css=readFileSync("sites/launcher/assets/launcher.css","utf8");
   assert.match(css,/body\{[^}]*overflow-x:clip/);
-  assert.match(css,/@media\(max-width:620px\)/);
-  assert.match(css,/\.feature-grid\{grid-template-columns:1fr/);
-  assert.match(css,/\.release-facts\{grid-template-columns:1fr/);
-  assert.match(css,/\.marketing-copy\{width:100%/);
+  assert.match(css,/@media\(max-width:760px\)/);
+  assert.match(css,/\.hero,\.console\{grid-template-columns:1fr\}/);
 });
 test("Android startup links resolve to distinct pages in the main build",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","main"],{stdio:"pipe"});

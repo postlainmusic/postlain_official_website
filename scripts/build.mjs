@@ -35,32 +35,27 @@ function buildMain() {
  */
 function inlineLauncherStyles() {
   const css = readFileSync(join(root, "dist/launcher/assets/launcher.css"), "utf8");
-  if (css.length < 5000 || css.toLowerCase().includes("</style")) throw new Error("Unsafe or empty Launcher stylesheet");
+  if (css.length < 1500 || css.toLowerCase().includes("</style")) throw new Error("Unsafe or empty Launcher stylesheet");
   const link = '<link rel="stylesheet" href="/assets/launcher.css">';
   const hash = createHash("sha256").update(css, "utf8").digest("base64");
-  for (const htmlPath of ["index.html", "download/index.html"]) {
-    const file = join(root, "dist/launcher", htmlPath);
-    const html = readFileSync(file, "utf8");
-    if (html.split(link).length !== 2) throw new Error("Missing or duplicated CSS link: " + htmlPath);
-    writeFileSync(file, html.replace(link, "<style>" + css + "</style>"));
-  }
+  const file = join(root, "dist/launcher/index.html");
+  const html = readFileSync(file, "utf8");
+  if (html.split(link).length !== 2) throw new Error("Missing or duplicated CSS link: index.html");
+  writeFileSync(file, html.replace(link, "<style>" + css + "</style>"));
   const headersFile = join(root, "dist/launcher/_headers");
   const headers = readFileSync(headersFile, "utf8");
   const policy = "style-src 'self';";
   if (headers.split(policy).length !== 2) throw new Error("Unexpected Pages CSS CSP");
   writeFileSync(headersFile, headers.replace(policy,
     "style-src 'self' 'sha256-" + hash + "';") +
-    "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/download/\n  Cache-Control: no-cache\n/download/index.html\n  Cache-Control: no-cache\n");
+    "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n");
 }
 
 function buildLauncher() {
   rmSync(join(root, "dist/launcher"), { recursive: true, force: true });
   const files = [
     ["sites/launcher/index.html", "index.html"],
-    ["sites/launcher/download/index.html", "download/index.html"],
     ["sites/launcher/assets/launcher.css", "assets/launcher.css"],
-    ["assets/site.css", "assets/site.css"],
-    ["assets/site.js", "assets/site.js"],
     ["assets/brand-p.png", "assets/brand-p.png"],
     ["_headers", "_headers"]
   ];
@@ -70,8 +65,7 @@ function buildLauncher() {
   writeFileSync(join(root, "dist/launcher/sitemap.xml"),
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    '<url><loc>https://launcher.postlain.com/</loc></url>' +
-    '<url><loc>https://launcher.postlain.com/download/</loc></url></urlset>\n');
+    '<url><loc>https://launcher.postlain.com/</loc></url></urlset>\n');
   inlineLauncherStyles();
   console.log("Built dist/launcher with self-contained CSP-hashed Launcher styles");
 }

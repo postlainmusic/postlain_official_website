@@ -1,4 +1,4 @@
-import {android,objectKey,fileId,filename,verifiedBytes,previous,previousKey,legacy152,legacy152Key,legacy151,legacy151Key,baseline,baselineKey,legacy150,legacy150Key} from "../../../lib/qualified-android.mjs";
+import {android,objectKey,fileId,filename,verifiedBytes,currentRelease,previous,previousKey,legacy152,legacy152Key,legacy151,legacy151Key,baseline,baselineKey,legacy150,legacy150Key} from "../../../lib/qualified-android.mjs";
 async function serveSigned(env,head,selected=android,key=objectKey){
   try {
     const name=selected!==android?"POSTLAIN-Launcher-"+selected.version+".apk":filename;
@@ -18,7 +18,7 @@ async function serveSigned(env,head,selected=android,key=objectKey){
   } catch (_) {return failure(503,"Download unavailable");}
 }
 import { RELEASE_FILENAME } from "../../../lib/release-catalog.mjs";
-const RELEASE_ID = /^[a-f0-9]{12}\.apk$/, COMMIT = /^[a-f0-9]{40}$/, SHA = /^[a-f0-9]{64}$/;
+const RELEASE_ID = /^[a-f0-9]{12}\.apk$/, SIGNED_ID = /^[a-f0-9]{64}\.apk$/, COMMIT = /^[a-f0-9]{40}$/, SHA = /^[a-f0-9]{64}$/;
 const failure = (status, message) => new Response(message, {
   status, headers: {"cache-control":"no-store","x-content-type-options":"nosniff"}
 });
@@ -43,6 +43,12 @@ function headers(object) {
     "x-postlain-sha256":object.customMetadata.sha256
   };
 }
+async function serveDynamicIfMatches(id, env, head) {
+  if (!SIGNED_ID.test(id) || !env.POSTLAIN_RELEASES) return null;
+  const live = await currentRelease(env.POSTLAIN_RELEASES);
+  if (live && live.sha256 + ".apk" === id) return serveSigned(env, head, live, live.object_key);
+  return null;
+}
 export async function onRequestGet({params,env}) {
   if(params.id===fileId)return serveSigned(env,false);
   if(params.id===previous.sha256+".apk")return serveSigned(env,false,previous,previousKey);
@@ -51,6 +57,8 @@ export async function onRequestGet({params,env}) {
   if(params.id===legacy150.sha256+".apk")return serveSigned(env,false,legacy150,legacy150Key);
   if(params.id===baseline.sha256+".apk")return serveSigned(env,false,baseline,baselineKey);
   const id=params.id || "";
+  const dynamic=await serveDynamicIfMatches(id,env,false);
+  if(dynamic)return dynamic;
   if (!RELEASE_ID.test(id)) return failure(404,"Not found");
   if (!env.POSTLAIN_RELEASES) return failure(503,"Unavailable");
   try {
@@ -67,6 +75,8 @@ export async function onRequestHead({params,env}) {
   if(params.id===legacy150.sha256+".apk")return serveSigned(env,true,legacy150,legacy150Key);
   if(params.id===baseline.sha256+".apk")return serveSigned(env,true,baseline,baselineKey);
   const id=params.id || "";
+  const dynamic=await serveDynamicIfMatches(id,env,true);
+  if(dynamic)return dynamic;
   if (!RELEASE_ID.test(id)) return failure(404,"Not found");
   if (!env.POSTLAIN_RELEASES) return failure(503,"Unavailable");
   try {
