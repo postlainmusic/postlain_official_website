@@ -10,3 +10,9 @@ p{max-width:680px;margin:0 0 46px;color:var(--muted)}a{color:inherit;text-underl
 footer{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;border-top:1px solid var(--line);margin-top:90px;padding-top:22px;color:#748293;font:600 10px/1.6 var(--ds-font-data);letter-spacing:.06em}footer p{margin:0;color:inherit}
 @media(max-width:620px){body:before{background:none}main{padding-top:22px}header{margin-bottom:82px}h1{font-size:16vw;margin-bottom:80px}h2{font-size:20px}p{font-size:15px;margin-bottom:38px}footer{grid-template-columns:1fr;gap:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Ecosystem big-update pass: legal/utility document dialect */
+main{max-width:960px;padding-left:var(--ds-page-x);padding-right:var(--ds-page-x)}header{min-height:var(--ds-nav-h)}
+h1{font-weight:var(--ds-display-weight);letter-spacing:var(--ds-display-track);line-height:.92}
+h2{font-weight:600}p{max-width:var(--ds-reading);line-height:var(--ds-copy-leading)}
+header a,footer{letter-spacing:.08em}
