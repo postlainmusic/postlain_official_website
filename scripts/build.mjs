@@ -6,8 +6,8 @@ import { createHash } from "node:crypto";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mode = process.argv[2] || "all";
-if (!["main", "launcher", "lostpain", "finance", "all"].includes(mode)) {
-  console.error("Usage: node scripts/build.mjs [main|launcher|lostpain|finance|all]");
+if (!["main", "launcher", "artist", "lostpain", "finance", "all"].includes(mode)) {
+  console.error("Usage: node scripts/build.mjs [main|launcher|artist|lostpain|finance|all]");
   process.exit(2);
 }
 
@@ -141,6 +141,19 @@ function buildLauncher() {
   console.log("Built dist/launcher with self-contained CSP-hashed Launcher styles");
 }
 
+function buildArtist() {
+  rmSync(join(root, "dist/artist"), { recursive: true, force: true });
+  copy("sites/artist/index.html", "dist/artist/index.html");
+  copy("assets/design-system.css", "dist/artist/assets/design-system.css");
+  copy("assets/artist.css", "dist/artist/assets/artist.css");
+  copy("assets/brand-p.png", "dist/artist/assets/brand-p.png");
+  copy("_headers", "dist/artist/_headers");
+  writeFileSync(join(root, "dist/artist/robots.txt"), "User-agent: *\\nAllow: /\\nSitemap: https://artist.postlain.com/sitemap.xml\\n");
+  writeFileSync(join(root, "dist/artist/sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://artist.postlain.com/</loc></url></urlset>\\n');
+  verifySurface("dist/artist", ["index.html"]);
+  console.log("Built dist/artist");
+}
+
 function buildLostpain() {
   rmSync(join(root, "dist/lostpain"), { recursive: true, force: true });
   copy("sites/lostpain/index.html", "dist/lostpain/index.html");
@@ -174,5 +187,5 @@ function buildFinance() {
 
 if (mode === "main" || mode === "all") buildMain();
 if (mode === "launcher" || mode === "all") buildLauncher();
-if (mode === "lostpain" || mode === "all") buildLostpain();
+if (mode === "artist" || mode === "all") buildArtist();\nif (mode === "lostpain" || mode === "all") buildLostpain();
 if (mode === "finance" || mode === "all") buildFinance();
