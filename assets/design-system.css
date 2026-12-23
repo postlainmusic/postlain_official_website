@@ -20,3 +20,11 @@
 @media(max-width:760px){:root{--ds-section-y:clamp(76px,20vw,104px)}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
 @media(forced-colors:active){:where(button,a[href],input,select,textarea):focus-visible{outline-color:Highlight}}
+
+/* POSTLAIN composition grammar: shared authorship, product-specific dialects */
+:root{--ds-page-x:clamp(24px,5.5vw,92px);--ds-nav-h:72px;--ds-display-weight:560;--ds-display-track:-.065em;--ds-copy-size:clamp(16px,1.35vw,19px);--ds-copy-leading:1.58}
+.ds-frame{padding-inline:var(--ds-page-x)}.ds-display{font-weight:var(--ds-display-weight);letter-spacing:var(--ds-display-track);line-height:.94}.ds-copy{font-size:var(--ds-copy-size);line-height:var(--ds-copy-leading);max-width:var(--ds-reading)}
+:where(.nav,.life-nav,.console-bar){min-height:var(--ds-nav-h)}
+:where(.overline,.section-intro>span,.product-copy>span,.foundation-head>span,.hero-copy>span,.section-title>span,.support>span,.daymark,.day-head,.download-kicker){font-family:var(--ds-font-data);letter-spacing:.1em}
+:where(.text-link,.download,.hero-action,.actions a,.return-console){min-height:var(--ds-hit-min);display:inline-flex;align-items:center}
+@media(max-width:760px){:root{--ds-page-x:24px;--ds-nav-h:64px;--ds-display-track:-.055em}}
