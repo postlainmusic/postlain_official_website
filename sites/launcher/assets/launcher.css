@@ -12,3 +12,16 @@
 .download,.nav .get{min-height:var(--ds-hit-min);display:inline-flex;align-items:center}.game{min-height:var(--ds-hit-min)}
 .features article{border-top:1px solid var(--separator);border-radius:0}.features article+article{border-left:1px solid var(--separator)}
 @media(max-width:760px){.nav{height:var(--ds-nav-h);padding-inline:var(--ds-page-x)}.hero,.shift,.mode,.personal,.features,.release,footer{padding-left:var(--ds-page-x);padding-right:var(--ds-page-x)}.features article+article{border-left:0}}
+
+/* Live visual correction: mobile proof over wireframe */
+@media(max-width:760px){
+ .hero{padding-top:94px}
+ .console{width:calc(100% + 12px);margin-left:-6px;border-color:#ffffff12;background:linear-gradient(155deg,#0b1119,#070a0f 72%);box-shadow:0 30px 80px #0008;border-radius:26px}
+ .console::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 28% 24%,#7da7e61f,transparent 42%)}
+ .console-head,.console-main,.console-foot{position:relative;z-index:1}
+ .console-main strong{letter-spacing:-.055em}
+ .game{border-color:#ffffff12;background:#111824}
+ .game.active{background:linear-gradient(135deg,#dce8f7,#9bb7dc);box-shadow:0 14px 38px #7da7e626}
+ .hero h1{font-size:13vw;line-height:.91}
+ .hero-copy p{font-size:16px;max-width:34rem}
+}
