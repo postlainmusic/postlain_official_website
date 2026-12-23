@@ -23,12 +23,9 @@ const release=document.querySelector(".release-material");
 if(release){
 const normalize=s=>String(s||"").normalize("NFC").toLowerCase();
 const valid=(title,artist)=>normalize(title).includes("cũng không biết")&&normalize(artist).includes("postlain");
-const providers=[
-async signal=>{const res=await fetch("https://itunes.apple.com/lookup?id=6798546035&country=us",{signal});if(!res.ok)throw Error("metadata");const data=await res.json();return data.results?.find(x=>valid(x.collectionName||x.trackName,x.artistName))?.artworkUrl100?.replace("100x100","600x600");},
-async signal=>{const res=await fetch("https://api.deezer.com/search?q="+encodeURIComponent("PostLain Cũng Không Biết"),{signal});if(!res.ok)throw Error("metadata");const data=await res.json();return data.data?.find(x=>valid(x.title,x.artist?.name))?.album?.cover_big;}
-];
+const providers=[async signal=>{const res=await fetch("/api/artwork/current",{signal});if(!res.ok)throw Error("metadata");return (await res.json()).artwork;}];
 const allowed=url=>{try{const u=new URL(url);return u.protocol==="https:"&&(/(^|\.)mzstatic\.com$|(^|\.)dzcdn\.net$|^i\.scdn\.co$/.test(u.hostname));}catch{return false;}};
-async function resolveArtwork(){for(const provider of providers){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),4500);try{const url=await provider(controller.signal);if(!allowed(url))continue;const img=new Image();img.alt="";img.decoding="async";img.referrerPolicy="no-referrer";img.src=url;await Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error("decode timeout")),4500))]);if(img.naturalWidth<200)continue;release.prepend(img);release.classList.add("has-artwork");return;}catch{}finally{clearTimeout(timeout);}}}
+async function resolveArtwork(){for(const provider of providers){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),11000);try{const url=await provider(controller.signal);if(!allowed(url))continue;const img=new Image();img.alt="";img.decoding="async";img.referrerPolicy="no-referrer";img.src=url;await Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error("decode timeout")),4500))]);if(img.naturalWidth<200)continue;release.prepend(img);release.classList.add("has-artwork");return;}catch{}finally{clearTimeout(timeout);}}}
 if("IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();resolveArtwork();}},{rootMargin:"400px"});observer.observe(release);}else resolveArtwork();
 }
 })();
