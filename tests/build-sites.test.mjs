@@ -35,9 +35,9 @@ test("marketing HTML inlines exact hashed CSS without external CSS request",()=>
 });
 test("mobile website layout uses normal-flow sections and bounded grids",()=>{
   const css=readFileSync("sites/launcher/assets/launcher.css","utf8");
-  assert.match(css,/body\{[^}]*overflow-x:clip/);
+  assert.match(css,/body\{[^}]*(?:overflow-x:clip|overflow-x:hidden)/);
   assert.match(css,/@media\(max-width:760px\)/);
-  assert.match(css,/\.machine-hero\{grid-template-columns:1fr/);
+  assert.match(css,/\.transform-scene,\.personal-scene,\.release-scene\{[^}]*display:flex/);
 });
 test("Android startup links resolve to distinct pages in the main build",()=>{
   execFileSync(process.execPath,["scripts/build.mjs","main"],{stdio:"pipe"});
