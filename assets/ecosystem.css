@@ -16,3 +16,12 @@
 .product{border-top:1px solid var(--separator)}.product-copy b{min-height:var(--ds-hit-min);display:inline-flex;align-items:center;font-weight:600}
 .foundation-flow>div{transition:background-color .22s ease-out}.foundation-flow>div:hover{background:#ffffff04}
 @media(max-width:760px){.nav{height:var(--ds-nav-h)}.hero h1,.context-copy h2,.section-intro h2,.product-copy h3,.foundation-head h2,.principle blockquote,.human h2{letter-spacing:var(--ds-display-track)}}
+
+/* Live optical correction: 390px hero pacing */
+@media(max-width:760px){
+ .hero{padding-top:92px;min-height:100svh}
+ .hero-mark{height:29svh;margin:18px 0 30px}
+ .hero-mark img{width:min(50vw,210px)}
+ .hero h1{font-size:13.2vw;line-height:.91;margin-bottom:24px}
+ .hero-copy>p{max-width:34rem}
+}
