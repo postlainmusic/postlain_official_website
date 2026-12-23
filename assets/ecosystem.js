@@ -13,7 +13,7 @@ addEventListener("scroll",wake,{passive:true});addEventListener("resize",wake,{p
 /* Physical response is limited to the route arrow; navigation is never delayed. */
 const active=new Map();
 let physicsFrame=0,last=0;
-function stopPhysics(){if(physicsFrame)cancelAnimationFrame(physicsFrame);physicsFrame=0;last=0;for(const [el] of active)el.style.removeProperty("--route-displacement");active.clear();}
+function stopPhysics(){if(physicsFrame)cancelAnimationFrame(physicsFrame);physicsFrame=0;last=0;for(const el of document.querySelectorAll(".route"))el.style.removeProperty("--route-displacement");active.clear();}
 function tick(now){physicsFrame=0;const dt=Math.min(.032,Math.max(0,(now-(last||now-16))/1000));last=now;for(const [el,s] of active){const w=19,e=Math.exp(-w*dt),d=s.x-s.target,k=s.v+w*d;s.x=s.target+(d+k*dt)*e;s.v=(s.v-w*k*dt)*e;el.style.setProperty("--route-displacement",s.x.toFixed(3)+"px");if(Math.abs(s.x-s.target)<.015&&Math.abs(s.v)<.05){el.style.setProperty("--route-displacement",s.target+"px");active.delete(el);}}if(active.size)physicsFrame=requestAnimationFrame(tick);else last=0;}
 function target(el,t){if(reduced.matches||document.hidden)return;const s=active.get(el)||{x:parseFloat(el.style.getPropertyValue("--route-displacement"))||0,v:0,target:t};s.target=t;active.set(el,s);if(!physicsFrame)physicsFrame=requestAnimationFrame(tick);}
 for(const el of document.querySelectorAll(".route")){el.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")target(el,5)});el.addEventListener("pointerleave",()=>target(el,el.matches(":focus-visible")?5:0));el.addEventListener("pointercancel",()=>target(el,0));el.addEventListener("focus",()=>target(el,5));el.addEventListener("blur",()=>target(el,0));}
