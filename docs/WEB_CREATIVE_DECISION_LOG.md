@@ -179,3 +179,7 @@ Owner decisions supersede stale creative assumptions:
 - Future/Labs visual acceptance is blocked until actual public-approved WIP projects and evidence are identified.
 - Existing mock UI in current Main/Launcher is not accepted as Phase 3 evidence.
 - Phase 2 contains no final marketing copy and authorizes no production UI change.
+
+
+## 2026-12-24 — WOTY research consolidation supersedes historical creative locks
+Canonical creative research: docs/WEB_WOTY_CREATIVE_MASTER_BLUEPRINT.md, commit 0224b26085b7f677ded75e87c5c28b29b405c9cb. Current Main has three groups only: introduction; Launcher → Artist → LOSTPAIN; About link. Future/Labs and public Life/Finance are excluded. Continuous Identity and signature interaction remain hypotheses. Owner authorized remote artwork reuse; exact image delivery remains unverified. Phase 1 research is consolidated, but source revalidation and empirical gates remain open. No production changes, no owner design acceptance or device benchmark claimed. Historical phase locks are not current acceptance evidence.
