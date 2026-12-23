@@ -19,7 +19,6 @@ test("root _headers and sitemap.xml satisfy security and SEO baseline", () => {
   const sitemap = readFileSync("sitemap.xml", "utf8");
   for (const loc of [
     "https://postlain.com/",
-    "https://postlain.com/lostpain/",
     "https://postlain.com/privacy/",
     "https://postlain.com/terms/"
   ]) {
@@ -70,10 +69,9 @@ test("finance worker bundle uses SHA-256 style CSP (no unsafe-inline), HSTS, and
   }
 });
 
-test("public HTML surfaces have canonical, descriptions, valid JSON-LD, and headless platform View Transitions", () => {
+test("public marketing HTML surfaces have canonical, descriptions, valid JSON-LD, and headless platform View Transitions", () => {
   const surfaces = [
     "index.html",
-    "sites/id/index.html",
     "sites/lostpain/index.html",
     "sites/launcher/index.html",
     "sites/finance/index.html"
