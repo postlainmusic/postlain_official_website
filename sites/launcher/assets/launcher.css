@@ -8,3 +8,16 @@
 @media(max-width:760px){.console-tabs a:not(.selected-link),.console-stats{display:none}.download-intro{grid-template-columns:1fr}.download-intro h1,.download-intro>p:last-child{grid-column:1}.release-surface{grid-template-columns:1fr}.release-action{text-align:left}.release-facts{grid-template-columns:1fr 1fr}.download-main{padding-top:90px}}
 
 @media(max-width:760px){.machine-hero{min-height:100svh;align-content:end;padding-bottom:30px}.hero-copy h1{font-size:16vw;max-width:94vw}.hero-copy>p{font-size:15px;max-width:92%}.console-stage{width:112vw;margin-left:-12vw;min-height:54vw;border-left:0;border-right:0;border-radius:0;padding-left:12vw;padding-right:7vw}.stage-focus strong{font-size:10vw}.game{height:78px}.console-world,.personal-world,.studio-world,.friends-world,.release-world{padding-top:90px;padding-bottom:100px}.personal-stage{display:flex;flex-direction:column-reverse}.personal-copy{align-self:stretch}.phone{width:72vw}.studio-world>h2{margin-top:70px}.release-world h2{font-size:16vw}}
+
+/* POSTLAIN shared frame: same chrome, rhythm and handheld geometry as the ecosystem root. */
+.machine-nav{height:72px;padding:18px clamp(22px,5.5vw,92px);background:#05070be8;backdrop-filter:none}.machine-brand{font-weight:700;letter-spacing:.16em}.machine-brand img{width:24px;height:24px}.machine-hero,.console-world,.personal-world,.studio-world,.friends-world,.release-world{padding-left:clamp(22px,5.5vw,92px);padding-right:clamp(22px,5.5vw,92px)}
+@media (max-width:900px),(hover:none) and (orientation:portrait){
+  .machine-nav{width:100%;max-width:100vw;padding:18px 22px}.machine-brand b,.machine-nav nav a:not(.download-link){display:none!important}
+  .machine-hero{width:100%;max-width:100vw;grid-template-columns:1fr;min-height:100svh;padding:126px 22px 30px;align-content:end;overflow:hidden}
+  .machine-meta{top:96px;left:22px;right:22px}.hero-copy h1{font-size:16vw;line-height:.86;max-width:100%}.hero-copy>p{font-size:15px;line-height:1.5;max-width:94%}
+  .console-stage{width:calc(100% + 44px);margin:42px -22px 0;min-height:430px;border-left:0;border-right:0;padding:26px 22px;transform:none}
+  .console-world,.personal-world,.studio-world,.friends-world,.release-world{width:100%;max-width:100vw;padding:96px 22px 104px;overflow:hidden}
+  .split,.personal-stage{grid-template-columns:1fr}.spec-line,.studio-strip{grid-template-columns:1fr}.personal-stage{display:flex;flex-direction:column-reverse}
+  .phone{width:min(72vw,330px);transform:none}.section-tag span:last-child{display:none}
+  .split h2,.personal-copy h2,.studio-world h2,.friends-copy h2,.release-world h2{font-size:16vw;line-height:.86}
+}
