@@ -12,9 +12,9 @@ test("independent marketing and main website builds retain shared brand and secu
     assert.equal(sha(base+"assets/brand-p.png"),sha("assets/brand-p.png"));
   }
   const launcher=readFileSync("dist/launcher/index.html","utf8");
-  assert.match(launcher,/id="console"/);
-  assert.match(launcher,/id="personal"/);
-  assert.match(launcher,/id="studio"/);
+  assert.match(launcher,/class="console-session"/);
+  assert.match(launcher,/class="personal-scene"/);
+  assert.match(launcher,/class="system-strip"/);
   assert.match(launcher,/href="\/download"/);
   assert.doesNotMatch(launcher,/<script(?![^>]*type="application\/ld\+json")|SHA-256|console\.js/i);
 });
