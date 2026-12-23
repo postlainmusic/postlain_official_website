@@ -166,3 +166,16 @@ Owner decisions supersede stale creative assumptions:
 - Launcher has an existing product/download engineering foundation that should be preserved while its storytelling/design is rebuilt after approval.
 - LOSTPAIN has an existing static factual foundation; financial/support truth remains governed by the ecosystem blueprint and live state.
 - Existing Finance/Life deployment is preserved as a separate private/family surface; Phase 1 does not delete or mutate it.
+
+
+## POSTLAIN Web Big Update — Phase 2 storyboard lock — 2026-12-24
+- Added `docs/WEB_BIG_UPDATE_PHASE2_STORYBOARD.md` as the implementation-intent content/storyboard contract.
+- Main is storyboarded as one continuous journey: first contact → real Launcher evidence → artistic origin/presence → LOSTPAIN accountability → real Future/Labs WIP → release/end.
+- Desktop, mobile and Reduced Motion are explicitly separate compositions. Mobile is not a stacked desktop derivative.
+- Launcher sub-site is storyboarded around real capture/evidence and verified download state; browser simulation is forbidden.
+- Artist sub-site is storyboarded as current identity/work → living archive → authored chronology → individual work → current horizon, with no on-site music playback.
+- LOSTPAIN sub-site is storyboarded current-state-first with 96/4/source separation/ledger/evidence/support state, without donation theater.
+- Artist visual acceptance is blocked until real asset inventory, verified chronology/metadata and destination URLs are supplied.
+- Future/Labs visual acceptance is blocked until actual public-approved WIP projects and evidence are identified.
+- Existing mock UI in current Main/Launcher is not accepted as Phase 3 evidence.
+- Phase 2 contains no final marketing copy and authorizes no production UI change.
