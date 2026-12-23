@@ -98,3 +98,14 @@ Failing three or more means redesign, not polish.
 - Life remains a self-contained Worker surface and embeds the same primitive contract rather than changing deployment architecture for styling convenience.
 - Product composition, radius, depth and storytelling remain product-owned. No shared Card/Hero/Glass abstraction was introduced.
 - Build tests now enforce shared primitive distribution where external assets are part of the surface contract.
+
+
+## Apple-grade Playbook — Chapter 5 applied
+- Storytelling is now specified as question → evidence → transition, not a sequence of decorative sections.
+- The POSTLAIN signature interaction is Context Shift: one computational/device object changes geometry and interaction model as context changes.
+- Main now contains a product-truth Context Stage that moves from PLAY/landscape to DAILY/portrait using CSS scroll-driven animation when supported.
+- Launcher carries the same signature language as direct product evidence: Console landscape transforms into Personal portrait.
+- Both signature scenes progressively enhance: unsupported browsers retain meaningful static composition; mobile and Reduced Motion use a deliberate portrait/static alternative.
+- No WebGL, Canvas or video was added because current product truth can be communicated with DOM/CSS at materially lower runtime cost.
+- Native scrolling remains untouched; sticky regions provide a reference frame but do not hijack scroll.
+- LOSTPAIN remains outside cinematic storytelling; its narrative is money flow and evidence.
