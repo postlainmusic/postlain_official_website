@@ -1,7 +1,7 @@
 # POSTLAIN WEB BIG UPDATE — PHASE 3 DESIGN GATE STATUS
 
 Date: 2026-12-24
-Status: IMPLEMENTATION-INTENT GATE CREATED / FINAL VISUAL ACCEPTANCE BLOCKED BY REAL MATERIAL
+Status: V3 PROVISIONALLY OWNER-APPROVED / PRODUCTION BASELINE
 
 Figma Design Gate:
 https://www.figma.com/design/Uhv6AjcBFNXNuBrBzDAaAA
@@ -20,7 +20,7 @@ https://www.figma.com/design/Uhv6AjcBFNXNuBrBzDAaAA
 - Launcher web does not simulate native Launcher.
 - LOSTPAIN current design uses current repository truth: intake closed and zero verified transfer reports.
 - Artist and Future/Labs are not filled with invented work.
-- No production UI implementation is authorized until owner accepts the visible gate and required real material replaces truth-labelled slots.
+- Owner provisionally accepted Design Gate v3 on 2026-12-24. Phase 4 may implement the approved direction. Truth-labelled material slots still must be replaced by verified real assets/evidence when available; provisional approval does not authorize fabricated content.
 
 ## Required material before final gate acceptance
 ### Launcher
@@ -48,4 +48,4 @@ https://www.figma.com/design/Uhv6AjcBFNXNuBrBzDAaAA
 ## Forbidden shortcut
 Do not replace missing material with generated product screenshots, fictional release artwork, fake WIP UI, stock imagery, or generic abstract AI decoration merely to make the gate look complete.
 
-Phase 4 production implementation remains blocked until the relevant Phase 3 visual gate is owner-accepted.
+Phase 4 production implementation is authorized against v3. Final visual qualification remains Phase 5 work and must compare production against the provisionally approved gate.
