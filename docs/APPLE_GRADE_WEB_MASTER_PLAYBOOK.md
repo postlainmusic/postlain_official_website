@@ -458,3 +458,156 @@ Motion tối thiểu. Ledger, allocation và evidence không dịch chuyển khi
 - LOSTPAIN không nhận cinematic motion chỉ vì các surface khác có.
 
 Không qua gate này thì chưa được gọi motion “premium”.
+
+
+# Chương 4 — Design Systems Engineering
+
+Design system không phải thư viện component. Nó là **hệ thống giới hạn quyết định** để nhiều người có thể tạo trải nghiệm nhất quán mà không phải nhớ hàng trăm quy tắc bằng đầu.
+
+# 26. Token Architecture — Primitive → Semantic → Component
+
+## Primitive
+Raw values không mang ý nghĩa sản phẩm: spacing scale, neutral palette, type metrics, radius, duration. Primitive không được dùng trực tiếp trong feature code nếu semantic role đã tồn tại.
+
+## Semantic
+Mô tả ý nghĩa theo context: `text-primary`, `surface-canvas`, `separator`, `focus-ring`, `space-section`, `hit-min`.
+
+## Component
+Chỉ tạo khi component thật sự cần contract riêng: `console-focus-surface`, `ledger-separator`. Component token phải map về semantic token trước khi rơi xuống primitive.
+
+### Quy tắc
+- Không encode tên màu vào semantic token.
+- Không encode một page cụ thể vào primitive.
+- Theme đổi semantic mapping, không rewrite component.
+- Token mới phải giải quyết pattern lặp lại, không phải một pixel lệch duy nhất.
+
+# 27. Component API — flexible nhưng khó dùng sai
+
+Một component tốt có **small legal state space**. API càng cho phép mọi thứ, system càng dễ sinh variant rác.
+
+### Guardrails
+- Required semantics phải required trong markup/API.
+- Variant dùng enum/state hữu hạn, không arbitrary class string.
+- Disabled khác loading; selected khác focused; destructive khác accent.
+- Visual state phải bắt nguồn từ semantic state.
+- DOM order giữ reading/focus order; CSS không đảo logic chỉ để đẹp.
+- Component không tự quyết business state.
+
+Ví dụ CTA download không nhận prop “blue=true”. Nó nhận intent/action state. Styling map từ semantic intent.
+
+# 28. Shared System ≠ Shared Art Direction
+
+POSTLAIN chia sẻ:
+- spacing primitives
+- hit target
+- focus contract
+- typography roles
+- semantic state
+- accessibility behavior
+- motion policy
+- safe-area helpers
+
+POSTLAIN **không** ép chia sẻ:
+- section composition
+- depth model
+- product-specific radius
+- storytelling pacing
+- hero geometry
+
+Nếu shared component khiến LOSTPAIN trông như Launcher, abstraction đã sai.
+
+# 29. Accessibility là architecture
+
+Accessibility không phải checklist cuối sprint. Nó ảnh hưởng component API từ đầu.
+
+## Hit target
+Interactive target chuẩn tối thiểu theo tinh thần 44×44pt. Visual glyph có thể nhỏ hơn nhưng interactive box không được nhỏ theo.
+
+## Keyboard
+- Tất cả action reachable.
+- Focus order = reading order.
+- `:focus-visible` không bị xóa.
+- Roving focus chỉ dùng khi composite widget có semantics phù hợp.
+
+## VoiceOver / screen reader
+- Native element trước ARIA.
+- Accessible name mô tả action/result, không mô tả hình dạng.
+- Heading structure phản ánh document hierarchy.
+- Dynamic state dùng ARIA chỉ khi native semantics không đủ.
+
+## Contrast
+Contrast là semantic relationship. High Contrast / Forced Colors phải giữ action/state, không chỉ “cố giống screenshot”.
+
+## Reduce Motion
+Component phải có non-motion state contract. Không để business result phụ thuộc animation completion.
+
+# 30. Responsive Component Contract
+
+Responsive không phải breakpoint override vô hạn.
+- Component định nghĩa intrinsic behavior trước.
+- Container/query hoặc available width quyết định reflow khi phù hợp.
+- Touch/pointer capability là input riêng với viewport width.
+- Safe area là environmental token.
+- Text expansion và 200% zoom là layout state hợp lệ.
+
+# 31. Design Library Governance
+
+Mỗi primitive/component shared cần:
+1. Purpose.
+2. Legal states.
+3. Accessibility contract.
+4. Responsive behavior.
+5. Motion behavior.
+6. Do-not-use cases.
+
+### Change policy
+- Primitive breaking change phải audit toàn ecosystem.
+- Semantic rename cần migration.
+- Page-specific exception không được âm thầm đẩy thành global.
+- Deprecated token/component có removal path.
+- Design decision log ghi lý do, không chỉ ghi “đã đổi”.
+
+# 32. Engineering Boundary
+
+Shared layer không được biết business logic. Product layer không được hard-code system behavior đã có primitive.
+
+Dependency direction:
+**Primitive → Semantic contract → Product composition → Product state**
+
+Không đảo chiều để một trang kéo global system theo nhu cầu cục bộ.
+
+# 33. POSTLAIN Core Web Contracts
+
+Shared primitives bắt buộc:
+- font families / font smoothing policy
+- spacing rhythm
+- minimum hit target
+- focus ring width/offset
+- safe-area insets
+- semantic separator
+- reduced-motion switch
+- high-contrast/forced-colors behavior
+- visually-hidden utility
+
+Product-owned:
+- Main editorial composition
+- Launcher console/device geometry
+- Life temporal composition
+- LOSTPAIN document/ledger composition
+
+# 34. Chương 4 Acceptance Gate
+
+- Không component nào yêu cầu raw color để biểu diễn semantic state.
+- Shared primitive không chứa tên product.
+- Interactive target đạt minimum hit contract.
+- Focus visible và reading order đúng.
+- Native HTML semantics được ưu tiên trước ARIA.
+- Disabled/loading/selected/focused là state khác nhau.
+- Reduce Motion không làm mất result.
+- Forced Colors vẫn phân biệt action/state.
+- 200% zoom không khóa content/action.
+- Shared system không làm bốn surface đồng dạng.
+- Mỗi abstraction mới giải quyết ít nhất một pattern lặp lại có thật.
+- Business logic không nằm trong design primitive.
+
+Chỉ sau khi library contract ổn định mới được xây storytelling phức tạp ở Chương 5.
