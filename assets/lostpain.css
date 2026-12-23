@@ -21,3 +21,13 @@
  .hero-number p{margin:0 0 1px 10px;font-size:12px;line-height:1.45;max-width:13rem}
  .hero-copy small{font-size:11px;line-height:1.5}
 }
+
+/* Live desktop correction: purpose + evidence + status in one trustworthy frame */
+@media(min-width:761px){
+ .hero{padding-top:clamp(130px,15vh,170px);padding-bottom:72px;grid-template-columns:1.18fr .82fr;gap:clamp(60px,8vw,130px)}
+ .hero-copy h1{font-size:clamp(72px,7.2vw,108px);line-height:.92;max-width:7.6ch}
+ .hero-copy>p{font-size:clamp(17px,1.4vw,20px);max-width:39rem;margin-top:30px}
+ .hero-number b{font-size:clamp(170px,18vw,260px);line-height:.78}
+ .hero-number p{max-width:25rem}
+ .actions{margin-top:32px}
+}
