@@ -67,14 +67,12 @@ function buildMain() {
   ]) {
     copy(file, "dist/main/" + file);
   }
-  for (const page of ["terms", "privacy", "lostpain"]) {
+  for (const page of ["terms", "privacy"]) {
     copy("sites/" + page + "/index.html", "dist/main/" + page + "/index.html");
   }
-  copy("assets/lostpain.css", "dist/main/assets/lostpain.css");
   copy("assets/launcher-info.css", "dist/main/assets/launcher-info.css");
   verifySurface("dist/main", [
     "index.html",
-    "lostpain/index.html",
     "privacy/index.html",
     "terms/index.html"
   ]);
