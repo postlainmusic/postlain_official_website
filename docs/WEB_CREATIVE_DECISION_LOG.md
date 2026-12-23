@@ -59,3 +59,13 @@ Failing three or more means redesign, not polish.
 - Life copy prioritizes understandable daily outcomes over fintech/AI slogans; uncertain automation is framed as reviewable, not omniscient.
 - LOSTPAIN content follows blueprint section 8: eligible commercial allocation and voluntary support are independent sources; voluntary support uses the planned 96% charity / 4% project split before applicable costs; acceptance remains disabled until legal/payment gates; public reporting distinguishes reserved, payable, remitted, recipient and evidence.
 - Visual qualification requires composition, typography, interaction and mobile art direction to remain strong with decorative effects removed.
+
+
+## Apple-grade Playbook — Chapter 1 applied
+- Normative source: `docs/APPLE_GRADE_WEB_MASTER_PLAYBOOK.md`.
+- Clarity gate changed first-view copy on Main, Launcher, Life and LOSTPAIN so product/job/state precedes brand attitude.
+- Deference gate removed the Main product hover scan because it added salience without product meaning.
+- Depth is retained only where it communicates state: Launcher focus and the Main brand anchor.
+- Public actions now respect system truth: LOSTPAIN no longer labels a disabled legal/payment path as an active donation CTA.
+- Interaction geometry now includes explicit 44px-class hit areas, keyboard focus and mobile safe-area handling on the primary surfaces.
+- Chapter 1 does not authorize typography/material/motion spectacle. Those are gated by Chapters 2 and 3.
