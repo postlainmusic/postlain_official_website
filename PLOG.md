@@ -71,3 +71,7 @@ The website and Android use the same invitation codes and contact relationships 
 ## 2026-12-24 | Main and About mobile composition correction
 - Rebuilt Main's editorial geometry after the owner showed the oversized mobile screenshot: removed viewport-height holding spaces, resized the emblem and narrative copy, composed Console/Personal on one mobile axis, kept the verified release artwork full-bleed, and brought routes into the reading flow. About's mobile opening is now content-sized.
 - Preserved approved copy and the same destinations. Local build tests pass 9/9. Browser-rendered visual checks used 360x780 portrait, 844x390 landscape, and 1366x900 desktop for Main, plus 360x780 About. These are browser previews, not KL7 physical-device or owner WOTY acceptance.
+
+## 2026-12-24 | Main creative direction reset after owner device feedback
+- Abandoned the equal-weight editorial columns and repeated oversized text blocks. The new Main uses the original emblem as a cropped spatial object and a perpendicular Console/Personal axis; actual release artwork anchors Artist. Source order, approved copy, native links, reduced-motion path and About remain intact.
+- Rendered the candidate at 360px portrait and 1366px desktop; caught and corrected a Launcher link overlap before commit. Build tests pass 9/9. Owner visual acceptance and WOTY qualification remain open.
