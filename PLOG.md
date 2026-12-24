@@ -67,3 +67,7 @@ The website and Android use the same invitation codes and contact relationships 
 - Main Launcher material remains capture-ready rather than fabricating native UI while the Android product is still changing.
 - LOSTPAIN preview uses current blueprint state and does not invent support intake, transfers or evidence.
 - Production deployment/live browser/device qualification is not claimed here; that remains Phase 5 evidence.
+
+## 2026-12-24 | Main and About mobile composition correction
+- Rebuilt Main's editorial geometry after the owner showed the oversized mobile screenshot: removed viewport-height holding spaces, resized the emblem and narrative copy, composed Console/Personal on one mobile axis, kept the verified release artwork full-bleed, and brought routes into the reading flow. About's mobile opening is now content-sized.
+- Preserved approved copy and the same destinations. Local build tests pass 9/9. Browser-rendered visual checks used 360x780 portrait, 844x390 landscape, and 1366x900 desktop for Main, plus 360x780 About. These are browser previews, not KL7 physical-device or owner WOTY acceptance.
