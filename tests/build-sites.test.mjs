@@ -103,7 +103,8 @@ test("Phase 2 Main and About preserve semantic content and static navigation",()
  const js=readFileSync("dist/main/assets/ecosystem.js","utf8");
  for(const href of ["https://launcher.postlain.com/","https://artist.postlain.com/","https://lostpain.postlain.com/","/about"])assert.ok(main.includes('href="'+href+'"'));
  assert.doesNotMatch(main,/console-plane|personal-plane|artist-plane|product-plane/);
- assert.match(main,/<figure class="release-material">/);
+ assert.match(main,/<figure class="release-material has-artwork">/);
+ assert.match(main,/src="https:\/\/cdn-images\.dzcdn\.net\/images\/cover\//);
  for(const id of ["official","launcher","artist","lostpain","principles","legal"]){assert.ok(about.includes('href="#'+id+'"'));assert.ok(about.includes('id="'+id+'"'))}
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/max-width:600px/);

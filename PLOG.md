@@ -75,3 +75,7 @@ The website and Android use the same invitation codes and contact relationships 
 ## 2026-12-24 | Main creative direction reset after owner device feedback
 - Abandoned the equal-weight editorial columns and repeated oversized text blocks. The new Main uses the original emblem as a cropped spatial object and a perpendicular Console/Personal axis; actual release artwork anchors Artist. Source order, approved copy, native links, reduced-motion path and About remain intact.
 - Rendered the candidate at 360px portrait and 1366px desktop; caught and corrected a Launcher link overlap before commit. Build tests pass 9/9. Owner visual acceptance and WOTY qualification remain open.
+
+## 2026-12-24 | Artist image delivery correction
+- Live custom-domain verification showed the prior runtime lookup could fail and leave the release figure without artwork. The already verified Deezer CDN image is now referenced directly in semantic HTML, with a JS image-error fallback to readable caption. The artwork worker remains deployed but Main no longer depends on the live provider lookup to reveal its visual material.
+- Build tests pass 9/9; deployment-domain and custom-domain visual checks are required before treating the correction as live.

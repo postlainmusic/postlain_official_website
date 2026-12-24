@@ -40,26 +40,15 @@ const preference=()=>{stop();invalidate()};
 if(reduced.addEventListener)reduced.addEventListener("change",preference);else reduced.addListener(preference);
 const resizeObserver="ResizeObserver" in window?new ResizeObserver(invalidate):null;
 for(const el of scenes)resizeObserver?.observe(el);
-const release=document.querySelector(".release-material"),slot=release?.querySelector(".artwork-slot");
-let controller=null,assetObserver=null,assetState="idle",near=false;
-const allowed=url=>{try{const u=new URL(url);return u.protocol==="https:"&&/(^|\.)mzstatic\.com$|(^|\.)dzcdn\.net$|^i\.scdn\.co$/.test(u.hostname)}catch{return false}};
-async function artwork(){
- if(!slot||!near||suspended||document.hidden||assetState!=="idle")return;
- assetState="loading";const task=new AbortController();controller=task;
- const timeout=setTimeout(()=>task.abort(),11000);let decodeTimer=0,abortDecode=null;
- try{
-  const res=await fetch("/api/artwork/current",{signal:task.signal});if(!res.ok)throw Error("metadata");
-  const {artwork:url}=await res.json();if(!allowed(url))throw Error("source");
-  const img=new Image();img.alt="";img.decoding="async";img.referrerPolicy="no-referrer";img.src=url;
-  await Promise.race([img.decode(),new Promise((_,reject)=>{decodeTimer=setTimeout(()=>reject(Error("decode timeout")),4500);abortDecode=()=>reject(Error("cancelled"));task.signal.addEventListener("abort",abortDecode,{once:true})})]);
-  if(task.signal.aborted||suspended||img.naturalWidth<200)throw Error("invalid artwork");
-  slot.replaceChildren(img);release.classList.add("has-artwork");assetState="ready";assetObserver?.disconnect();invalidate();
- }catch{assetState=suspended||document.hidden?"idle":"failed"}
- finally{clearTimeout(timeout);clearTimeout(decodeTimer);if(abortDecode)task.signal.removeEventListener("abort",abortDecode);if(controller===task)controller=null;if(assetState==="idle"&&!suspended&&!document.hidden)artwork()}
+const release=document.querySelector(".release-material");
+const artwork=release?.querySelector(".artwork-slot img");
+if(artwork){
+ const failed=()=>{release.classList.remove("has-artwork");invalidate()};
+ artwork.addEventListener("error",failed,{once:true});
+ if(artwork.complete&&!artwork.naturalWidth)failed();
 }
-if(slot){if("IntersectionObserver" in window){assetObserver=new IntersectionObserver(entries=>{near=entries.some(e=>e.isIntersecting);artwork()},{rootMargin:"400px"});assetObserver.observe(release)}else{near=true;artwork()}}
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();controller?.abort()}else{invalidate();artwork()}});
-addEventListener("pagehide",()=>{suspended=true;stop();controller?.abort();resizeObserver?.disconnect();assetObserver?.disconnect()});
-addEventListener("pageshow",()=>{suspended=false;for(const el of scenes)resizeObserver?.observe(el);if(assetState==="idle"&&release)assetObserver?.observe(release);invalidate();artwork()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else invalidate()});
+addEventListener("pagehide",()=>{suspended=true;stop();resizeObserver?.disconnect()});
+addEventListener("pageshow",()=>{suspended=false;for(const el of scenes)resizeObserver?.observe(el);invalidate()});
 invalidate();
 })();
