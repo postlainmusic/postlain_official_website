@@ -1,6 +1,6 @@
 /**
  * POSTLAIN — VI / EN Transcreation Engine (no reload)
- * Supports both flat keys ("opening.statement") and nested keys.
+ * Fixes flat dot-key lookup + persists lang across *.postlain.com links via ?lang=
  */
 const STORAGE_KEY = 'postlain_lang';
 const SUPPORTED = ['vi', 'en'];
@@ -27,8 +27,32 @@ export function getLang() {
 
 function resolveKey(obj, path) {
   if (!obj || !path) return undefined;
-  if (Object.prototype.hasOwnProperty.call(obj, path)) return obj[path];
+  if (Object.prototype.hasOwnProperty.call(obj, path)) {
+    return obj[path];
+  }
   return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
+}
+
+function syncCrossDomainLinks(lang) {
+  document.querySelectorAll('a[data-curtain-link]').forEach((a) => {
+    const raw = a.getAttribute('data-base-href') || a.getAttribute('href');
+    if (!raw || raw.startsWith('#')) return;
+    if (!a.getAttribute('data-base-href')) {
+      a.setAttribute('data-base-href', raw);
+    }
+    try {
+      const url = new URL(raw, window.location.origin);
+      if (url.hostname === window.location.hostname || /(^|\.)postlain\.com$/i.test(url.hostname)) {
+        if (lang === 'en') {
+          url.searchParams.set('lang', 'en');
+        } else {
+          url.searchParams.delete('lang');
+        }
+        const isRelative = !/^https?:\/\//i.test(raw);
+        a.setAttribute('href', isRelative ? url.pathname + url.search + url.hash : url.toString());
+      }
+    } catch (_) {}
+  });
 }
 
 export function applyLang(lang, { animate = true } = {}) {
@@ -64,7 +88,10 @@ export function applyLang(lang, { animate = true } = {}) {
 
     document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
       btn.setAttribute('data-lang', lang);
+      btn.setAttribute('aria-pressed', String(lang === 'en'));
     });
+
+    syncCrossDomainLinks(lang);
   };
 
   if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -75,7 +102,7 @@ export function applyLang(lang, { animate = true } = {}) {
   nodes.forEach((el) => {
     el.style.transition = 'opacity 180ms var(--ease-out-expo), transform 220ms var(--ease-out-expo)';
     el.style.opacity = '0';
-    el.style.transform = 'translate3d(0, 5px, 0)';
+    el.style.transform = 'translate3d(0, 6px, 0)';
   });
 
   setTimeout(() => {
@@ -86,7 +113,7 @@ export function applyLang(lang, { animate = true } = {}) {
         el.style.transform = 'translate3d(0, 0, 0)';
       });
     });
-  }, 160);
+  }, 150);
 }
 
 export async function initI18n(dataUrl) {

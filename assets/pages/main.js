@@ -2,44 +2,39 @@ import { initCurtain } from '/assets/core/curtain.js?v=20261225-5';
 import { initAmbient } from '/assets/core/ambient.js?v=20261225-5';
 import { initI18n } from '/assets/core/i18n.js?v=20261225-5';
 
-const SHADER_TINTS = [
-  [0.24, 0.34, 0.48], // 01: Launcher cold obsidian steel
-  [0.52, 0.20, 0.17], // 02: Artist warm crimson bleed
-  [0.34, 0.33, 0.30], // 03: Lostpain archival stone
+const PLANE_TINTS = [
+  [164, 192, 224], // 01: Launcher cool steel
+  [208, 92, 78],   // 02: Artist crimson bleed
+  [226, 224, 214], // 03: Lostpain crisp chalk
 ];
 
-function initLiveClock() {
-  const els = document.querySelectorAll('[data-clock]');
-  if (!els.length) return;
-  const fmt = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-  const tick = () => {
-    const val = fmt.format(new Date()) + ' GMT+7';
-    els.forEach((el) => {
-      el.textContent = val;
-    });
-  };
-  tick();
-  setInterval(tick, 1000);
-}
-
-function initOpeningParallax() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+function initScrollChoreography() {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const opening = document.querySelector('.opening');
-  if (!opening) return;
+  const paper = document.querySelector('.paper-threshold');
+  const root = document.documentElement;
 
   let ticking = false;
   const update = () => {
     ticking = false;
-    const rect = opening.getBoundingClientRect();
-    const total = window.innerHeight + rect.height;
-    const p = Math.min(Math.max((window.innerHeight - rect.top) / total, 0), 1);
-    opening.style.setProperty('--p', p.toFixed(4));
+    const vh = window.innerHeight || 1;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - vh, 1);
+    const globalP = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    root.style.setProperty('--scroll-progress', globalP.toFixed(4));
+
+    if (reduced) return;
+
+    if (opening) {
+      const rect = opening.getBoundingClientRect();
+      const p = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
+      opening.style.setProperty('--p', p.toFixed(4));
+    }
+
+    if (paper) {
+      const rect = paper.getBoundingClientRect();
+      const pp = Math.min(Math.max((vh - rect.top) / (vh * 0.72), 0), 1);
+      paper.style.setProperty('--paper-p', pp.toFixed(4));
+    }
   };
 
   window.addEventListener(
@@ -52,6 +47,7 @@ function initOpeningParallax() {
     },
     { passive: true }
   );
+  window.addEventListener('resize', update, { passive: true });
   update();
 }
 
@@ -65,7 +61,8 @@ function initSpatialDock() {
 
   function render(idx) {
     active = (idx + planes.length) % planes.length;
-    window.dispatchEvent(new CustomEvent('postlain:tint', { detail: { rgb: SHADER_TINTS[active] } }));
+
+    window.dispatchEvent(new CustomEvent('postlain:tint', { detail: { rgb: PLANE_TINTS[active] } }));
 
     planes.forEach((plane, i) => {
       let rel = i - active;
@@ -73,6 +70,7 @@ function initSpatialDock() {
       if (rel < -1) rel += planes.length;
       plane.setAttribute('data-pos', String(rel));
       plane.setAttribute('aria-hidden', rel === 0 ? 'false' : 'true');
+      plane.style.setProperty('--drag-x', '0px');
     });
 
     pillBtns.forEach((btn, i) => {
@@ -102,7 +100,7 @@ function initSpatialDock() {
     if (e.key === 'ArrowLeft') render(active - 1);
   });
 
-  // Live physical finger-tracking drag on touch devices
+  // Live finger-follow swipe physics on mobile
   let startX = 0;
   let startY = 0;
   let dragging = false;
@@ -112,7 +110,7 @@ function initSpatialDock() {
     (e) => {
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
-      dragging = false;
+      dragging = true;
     },
     { passive: true }
   );
@@ -120,15 +118,12 @@ function initSpatialDock() {
   stage.addEventListener(
     'touchmove',
     (e) => {
+      if (!dragging) return;
       const dx = e.touches[0].clientX - startX;
       const dy = e.touches[0].clientY - startY;
-      if (!dragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
-        dragging = true;
-        stage.classList.add('is-dragging');
-      }
-      if (dragging) {
-        const clamped = Math.max(-120, Math.min(120, dx * 0.65));
-        stage.style.setProperty('--drag-x', `${clamped}px`);
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+        const clamped = Math.max(-72, Math.min(72, dx * 0.45));
+        planes[active].style.setProperty('--drag-x', `${clamped.toFixed(1)}px`);
       }
     },
     { passive: true }
@@ -137,13 +132,14 @@ function initSpatialDock() {
   stage.addEventListener(
     'touchend',
     (e) => {
+      if (!dragging) return;
+      dragging = false;
       const dx = e.changedTouches[0].clientX - startX;
-      stage.classList.remove('is-dragging');
-      stage.style.setProperty('--drag-x', '0px');
-      if (dragging && Math.abs(dx) > 42) {
+      const dy = e.changedTouches[0].clientY - startY;
+      planes[active].style.setProperty('--drag-x', '0px');
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
         render(dx < 0 ? active + 1 : active - 1);
       }
-      dragging = false;
     },
     { passive: true }
   );
@@ -152,6 +148,5 @@ function initSpatialDock() {
 initCurtain();
 initAmbient();
 initI18n('/assets/data/i18n.main.json?v=20261225-5');
-initLiveClock();
-initOpeningParallax();
+initScrollChoreography();
 initSpatialDock();

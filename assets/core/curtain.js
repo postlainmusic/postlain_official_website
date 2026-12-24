@@ -1,5 +1,5 @@
 /**
- * POSTLAIN — Global Curtain Engine (5-state machine)
+ * POSTLAIN — Global Curtain Engine (5-state machine) + Scroll Reveal Observer
  * States: IDLE -> SCATTER -> HOLD_VOID -> SWAP -> ASSEMBLE
  */
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,7 +17,8 @@ function ensureOverlay() {
   overlay = document.createElement('div');
   overlay.className = 'curtain-overlay';
   overlay.setAttribute('aria-hidden', 'true');
-  overlay.innerHTML = '<span class="curtain-mark">POSTLAIN</span>';
+  overlay.innerHTML =
+    '<div class="curtain-inner"><span class="curtain-mark">POSTLAIN</span><span class="curtain-bar"><span class="curtain-bar__fill"></span></span></div>';
   document.body.appendChild(overlay);
   return overlay;
 }
@@ -25,7 +26,7 @@ function ensureOverlay() {
 function assignVectorDelays() {
   const nodes = document.querySelectorAll('[data-vec]');
   nodes.forEach((node, idx) => {
-    node.style.setProperty('--vec-delay', `${Math.min(idx * 28, 280)}ms`);
+    node.style.setProperty('--vec-delay', `${Math.min(idx * 36, 320)}ms`);
   });
 }
 
@@ -59,6 +60,29 @@ function preloadTarget(url) {
     .finally(() => clearTimeout(timeout));
 }
 
+function initScrollReveals() {
+  const items = Array.from(document.querySelectorAll('[data-reveal]'));
+  if (!items.length) return;
+  if (REDUCED || !('IntersectionObserver' in window)) {
+    items.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.14, rootMargin: '0px 0px -8% 0px' }
+  );
+
+  items.forEach((el) => io.observe(el));
+}
+
 export function enterPage({ fast = false } = {}) {
   const el = ensureOverlay();
   assignVectorDelays();
@@ -69,7 +93,9 @@ export function enterPage({ fast = false } = {}) {
   el.classList.add('is-active');
 
   requestAnimationFrame(() => {
-    el.classList.add('is-mark-visible');
+    requestAnimationFrame(() => {
+      el.classList.add('is-mark-visible');
+    });
   });
 
   setTimeout(() => {
@@ -83,7 +109,7 @@ export function enterPage({ fast = false } = {}) {
 
     setTimeout(() => {
       state = 'IDLE';
-    }, 650);
+    }, 720);
   }, holdMs);
 }
 
@@ -98,7 +124,9 @@ export async function navigateWithCurtain(href) {
 
   state = 'HOLD_VOID';
   el.classList.add('is-active');
-  requestAnimationFrame(() => el.classList.add('is-mark-visible'));
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => el.classList.add('is-mark-visible'));
+  });
 
   try {
     sessionStorage.setItem(SESSION_KEY, '1');
@@ -116,6 +144,7 @@ export async function navigateWithCurtain(href) {
 
 export function initCurtain() {
   ensureOverlay();
+  initScrollReveals();
 
   let fast = false;
   try {
