@@ -1,4 +1,4 @@
-/* POSTLAIN — Launcher (The Console Deck, v3.0) */
+/* POSTLAIN — Launcher (The Console Deck, v3.1 header backdrop fix) */
 .launcher-body {
   background: var(--bg-deck);
   color: var(--ink-light);
@@ -11,10 +11,15 @@
   left: 0;
   right: 0;
   z-index: var(--z-dock);
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px var(--gutter);
+  padding: 0 var(--gutter);
+  background: rgba(18, 19, 20, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line-dark);
 }
 
 .back-link {
@@ -38,7 +43,7 @@
   z-index: var(--z-content);
   max-width: 1120px;
   margin: 0 auto;
-  padding: 120px var(--gutter) 96px;
+  padding: 112px var(--gutter) 96px;
 }
 
 .deck-hero {
@@ -66,7 +71,6 @@
   color: var(--ink-muted);
 }
 
-/* Mode switcher (Console <-> Personal) */
 .deck-controls {
   display: flex;
   flex-wrap: wrap;
@@ -108,7 +112,6 @@
   color: var(--ink-muted);
 }
 
-/* Interactive Deck Stage (FLIP morph) */
 .deck-stage {
   display: grid;
   gap: 16px;
@@ -177,7 +180,6 @@
   margin-top: 8px;
 }
 
-/* Tactile Cartridge Download Rail */
 .cartridge {
   position: relative;
   width: 100%;
