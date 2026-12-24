@@ -6,6 +6,14 @@
   <title>LOSTPAIN — Sổ cái mở</title>
   <meta name="description" content="Cấu trúc phân bổ 96/4 và dự phòng 6% đối soát hàng năm." />
   <meta name="theme-color" content="#0f1011" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="POSTLAIN" />
+  <meta property="og:title" content="LOSTPAIN — Sổ cái mở" />
+  <meta property="og:description" content="Cấu trúc phân bổ 96/4 và dự phòng 6% đối soát hàng năm." />
+  <meta property="og:url" content="https://lostpain.postlain.com/" />
+  <meta property="og:image" content="https://postlain.com/assets/brand-p.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="canonical" href="https://lostpain.postlain.com/" />
   <link rel="icon" href="/assets/brand-p-64.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,15 +24,18 @@
   <link rel="stylesheet" href="/assets/pages/lostpain.css" />
 </head>
 <body class="ledger-body">
+  <a class="skip" href="#main-content">Bỏ qua tới nội dung chính</a>
+
   <header class="ledger-header" data-vec="up">
-    <a class="back-link tap-target" href="/" data-curtain-link data-i18n="nav.back">← POSTLAIN</a>
+    <a class="back-link tap-target" href="https://postlain.com/" data-curtain-link data-i18n="nav.back">← POSTLAIN</a>
     <button type="button" class="lang-switch tap-target" data-lang-toggle data-lang="vi" aria-label="Chuyển ngôn ngữ VI / EN">
+      <span class="lang-switch__thumb" aria-hidden="true"></span>
       <span class="lang-switch__label" data-code="vi">VI</span>
       <span class="lang-switch__label" data-code="en">EN</span>
     </button>
   </header>
 
-  <main class="ledger-main">
+  <main id="main-content" class="ledger-main">
     <section class="ledger-hero">
       <p class="ledger-hero__code" data-vec="up" data-i18n="hero.code">03 / OPEN LEDGER</p>
       <h1 class="ledger-hero__title display" data-vec="left" data-i18n="hero.title">LOSTPAIN</h1>
@@ -70,6 +81,14 @@
       </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <span>LOSTPAIN / VIETNAM</span>
+    <div class="site-footer__links">
+      <a class="tap-target" href="https://postlain.com/privacy/">Quyền riêng tư</a>
+      <a class="tap-target" href="https://postlain.com/terms/">Điều khoản</a>
+    </div>
+  </footer>
 
   <script type="module" src="/assets/pages/lostpain.js"></script>
 </body>

@@ -6,6 +6,13 @@
   <title>POSTLAIN Launcher</title>
   <meta name="description" content="Hai chế độ độc lập trên Android. Ngang cho tay cầm, dọc cho thao tác chạm." />
   <meta name="theme-color" content="#121314" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="POSTLAIN" />
+  <meta property="og:title" content="POSTLAIN Launcher" />
+  <meta property="og:description" content="Hai chế độ độc lập trên Android. Ngang cho tay cầm, dọc cho thao tác chạm." />
+  <meta property="og:url" content="https://launcher.postlain.com/" />
+  <meta property="og:image" content="https://postlain.com/assets/brand-p.png" />
+  <meta name="twitter:card" content="summary" />
   <link rel="canonical" href="https://launcher.postlain.com/" />
   <link rel="icon" href="/assets/brand-p-64.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,12 +22,23 @@
   <link rel="stylesheet" href="/assets/core/reset.css" />
   <link rel="stylesheet" href="/assets/core/curtain.css" />
   <link rel="stylesheet" href="/assets/pages/launcher.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "POSTLAIN Launcher",
+    "operatingSystem": "Android",
+    "applicationCategory": "UtilitiesApplication",
+    "url": "https://launcher.postlain.com/",
+    "downloadUrl": "https://launcher.postlain.com/download"
+  }
+  </script>
 </head>
 <body class="launcher-body">
-  <a class="skip-link" href="#main-content">Bỏ qua tới nội dung chính</a>
+  <a class="skip" href="#main-content">Bỏ qua tới nội dung chính</a>
 
   <header class="launcher-header" data-vec="up">
-    <a class="back-link tap-target" href="/" data-curtain-link data-i18n="nav.back">← POSTLAIN</a>
+    <a class="back-link tap-target" href="https://postlain.com/" data-curtain-link data-i18n="nav.back">← POSTLAIN</a>
     <button
       type="button"
       class="lang-switch tap-target"
@@ -45,8 +63,8 @@
 
     <div class="deck-controls" data-vec="up">
       <div class="mode-switch" role="tablist" aria-label="Chế độ hiển thị">
-        <button type="button" class="mode-btn is-active" data-mode="console" data-i18n="mode.console">Console</button>
-        <button type="button" class="mode-btn" data-mode="personal" data-i18n="mode.personal">Personal</button>
+        <button id="console" type="button" class="mode-btn is-active" data-mode="console" data-i18n="mode.console">Console</button>
+        <button id="personal" type="button" class="mode-btn" data-mode="personal" data-i18n="mode.personal">Personal</button>
       </div>
       <span class="deck-hint" data-i18n="mode.hint">Phím ← / → hoặc A / D để di chuyển</span>
     </div>
@@ -86,21 +104,29 @@
     </section>
 
     <section aria-label="Tải bản Android">
-      <button type="button" id="cartridge-btn" class="cartridge tap-target" data-vec="down">
+      <a id="cartridge-btn" href="/download" class="cartridge tap-target" data-vec="down">
         <div class="cartridge__meta">
           <span class="cartridge__arch" data-i18n="cartridge.arch">ANDROID / ARM64</span>
-          <span class="cartridge__hash">Phiên bản {{VERSION}} · {{SIZE}}</span>
+          <span class="cartridge__hash">Phiên bản {{VERSION}} · {{SIZE}} MB</span>
         </div>
         <span id="cartridge-status" class="cartridge__status" data-i18n="cartridge.status.idle">
           Chạm để kiểm tra &amp; tải
         </span>
         <span id="cartridge-progress" class="cartridge__progress" aria-hidden="true"></span>
-      </button>
+      </a>
       <p class="cartridge-note" data-i18n="cartridge.note">
         Bản preview đang phát triển. Hash SHA-256 sẽ được khóa theo từng release trên R2.
       </p>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <span>POSTLAIN LAUNCHER / ANDROID</span>
+    <div class="site-footer__links">
+      <a class="tap-target" href="https://postlain.com/privacy/">Quyền riêng tư</a>
+      <a class="tap-target" href="https://postlain.com/terms/">Điều khoản</a>
+    </div>
+  </footer>
 
   <script type="module" src="/assets/pages/launcher.js"></script>
 </body>

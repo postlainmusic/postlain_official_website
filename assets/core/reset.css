@@ -24,6 +24,7 @@ body {
 }
 
 /* Skip link (Accessibility) */
+.skip,
 .skip-link {
   position: fixed;
   top: -100px;
@@ -38,6 +39,7 @@ body {
   transition: top 180ms var(--ease-out-expo);
 }
 
+.skip:focus,
 .skip-link:focus {
   top: 16px;
 }
@@ -136,6 +138,33 @@ img, svg, canvas, video {
 .about-body .lang-switch[data-lang="vi"] .lang-switch__label[data-code="vi"],
 .about-body .lang-switch[data-lang="en"] .lang-switch__label[data-code="en"] {
   color: var(--ink-paper);
+}
+
+/* Shared minimal footer */
+.site-footer {
+  position: relative;
+  z-index: var(--z-content);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px var(--gutter);
+  border-top: 1px solid var(--line-dark);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.site-footer__links {
+  display: flex;
+  gap: 20px;
+}
+
+.about-body .site-footer {
+  border-top-color: var(--line-paper);
+  color: var(--ink-paper-muted);
 }
 
 /* Vùng chạm mobile tối thiểu 44x44px */

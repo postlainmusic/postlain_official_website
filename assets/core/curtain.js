@@ -33,7 +33,25 @@ function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function isSameOriginUrl(href) {
+  try {
+    return new URL(href, window.location.origin).origin === window.location.origin;
+  } catch (_) {
+    return false;
+  }
+}
+
+function isPostlainUrl(href) {
+  try {
+    const u = new URL(href, window.location.origin);
+    return u.origin === window.location.origin || /(^|\.)postlain\.com$/i.test(u.hostname);
+  } catch (_) {
+    return false;
+  }
+}
+
 function preloadTarget(url) {
+  if (!isSameOriginUrl(url)) return Promise.resolve(null);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), MAX_HOLD_MS);
   return fetch(url, { credentials: 'same-origin', signal: controller.signal })
@@ -114,7 +132,7 @@ export function initCurtain() {
       return;
     }
     const href = link.getAttribute('href');
-    if (!href || href.startsWith('#') || /^https?:\/\//i.test(href)) return;
+    if (!href || href.startsWith('#') || !isPostlainUrl(href)) return;
 
     event.preventDefault();
     navigateWithCurtain(href);
