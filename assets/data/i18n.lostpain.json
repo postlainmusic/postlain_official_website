@@ -1,0 +1,38 @@
+{
+  "vi": {
+    "_title": "LOSTPAIN — Sổ cái mở",
+    "meta.desc": "Cấu trúc phân bổ 96/4 và dự phòng 6% đối soát hàng năm.",
+    "nav.back": "← POSTLAIN",
+    "hero.code": "03 / OPEN LEDGER",
+    "hero.title": "LOSTPAIN",
+    "hero.lead": "Cơ chế ghi nhận trách nhiệm cá nhân. Số liệu đối soát công khai theo kỳ năm.",
+    "ratio.charity": "Từ thiện tại Việt Nam",
+    "ratio.project": "Vận hành dự án",
+    "ratio.reserve": "Dự phòng mỗi giao dịch & hàng năm",
+    "table.heading": "Bảng đối soát 5 cột",
+    "col.reserved": "Đã trích dự phòng",
+    "col.payable": "Phải trả",
+    "col.remitted": "Đã chuyển",
+    "col.recipient": "Người nhận",
+    "col.evidence": "Bằng chứng",
+    "row.empty": "Chưa phát sinh kỳ đối soát mới."
+  },
+  "en": {
+    "_title": "LOSTPAIN — Open Ledger",
+    "meta.desc": "96/4 allocation model with a 6% reserve reconciled annually.",
+    "nav.back": "← POSTLAIN",
+    "hero.code": "03 / OPEN LEDGER",
+    "hero.title": "LOSTPAIN",
+    "hero.lead": "An open accounting structure for personal accountability, reconciled once a year.",
+    "ratio.charity": "Charity in Vietnam",
+    "ratio.project": "Project operations",
+    "ratio.reserve": "Per-transaction & annual reserve",
+    "table.heading": "5-column reconciliation",
+    "col.reserved": "Reserved",
+    "col.payable": "Payable",
+    "col.remitted": "Remitted",
+    "col.recipient": "Recipient",
+    "col.evidence": "Evidence",
+    "row.empty": "No settlement period recorded yet."
+  }
+}

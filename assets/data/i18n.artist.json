@@ -1,0 +1,38 @@
+{
+  "vi": {
+    "_title": "POSTLAIN — Phòng nghe",
+    "meta.desc": "Mạch phát hành từ TEVR (2018–2023), LUCIINGO (2023) đến POSTLAIN.",
+    "nav.back": "← POSTLAIN",
+    "hero.code": "02 / LISTENING ROOM",
+    "hero.title": "Âm nhạc",
+    "hero.lead": "Một mạch liên tục từ 2018. Chọn từng chặng để đổi sắc độ không gian.",
+    "era.0.period": "2018 — 03/04/2023",
+    "era.0.name": "TEVR",
+    "era.0.note": "Giai đoạn đầu viết và tự thu âm. Khép lại ngày 03/04/2023 bằng bản phát hành cuối cùng mang tên Lời Tạm Biệt Cuối Của Tevr.",
+    "era.1.period": "2023",
+    "era.1.name": "LUCIINGO",
+    "era.1.note": "Chặng chuyển tiếp về màu âm và cách đặt lời trước khi định hình lại toàn bộ danh mục.",
+    "era.2.period": "HIỆN TẠI",
+    "era.2.name": "POSTLAIN",
+    "era.2.note": "Danh tính hiện hành kết nối âm nhạc độc lập và các công cụ phần mềm tự xây.",
+    "links.heading": "Nghe chính thức"
+  },
+  "en": {
+    "_title": "POSTLAIN — Listening Room",
+    "meta.desc": "A continuous catalogue from TEVR (2018–2023) and LUCIINGO (2023) to POSTLAIN.",
+    "nav.back": "← POSTLAIN",
+    "hero.code": "02 / LISTENING ROOM",
+    "hero.title": "Music",
+    "hero.lead": "One continuous line since 2018. Select an era to shift the room tone.",
+    "era.0.period": "2018 — APR 03, 2023",
+    "era.0.name": "TEVR",
+    "era.0.note": "Early writing and self-recording years. Closed on April 3, 2023 with Lời Tạm Biệt Cuối Của Tevr.",
+    "era.1.period": "2023",
+    "era.1.name": "LUCIINGO",
+    "era.1.note": "A transitional chapter in sound and pacing before consolidating the catalogue.",
+    "era.2.period": "PRESENT",
+    "era.2.name": "POSTLAIN",
+    "era.2.note": "The current identity bringing independent music and self-built software together.",
+    "links.heading": "Official channels"
+  }
+}

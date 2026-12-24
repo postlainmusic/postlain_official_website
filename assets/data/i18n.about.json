@@ -1,0 +1,40 @@
+{
+  "vi": {
+    "_title": "POSTLAIN — Lưu trữ",
+    "meta.desc": "Nguồn gốc, dòng thời gian và những ghi chép giữ nguyên bản chất.",
+    "nav.back": "← POSTLAIN",
+    "hero.title": "Lưu trữ",
+    "hero.lead": "Một hành trình đi từ âm thanh độc lập đến công cụ phần mềm tự xây.",
+    "sec.0.year": "2018 — 2023",
+    "sec.0.title": "TEVR",
+    "sec.0.body": "Mọi thứ bắt đầu từ việc tự viết, tự thu âm và học cách giữ trọn ý định ban đầu. Giai đoạn này khép lại vào ngày 03/04/2023.",
+    "sec.0.note": "Bản phát hành cuối cùng: Lời Tạm Biệt Cuối Của Tevr (03/04/2023).",
+    "sec.1.year": "2023",
+    "sec.1.title": "LUCIINGO",
+    "sec.1.body": "Một khoảng lặng ngắn để thử lại cấu trúc âm thanh, cách kể chuyện và nhịp phát hành trước khi bước sang tên gọi hiện tại.",
+    "sec.1.note": "Đánh dấu bước chuyển từ thử nghiệm cá nhân sang quy trình gọn hơn.",
+    "sec.2.year": "HIỆN TẠI",
+    "sec.2.title": "POSTLAIN",
+    "sec.2.body": "Nơi gom toàn bộ âm nhạc, phần mềm phục vụ nhu cầu thực tế và những dự án dài hạn dưới một hệ thống thống nhất, không chạy theo tiếng ồn.",
+    "sec.2.note": "Các sản phẩm công khai giữ tách biệt khỏi những ghi chép cá nhân."
+  },
+  "en": {
+    "_title": "POSTLAIN — Archive",
+    "meta.desc": "Origins, timeline, and notes kept intact.",
+    "nav.back": "← POSTLAIN",
+    "hero.title": "Archive",
+    "hero.lead": "From independent sound to self-built tools, kept on one honest line.",
+    "sec.0.year": "2018 — 2023",
+    "sec.0.title": "TEVR",
+    "sec.0.body": "It started with writing, self-recording, and learning how to protect the original intent. That chapter closed on April 3, 2023.",
+    "sec.0.note": "Final release: Lời Tạm Biệt Cuối Của Tevr (Apr 03, 2023).",
+    "sec.1.year": "2023",
+    "sec.1.title": "LUCIINGO",
+    "sec.1.body": "A brief pause to rework sound, pacing, and release rhythm before moving into the current name.",
+    "sec.1.note": "Marked the shift from rough experiments to a tighter practice.",
+    "sec.2.year": "PRESENT",
+    "sec.2.title": "POSTLAIN",
+    "sec.2.body": "One roof for independent music, practical software, and long-term projects — built without chasing noise.",
+    "sec.2.note": "Public work stays clearly separated from private life."
+  }
+}
