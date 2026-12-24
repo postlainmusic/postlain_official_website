@@ -5,7 +5,12 @@ const providers=[
 function match(t,a){const n=s=>String(s||"").normalize("NFC").toLowerCase();return n(t).includes("cũng không biết")&&n(a).includes("postlain")}
 function allowed(s){try{const u=new URL(s);return u.protocol==="https:"&&/(^|\.)mzstatic\.com$|(^|\.)dzcdn\.net$|^i\.scdn\.co$/.test(u.hostname)}catch{return false}}
 export default {async fetch(request,env,ctx){
-const u=new URL(request.url);if(u.pathname!=="/api/artwork/current")return env.ASSETS.fetch(request);
+const u=new URL(request.url);if(u.pathname!=="/api/artwork/current"){
+ const response=await env.ASSETS.fetch(request);
+ if(request.method!=="GET"||!response.ok||!["/","/index.html","/about","/about/","/about/index.html"].includes(u.pathname))return response;
+ const headers=new Headers(response.headers);headers.set("Cache-Control","no-cache");
+ return new Response(response.body,{status:response.status,headers});
+}
 if(request.method!=="GET")return new Response(null,{status:405});
 const key=new Request(u.origin+u.pathname);const cache=caches.default;const hit=await cache.match(key);if(hit)return hit;
 for(const [source,url,extract] of providers){try{const res=await fetch(url,{signal:AbortSignal.timeout(4500)});if(!res.ok)continue;const artwork=extract(await res.json());if(!allowed(artwork))continue;const response=Response.json({artwork,source},{headers:{"Cache-Control":"public, max-age=21600","X-Content-Type-Options":"nosniff"}});ctx.waitUntil(cache.put(key,response.clone()));return response}catch{}}

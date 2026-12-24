@@ -75,6 +75,9 @@ function buildMain() {
   }
   copy("assets/launcher-info.css", "dist/main/assets/launcher-info.css");
   copy("sites/main/artwork-worker.mjs", "dist/main/_worker.js");
+  const mainHeaders = join(root, "dist/main/_headers");
+  writeFileSync(mainHeaders, readFileSync(mainHeaders, "utf8") +
+    "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/about/\n  Cache-Control: no-cache\n/about/index.html\n  Cache-Control: no-cache\n");
   verifySurface("dist/main", [
     "index.html",
     "privacy/index.html",

@@ -115,6 +115,9 @@ test("Phase 2 Main and About preserve semantic content and static navigation",()
  assert.match(aboutCss,/\.about-index\{position:sticky;top:0;z-index:5;display:flex;flex-direction:row;overflow-x:auto/);
  assert.equal((js.match(/requestAnimationFrame\(/g)||[]).length,1);
  assert.ok(existsSync("dist/main/_worker.js"));
+ const headers=readFileSync("dist/main/_headers","utf8");
+ assert.ok(headers.includes("/\n  Cache-Control: no-cache"));
+ assert.ok(headers.includes("/about/\n  Cache-Control: no-cache"));
  execFileSync(process.execPath,["--check","dist/main/assets/ecosystem.js"]);
  execFileSync(process.execPath,["--check","dist/main/assets/about.js"]);
 });
