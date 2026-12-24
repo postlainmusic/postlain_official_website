@@ -72,6 +72,8 @@ test("finance worker bundle uses SHA-256 style CSP (no unsafe-inline), HSTS, and
 test("public marketing HTML surfaces have canonical, descriptions, valid JSON-LD, and headless platform View Transitions", () => {
   const surfaces = [
     "index.html",
+    "sites/about/index.html",
+    "sites/artist/index.html",
     "sites/lostpain/index.html",
     "sites/launcher/index.html",
     "sites/finance/index.html"

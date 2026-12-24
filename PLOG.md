@@ -79,3 +79,13 @@ The website and Android use the same invitation codes and contact relationships 
 ## 2026-12-24 | Artist image delivery correction
 - Live custom-domain verification showed the prior runtime lookup could fail and leave the release figure without artwork. The already verified Deezer CDN image is now referenced directly in semantic HTML, with a JS image-error fallback to readable caption. The artwork worker remains deployed but Main no longer depends on the live provider lookup to reveal its visual material.
 - Build tests pass 9/9; deployment-domain and custom-domain visual checks are required before treating the correction as live.
+
+## 2026-12-24 | Phase 2/3 engineering hardening (SEO, CSP, assets, structural gates)
+- Fixed live `artist.postlain.com` SEO bug in `scripts/build.mjs`: replaced literal `\\n` with real newlines in `robots.txt`/`sitemap.xml`, added HTML `no-cache` headers, and added fail-closed SEO file checks in `verifySurface()`.
+- Generated derived WebP brand emblems (`assets/brand-p-64.webp` 1.4 KB, `assets/brand-p-512.webp` 13.1 KB) while preserving original `assets/brand-p.png` byte-for-byte; wired `<picture>`, WebP icons, and explicit `width`/`height` across Main, About, Privacy, and Terms. Added `.artifact picture{display:contents}` and 44px touch targets on Artist header/footer links.
+- Restored OG/Twitter metadata and `Organization` JSON-LD on Main; added OG/Twitter/canonical metadata across About, Privacy, Terms, and Artist; unified `/about/` trailing slash across `index.html`, `sites/about/index.html`, and `sitemap.xml` (eliminating live 308 redirect).
+- Tightened `_headers` CSP (`connect-src 'self';`, `img-src 'self' data: https://cdn-images.dzcdn.net;`) and removed unused `platform.css`/`platform.js` from `dist/main/`.
+- Replaced brittle layout-selector assertions in `tests/build-sites.test.mjs` with structural governance, SEO, escaped-newline, asset, image-dimension, and animation-property gates.
+- Marked superseded `docs/WEB_BIG_UPDATE_PHASE2_STORYBOARD.md` and `docs/B_C_DESIGN_GATE.md`; updated `docs/ARCHITECTURE.md` to match current topology and open Owner Gates (real Launcher captures, Artist archive metadata, official contact email, stale `/lostpain/` and `/id/` cache check).
+- Verified `node --test tests/*.test.mjs` (43/43 pass) and `node scripts/build.mjs all` (all 5 targets green). Live deployment, KL7 device benchmark (E11), and Owner Design Gate (E12) remain open.
+

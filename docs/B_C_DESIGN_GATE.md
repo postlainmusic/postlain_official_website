@@ -1,5 +1,6 @@
 # POSTLAIN B+C DESIGN GATE
-Status: DESIGN ACCEPTANCE CANDIDATE — production publication still requires owner approval of public copy.
+> **SUPERSEDED (2026-12-24):** Historical prototype gate (`prototypes/living-artifact/index.html`). Current authority is `AGENTS.md`, `docs/ECOSYSTEM_MASTER_BLUEPRINT.md`, and `docs/WEB_WOTY_CREATIVE_MASTER_BLUEPRINT.md`.
+Status: ARCHIVED / HISTORICAL CANDIDATE — production publication still requires owner approval of public copy.
 Prototype: `prototypes/living-artifact/index.html`
 Direction: **Living Artifact × Directed Reality**
 Signature grammar: **Context Aperture**

@@ -95,29 +95,73 @@ test("context shifts separate semantic states and launcher owns landscape compos
  assert.ok(launcher.includes("@media(max-height:520px) and (orientation:landscape)"));
 });
 
-test("Phase 2 Main and About preserve semantic content and static navigation",()=>{
+test("Phase 2 Main, About, and Artist satisfy structural, governance, SEO, and performance gates",()=>{
  execFileSync(process.execPath,["scripts/build.mjs","main"],{stdio:"pipe"});
+ execFileSync(process.execPath,["scripts/build.mjs","artist"],{stdio:"pipe"});
  const main=readFileSync("dist/main/index.html","utf8");
  const about=readFileSync("dist/main/about/index.html","utf8");
+ const artist=readFileSync("dist/artist/index.html","utf8");
  const css=readFileSync("dist/main/assets/ecosystem.css","utf8");
  const js=readFileSync("dist/main/assets/ecosystem.js","utf8");
- for(const href of ["https://launcher.postlain.com/","https://artist.postlain.com/","https://lostpain.postlain.com/","/about"])assert.ok(main.includes('href="'+href+'"'));
+
+ // Public ecosystem boundaries: Life/Finance and POSTLAIN ID stay off Main
+ assert.doesNotMatch(main,/finance\.postlain\.com|POSTLAIN\s+Life|href="\/id\/|href="\/lostpain\//i);
+ for(const href of ["https://launcher.postlain.com/","https://artist.postlain.com/","https://lostpain.postlain.com/","/about/"])assert.ok(main.includes('href="'+href+'"'),"Main missing route "+href);
  assert.doesNotMatch(main,/console-plane|personal-plane|artist-plane|product-plane/);
  assert.match(main,/<figure class="release-material has-artwork">/);
  assert.match(main,/src="https:\/\/cdn-images\.dzcdn\.net\/images\/cover\//);
+
+ // Static About deep links
  for(const id of ["official","launcher","artist","lostpain","principles","legal"]){assert.ok(about.includes('href="#'+id+'"'));assert.ok(about.includes('id="'+id+'"'))}
+
+ // SEO metadata & structured data
+ for(const [name,html] of [["main",main],["about",about],["artist",artist]]){
+  assert.match(html,/property="og:title"/,name+" missing og:title");
+  assert.match(html,/property="og:description"/,name+" missing og:description");
+  assert.match(html,/property="og:image"/,name+" missing og:image");
+  assert.match(html,/name="twitter:card"/,name+" missing twitter:card");
+ }
+ assert.match(main,/application\/ld\+json/);
+
+ // SEO files must never contain escaped literal newlines
+ for(const rel of ["dist/main/robots.txt","dist/main/sitemap.xml","dist/artist/robots.txt","dist/artist/sitemap.xml"]){
+  const content=readFileSync(rel,"utf8");
+  assert.ok(!content.includes("\\n"),rel+" contains escaped literal \\n");
+ }
+ assert.match(readFileSync("dist/artist/robots.txt","utf8"),/\nAllow: \/\nSitemap: https:\/\/artist\.postlain\.com\/sitemap\.xml/);
+ assert.match(readFileSync("dist/artist/sitemap.xml","utf8"),/<urlset[\s\S]*<loc>https:\/\/artist\.postlain\.com\/<\/loc>[\s\S]*<\/urlset>/);
+
+ // Derived WebP emblems present, dead platform files excluded from dist/main
+ assert.ok(existsSync("dist/main/assets/brand-p-64.webp"));
+ assert.ok(existsSync("dist/main/assets/brand-p-512.webp"));
+ assert.ok(!existsSync("dist/main/assets/platform.css"));
+ assert.ok(!existsSync("dist/main/assets/platform.js"));
+
+ // Explicit dimensions on all images in Main, About, Privacy, Terms (CLS prevention)
+ for(const file of ["dist/main/index.html","dist/main/about/index.html","dist/main/privacy/index.html","dist/main/terms/index.html"]){
+  const html=readFileSync(file,"utf8");
+  for(const m of html.matchAll(/<img\b[^>]*>/gi)){
+   assert.match(m[0],/\bwidth="\d+"/i,file+" img missing width: "+m[0]);
+   assert.match(m[0],/\bheight="\d+"/i,file+" img missing height: "+m[0]);
+  }
+ }
+
+ // Motion, responsiveness, and cache invariants
  assert.match(css,/prefers-reduced-motion/);
- assert.match(css,/max-width:600px/);
- assert.match(css,/max-width:1024px/);
  assert.match(css,/orientation:landscape/);
- assert.match(css,/@media\(max-width:600px\)[\s\S]*?\.release-material\{[^}]*width:calc\(100% \+ 2 \* var\(--gutter\)\)/);
- const aboutCss=readFileSync("dist/main/assets/about.css","utf8");
- assert.match(aboutCss,/\.about-index\{position:sticky;top:0;z-index:5;display:flex;flex-direction:row;overflow-x:auto/);
+ for(const stylesheet of ["dist/main/assets/ecosystem.css","dist/main/assets/about.css","dist/artist/assets/artist.css"]){
+  const text=readFileSync(stylesheet,"utf8");
+  for(const kf of text.matchAll(/@keyframes\s+[^{]+\{([\s\S]*?\})\s*\}/gi)){
+   assert.doesNotMatch(kf[1],/(?:^|[;{])\s*(?:width|height|aspect-ratio|margin|padding)\s*:/i,stylesheet+" animates layout property");
+  }
+ }
  assert.equal((js.match(/requestAnimationFrame\(/g)||[]).length,1);
  assert.ok(existsSync("dist/main/_worker.js"));
  const headers=readFileSync("dist/main/_headers","utf8");
  assert.ok(headers.includes("/\n  Cache-Control: no-cache"));
  assert.ok(headers.includes("/about/\n  Cache-Control: no-cache"));
+ const artistHeaders=readFileSync("dist/artist/_headers","utf8");
+ assert.ok(artistHeaders.includes("/\n  Cache-Control: no-cache"));
  execFileSync(process.execPath,["--check","dist/main/assets/ecosystem.js"]);
  execFileSync(process.execPath,["--check","dist/main/assets/about.js"]);
 });

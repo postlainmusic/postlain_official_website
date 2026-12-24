@@ -50,6 +50,18 @@ function verifySurface(targetDir, htmlFiles, allowedTokens = []) {
       }
     }
   }
+  for (const rel of ["robots.txt", "sitemap.xml"]) {
+    const seoFile = join(base, rel);
+    if (existsSync(seoFile)) {
+      const content = readFileSync(seoFile, "utf8");
+      if (content.includes("\\n")) {
+        throw new Error("Escaped literal \\\\n found in " + targetDir + "/" + rel);
+      }
+      if (rel === "sitemap.xml" && (!content.includes("<urlset") || !content.includes("</urlset>"))) {
+        throw new Error("Invalid sitemap.xml in " + targetDir);
+      }
+    }
+  }
 }
 
 function buildMain() {
@@ -59,14 +71,14 @@ function buildMain() {
     "robots.txt",
     "sitemap.xml",
     "_headers",
-    "assets/platform.css",
     "assets/design-system.css",
-    "assets/platform.js",
     "assets/ecosystem.css",
     "assets/ecosystem.js",
     "assets/about.css",
     "assets/about.js",
-    "assets/brand-p.png"
+    "assets/brand-p.png",
+    "assets/brand-p-64.webp",
+    "assets/brand-p-512.webp"
   ]) {
     copy(file, "dist/main/" + file);
   }
@@ -77,7 +89,7 @@ function buildMain() {
   copy("sites/main/artwork-worker.mjs", "dist/main/_worker.js");
   const mainHeaders = join(root, "dist/main/_headers");
   writeFileSync(mainHeaders, readFileSync(mainHeaders, "utf8") +
-    "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/about/\n  Cache-Control: no-cache\n/about/index.html\n  Cache-Control: no-cache\n");
+    "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/about\n  Cache-Control: no-cache\n/about/\n  Cache-Control: no-cache\n/about/index.html\n  Cache-Control: no-cache\n/privacy/\n  Cache-Control: no-cache\n/privacy/index.html\n  Cache-Control: no-cache\n/terms/\n  Cache-Control: no-cache\n/terms/index.html\n  Cache-Control: no-cache\n");
   verifySurface("dist/main", [
     "index.html",
     "privacy/index.html",
@@ -154,9 +166,23 @@ function buildArtist() {
   copy("assets/design-system.css", "dist/artist/assets/design-system.css");
   copy("assets/artist.css", "dist/artist/assets/artist.css");
   copy("assets/brand-p.png", "dist/artist/assets/brand-p.png");
+  copy("assets/brand-p-64.webp", "dist/artist/assets/brand-p-64.webp");
   copy("_headers", "dist/artist/_headers");
-  writeFileSync(join(root, "dist/artist/robots.txt"), "User-agent: *\\nAllow: /\\nSitemap: https://artist.postlain.com/sitemap.xml\\n");
-  writeFileSync(join(root, "dist/artist/sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://artist.postlain.com/</loc></url></urlset>\\n');
+  const artistHeaders = join(root, "dist/artist/_headers");
+  writeFileSync(
+    artistHeaders,
+    readFileSync(artistHeaders, "utf8") + "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n"
+  );
+  writeFileSync(
+    join(root, "dist/artist/robots.txt"),
+    "User-agent: *\nAllow: /\nSitemap: https://artist.postlain.com/sitemap.xml\n"
+  );
+  writeFileSync(
+    join(root, "dist/artist/sitemap.xml"),
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      "<url><loc>https://artist.postlain.com/</loc></url></urlset>\n"
+  );
   verifySurface("dist/artist", ["index.html"]);
   console.log("Built dist/artist");
 }

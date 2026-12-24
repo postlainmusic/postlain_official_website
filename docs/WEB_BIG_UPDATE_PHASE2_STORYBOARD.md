@@ -1,6 +1,8 @@
 # POSTLAIN WEB BIG UPDATE — PHASE 2 STORYBOARD & CONTENT ARCHITECTURE
 
-Status: PHASE 2 COMPLETE / DESIGN-GATE INPUT
+> **SUPERSEDED (2026-12-24):** Historical storyboard reference. For current Main structure, `AGENTS.md` and `docs/WEB_WOTY_CREATIVE_MASTER_BLUEPRINT.md` govern: Main contains three groups only (intro → Launcher / Artist / LOSTPAIN → About link). **Future/Labs**, **POSTLAIN Life/Finance**, and **POSTLAIN ID** are excluded from Main.
+
+Status: ARCHIVED / HISTORICAL INPUT
 Date: 2026-12-24
 Branch: main
 
