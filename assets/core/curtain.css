@@ -1,0 +1,80 @@
+/* POSTLAIN — Global Curtain Transition Engine */
+.curtain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-curtain);
+  background: var(--bg-void);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms var(--ease-out-expo);
+}
+
+.curtain-overlay.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.curtain-mark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition:
+    opacity 520ms var(--ease-out-expo),
+    transform 620ms var(--ease-out-expo);
+}
+
+.curtain-overlay.is-mark-visible .curtain-mark {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Spatial Scatter & Assemble vectors */
+[data-vec] {
+  will-change: transform, opacity;
+  transition:
+    transform 620ms var(--ease-out-expo),
+    opacity 480ms var(--ease-out-expo);
+  transition-delay: var(--vec-delay, 0ms);
+}
+
+html.is-entering [data-vec],
+html.is-scattering [data-vec] {
+  opacity: 0;
+}
+
+html.is-entering [data-vec="left"],
+html.is-scattering [data-vec="left"] {
+  transform: translate3d(-36px, 0, 0);
+}
+
+html.is-entering [data-vec="right"],
+html.is-scattering [data-vec="right"] {
+  transform: translate3d(36px, 0, 0);
+}
+
+html.is-entering [data-vec="up"],
+html.is-scattering [data-vec="up"] {
+  transform: translate3d(0, -30px, 0);
+}
+
+html.is-entering [data-vec="down"],
+html.is-scattering [data-vec="down"] {
+  transform: translate3d(0, 30px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-vec] {
+    transform: none !important;
+    transition: opacity 180ms ease !important;
+  }
+  .curtain-overlay {
+    transition: opacity 180ms ease;
+  }
+}

@@ -1,43 +1,66 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#171517">
-  <meta name="robots" content="noindex">
-  <meta name="description" content="Không tìm thấy trang trên POSTLAIN.">
-  <link rel="icon" href="/assets/brand-p.png">
-  <link rel="stylesheet" href="/assets/design-system.css?v=composition-20261224-r9">
-  <link rel="stylesheet" href="/assets/ecosystem.css?v=composition-20261224-r9">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>404 — POSTLAIN</title>
+  <meta name="theme-color" content="#080808" />
+  <link rel="stylesheet" href="/assets/core/tokens.css" />
+  <link rel="stylesheet" href="/assets/core/reset.css" />
+  <link rel="stylesheet" href="/assets/core/curtain.css" />
+  <style>
+    body {
+      background: var(--bg-void);
+      color: var(--ink-light);
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      padding: var(--gutter);
+    }
+    .void-wrap {
+      text-align: center;
+      max-width: 36ch;
+    }
+    .void-code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.24em;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+    .void-title {
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      font-weight: 500;
+      margin-bottom: 28px;
+    }
+    .void-return {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border: 1px solid var(--line-dark);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: border-color 220ms var(--ease-out-expo), transform 160ms var(--ease-out-expo);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .void-return:hover {
+        border-color: var(--ink-light);
+      }
+    }
+  </style>
 </head>
 <body>
-<a class="skip" href="#not-found">Đi thẳng đến nội dung</a>
-
-<header class="nav">
-  <a class="brand" href="/" aria-label="POSTLAIN, trang chính">
-    <img src="/assets/brand-p-64.webp" alt="" width="26" height="26" decoding="async">
-    <b>POSTLAIN</b>
-  </a>
-</header>
-
-<main id="not-found" class="not-found-page">
-  <div class="not-found-inner">
-    <p class="not-found-code" aria-hidden="true">404</p>
-    <h1>Không tìm thấy trang này.</h1>
-    <p class="not-found-copy">Đường dẫn bạn truy cập không tồn tại hoặc đã được chuyển khỏi website chính thức của POSTLAIN.</p>
-    <div class="not-found-actions">
-      <a class="route" href="/">Trang chính POSTLAIN <i aria-hidden="true">↗</i></a>
-      <a class="colophon-link" href="/about/">About POSTLAIN <i aria-hidden="true">↗</i></a>
-    </div>
-  </div>
-</main>
-
-<footer>
-  <a class="brand" href="/"><img src="/assets/brand-p-64.webp" alt="" width="26" height="26" decoding="async"><b>POSTLAIN</b></a>
-  <span>© 2026</span>
-  <a href="/privacy/">Quyền riêng tư</a>
-  <a href="/terms/">Điều khoản</a>
-</footer>
+  <main class="void-wrap">
+    <p class="void-code" data-vec="up">404 / VOID</p>
+    <h1 class="void-title" data-vec="left">Không tìm thấy trang này.</h1>
+    <a class="void-return tap-target" href="/" data-curtain-link data-vec="down">Quay về POSTLAIN</a>
+  </main>
+  <script type="module">
+    import { initCurtain } from '/assets/core/curtain.js';
+    initCurtain();
+  </script>
 </body>
 </html>
