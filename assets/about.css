@@ -1,5 +1,5 @@
 /* About — reading-first counterpart to Main */
-:root{color-scheme:light;--paper:var(--creative-paper,#d6d8cd);--ink:var(--creative-paper-ink,#20241e);--muted:#4d554b;--line:var(--creative-paper-rule,#a4aa9e);--gutter:var(--creative-gutter,clamp(24px,7vw,112px))}
+:root{color-scheme:light;--paper:#dedad0;--ink:#1c1b18;--muted:#4e4b45;--line:rgba(28,27,24,.18);--gutter:clamp(22px,5.5vw,96px)}
 html,body{background:var(--paper);color:var(--ink)}
 html{scroll-padding-top:48px}
 body{overflow-x:clip}
