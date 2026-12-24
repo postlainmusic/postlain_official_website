@@ -23,6 +23,25 @@ body {
   color: var(--ink-light);
 }
 
+/* Skip link (Accessibility) */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 16px;
+  background: var(--ink-light);
+  color: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  transition: top 180ms var(--ease-out-expo);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
 /* Bảo vệ dấu tiếng Việt trên tiêu đề display */
 h1, h2, h3, .display {
   line-height: 1.06;

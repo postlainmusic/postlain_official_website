@@ -6,6 +6,7 @@
   <title>POSTLAIN Launcher</title>
   <meta name="description" content="Hai chế độ độc lập trên Android. Ngang cho tay cầm, dọc cho thao tác chạm." />
   <meta name="theme-color" content="#121314" />
+  <link rel="canonical" href="https://launcher.postlain.com/" />
   <link rel="icon" href="/assets/brand-p-64.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,6 +17,8 @@
   <link rel="stylesheet" href="/assets/pages/launcher.css" />
 </head>
 <body class="launcher-body">
+  <a class="skip-link" href="#main-content">Bỏ qua tới nội dung chính</a>
+
   <header class="launcher-header" data-vec="up">
     <a class="back-link tap-target" href="/" data-curtain-link data-i18n="nav.back">← POSTLAIN</a>
     <button
@@ -25,12 +28,13 @@
       data-lang="vi"
       aria-label="Chuyển ngôn ngữ VI / EN"
     >
+      <span class="lang-switch__thumb" aria-hidden="true"></span>
       <span class="lang-switch__label" data-code="vi">VI</span>
       <span class="lang-switch__label" data-code="en">EN</span>
     </button>
   </header>
 
-  <main class="launcher-main">
+  <main id="main-content" class="launcher-main">
     <section class="deck-hero">
       <p class="deck-hero__code" data-vec="up" data-i18n="hero.code">01 / DECK</p>
       <h1 class="deck-hero__title display" data-vec="left" data-i18n="hero.title">POSTLAIN Launcher</h1>
@@ -59,7 +63,7 @@
       <button type="button" class="deck-slot">
         <span class="deck-slot__tag" data-i18n="slot.1.tag">MEDIA</span>
         <div>
-          <h2 class="deck-slot__title" data-i18n="slot.1.title">Âm thanh & Video</h2>
+          <h2 class="deck-slot__title" data-i18n="slot.1.title">Âm thanh &amp; Video</h2>
           <p class="deck-slot__desc" data-i18n="slot.1.desc">Chuyển nhanh giữa các nguồn phát cục bộ.</p>
         </div>
       </button>
@@ -85,10 +89,10 @@
       <button type="button" id="cartridge-btn" class="cartridge tap-target" data-vec="down">
         <div class="cartridge__meta">
           <span class="cartridge__arch" data-i18n="cartridge.arch">ANDROID / ARM64</span>
-          <span class="cartridge__hash">SHA-256: R2-PREVIEW</span>
+          <span class="cartridge__hash">Phiên bản {{VERSION}} · {{SIZE}}</span>
         </div>
         <span id="cartridge-status" class="cartridge__status" data-i18n="cartridge.status.idle">
-          Chạm để kiểm tra & tải
+          Chạm để kiểm tra &amp; tải
         </span>
         <span id="cartridge-progress" class="cartridge__progress" aria-hidden="true"></span>
       </button>
