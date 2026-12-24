@@ -3,9 +3,9 @@ import { initAmbient } from '/assets/core/ambient.js';
 import { initI18n } from '/assets/core/i18n.js';
 
 const TINTS = [
-  'rgba(148, 174, 204, 0.09)', // 01: Launcher cool hardware tint
-  'rgba(168, 88, 76, 0.13)',   // 02: Artist warm crimson bleed
-  'rgba(220, 220, 212, 0.06)', // 03: Lostpain crisp neutral
+  'rgba(148, 174, 204, 0.10)', // 01: Launcher cool hardware tint
+  'rgba(168, 88, 76, 0.15)',   // 02: Artist warm crimson bleed
+  'rgba(220, 220, 212, 0.07)', // 03: Lostpain crisp neutral
 ];
 
 function initOpeningParallax() {
@@ -65,12 +65,10 @@ function initSpatialDock() {
 
   render(0);
 
-  // Pill buttons
   pillBtns.forEach((btn, i) => {
     btn.addEventListener('click', () => render(i));
   });
 
-  // Clicking a receded side plane brings it forward
   planes.forEach((plane, i) => {
     plane.addEventListener('click', (e) => {
       if (i !== active) {
@@ -80,13 +78,11 @@ function initSpatialDock() {
     });
   });
 
-  // Keyboard arrows
   stage.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') render(active + 1);
     if (e.key === 'ArrowLeft') render(active - 1);
   });
 
-  // Touch swipe on mobile
   let startX = 0;
   let startY = 0;
   stage.addEventListener(
@@ -112,6 +108,6 @@ function initSpatialDock() {
 
 initCurtain();
 initAmbient();
-initI18n('/assets/data/i18n.main.json?v=20261224-3');
+initI18n('/assets/data/i18n.main.json?v=20261225-4');
 initOpeningParallax();
 initSpatialDock();

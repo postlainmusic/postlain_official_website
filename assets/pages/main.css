@@ -1,4 +1,4 @@
-/* POSTLAIN — Main v3.2 (Opening + Spatial Depth Dock + Magnetic Pill + Paper Threshold) */
+/* POSTLAIN — Main v3.3 (Opening + Open-Frame Spatial Depth Dock + Magnetic Pill + Paper Threshold) */
 .main-body {
   background: #100f0e;
   color: var(--ink-light);
@@ -54,12 +54,12 @@
 }
 
 /* =========================================================
-   GROUP 1: OPENING — Minimal Sculptural Presence
+   GROUP 1: OPENING — Sculptural Presence + Real Emblem Depth
    ========================================================= */
 .opening {
   position: relative;
   z-index: var(--z-content);
-  min-height: 92svh;
+  min-height: 94svh;
   padding: 60px var(--gutter) 32px;
   display: flex;
   flex-direction: column;
@@ -68,7 +68,6 @@
   border-bottom: 1px solid var(--line-dark);
 }
 
-/* Atmospheric monolith emblem in background depth */
 .opening__backdrop {
   position: absolute;
   inset: 0;
@@ -80,18 +79,18 @@
 
 .opening__halo {
   position: absolute;
-  width: min(86vw, 640px);
-  height: min(86vw, 640px);
+  width: min(92vw, 720px);
+  height: min(92vw, 720px);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(242, 239, 233, 0.075) 0%, rgba(20, 19, 18, 0) 68%);
+  background: radial-gradient(circle, rgba(242, 239, 233, 0.13) 0%, rgba(20, 19, 18, 0) 66%);
 }
 
 .opening__emblem {
-  width: min(62vw, 380px);
+  width: min(64vw, 400px);
   height: auto;
-  opacity: 0.12;
-  filter: grayscale(100%) contrast(1.1);
-  transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * 36px), 0);
+  opacity: 0.34;
+  filter: drop-shadow(0 28px 64px rgba(0, 0, 0, 0.75)) contrast(1.08);
+  transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * 40px), 0);
   will-change: transform;
 }
 
@@ -107,11 +106,12 @@
 
 .opening__mark {
   font-family: var(--font-display);
-  font-size: clamp(3.2rem, 12vw, 8.8rem);
+  font-size: clamp(3.3rem, 12vw, 8.8rem);
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 1.02;
   margin-bottom: 24px;
+  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
 }
 
 .opening__statement {
@@ -119,7 +119,7 @@
   font-size: clamp(1.05rem, 2.1vw, 1.38rem);
   font-weight: 400;
   line-height: 1.58;
-  color: rgba(242, 239, 233, 0.72);
+  color: rgba(242, 239, 233, 0.8);
 }
 
 .opening__bottom {
@@ -132,7 +132,7 @@
   align-items: center;
   justify-content: space-between;
   padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.2em;
@@ -142,22 +142,23 @@
 .opening__line {
   width: 32px;
   height: 1px;
-  background: rgba(242, 239, 233, 0.35);
+  background: rgba(242, 239, 233, 0.4);
 }
 
 /* =========================================================
    GROUP 2: SPATIAL DEPTH DOCK + MAGNETIC PILL
+   Open architectural planes — zero cramped box clipping
    ========================================================= */
 .dock-section {
   --dock-tint: #100f0e;
   position: relative;
   z-index: var(--z-content);
   min-height: 100svh;
-  padding: 88px var(--gutter) 72px;
+  padding: 92px var(--gutter) 76px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: radial-gradient(circle at 50% 42%, var(--dock-tint), #100f0e 72%);
+  background: radial-gradient(circle at 50% 40%, var(--dock-tint), #100f0e 72%);
   transition: background 640ms var(--ease-out-expo);
   overflow: hidden;
 }
@@ -168,38 +169,26 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 32px;
 }
 
-.dock-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
-  color: var(--ink-muted);
-}
-
-/* 3D Perspective Spatial Stage */
+/* Grid stack: all planes share the same cell so height adapts naturally with ZERO clipping */
 .spatial-stage {
-  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
   width: 100%;
-  height: clamp(420px, 60svh, 540px);
   perspective: 1200px;
   touch-action: pan-y;
 }
 
 .spatial-plane {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 20px;
-  padding: clamp(22px, 3.6vw, 38px);
-  border: 1px solid rgba(242, 239, 233, 0.14);
-  background: linear-gradient(165deg, rgba(28, 27, 26, 0.92), rgba(16, 15, 14, 0.96));
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+  grid-template-rows: auto minmax(220px, 1fr) auto;
+  gap: 28px;
+  padding: clamp(20px, 3vw, 36px) 0;
+  border-top: 1px solid rgba(242, 239, 233, 0.14);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.14);
   transition:
     transform 680ms var(--ease-out-expo),
     opacity 520ms var(--ease-out-expo),
@@ -212,15 +201,15 @@
   z-index: 3;
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
-  border-color: rgba(242, 239, 233, 0.28);
+  border-color: rgba(242, 239, 233, 0.24);
   pointer-events: auto;
 }
 
 /* Receded left */
 .spatial-plane[data-pos="-1"] {
   z-index: 1;
-  opacity: 0.24;
-  transform: translate3d(-72%, 0, -180px) scale(0.84);
+  opacity: 0.16;
+  transform: translate3d(-76%, 0, -220px) scale(0.84);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -228,8 +217,8 @@
 /* Receded right */
 .spatial-plane[data-pos="1"] {
   z-index: 1;
-  opacity: 0.24;
-  transform: translate3d(72%, 0, -180px) scale(0.84);
+  opacity: 0.16;
+  transform: translate3d(76%, 0, -220px) scale(0.84);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -240,20 +229,19 @@
   justify-content: space-between;
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   color: var(--ink-muted);
 }
 
 .plane-visual {
   display: grid;
   place-items: center;
-  min-height: 0;
-  overflow: hidden;
+  padding-block: 8px;
 }
 
 /* Visual 01: Hardware Dual Frame */
 .visual-deck {
-  width: min(100%, 460px);
+  width: min(100%, 500px);
   height: auto;
   color: var(--ink-light);
 }
@@ -263,16 +251,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(18px, 4vw, 40px);
+  gap: clamp(20px, 4.5vw, 48px);
   width: 100%;
-  max-width: 520px;
+  max-width: 580px;
 }
 
 .visual-artist__cover {
-  width: clamp(136px, 28vw, 210px);
+  width: clamp(160px, 34vw, 232px);
   aspect-ratio: 1;
-  border: 1px solid rgba(242, 239, 233, 0.18);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(242, 239, 233, 0.2);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
   overflow: hidden;
   flex-shrink: 0;
   background: #1b1514;
@@ -293,8 +281,8 @@
 .visual-artist__title {
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: clamp(1.45rem, 3.2vw, 2.2rem);
-  line-height: 1.1;
+  font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+  line-height: 1.08;
   color: var(--ink-light);
 }
 
@@ -309,27 +297,27 @@
   display: flex;
   align-items: flex-end;
   gap: 5px;
-  height: 22px;
-  margin-top: 6px;
+  height: 24px;
+  margin-top: 8px;
 }
 
 .visual-artist__bars span {
   width: 2px;
-  background: rgba(242, 239, 233, 0.55);
+  background: rgba(242, 239, 233, 0.6);
   border-radius: 1px;
 }
 
-.visual-artist__bars span:nth-child(1) { height: 9px; }
-.visual-artist__bars span:nth-child(2) { height: 20px; }
-.visual-artist__bars span:nth-child(3) { height: 13px; }
-.visual-artist__bars span:nth-child(4) { height: 22px; }
-.visual-artist__bars span:nth-child(5) { height: 11px; }
-.visual-artist__bars span:nth-child(6) { height: 17px; }
+.visual-artist__bars span:nth-child(1) { height: 10px; }
+.visual-artist__bars span:nth-child(2) { height: 22px; }
+.visual-artist__bars span:nth-child(3) { height: 14px; }
+.visual-artist__bars span:nth-child(4) { height: 24px; }
+.visual-artist__bars span:nth-child(5) { height: 12px; }
+.visual-artist__bars span:nth-child(6) { height: 18px; }
 
 /* Visual 03: Brutalist Ledger Sheet */
 .visual-ledger {
   width: 100%;
-  max-width: 560px;
+  max-width: 600px;
 }
 
 .visual-ledger__bar {
@@ -337,7 +325,7 @@
   height: 4px;
   width: 100%;
   background: rgba(242, 239, 233, 0.1);
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 .visual-ledger__fill {
@@ -353,14 +341,14 @@
 .visual-ledger__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .visual-ledger__num {
   display: block;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(1.85rem, 4.5vw, 3.1rem);
+  font-size: clamp(2rem, 4.8vw, 3.4rem);
   font-weight: 500;
   line-height: 1.05;
   margin-bottom: 6px;
@@ -368,7 +356,7 @@
 
 .visual-ledger__lbl {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   line-height: 1.4;
   color: var(--ink-muted);
 }
@@ -379,26 +367,26 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(242, 239, 233, 0.1);
+  padding-top: 20px;
+  border-top: 1px solid rgba(242, 239, 233, 0.08);
 }
 
 .plane-line {
   max-width: 44ch;
-  font-size: clamp(0.92rem, 1.6vw, 1.04rem);
-  line-height: 1.55;
-  color: rgba(242, 239, 233, 0.8);
+  font-size: clamp(0.95rem, 1.6vw, 1.08rem);
+  line-height: 1.58;
+  color: rgba(242, 239, 233, 0.84);
 }
 
 .plane-enter {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 1px solid rgba(242, 239, 233, 0.3);
+  gap: 10px;
+  padding: 12px 18px;
+  border: 1px solid rgba(242, 239, 233, 0.32);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-light);
@@ -457,7 +445,6 @@
   padding: 0 18px;
 }
 
-/* Morphing geometric marks inside pill */
 .pill-glyph {
   display: inline-flex;
   align-items: center;
@@ -513,7 +500,7 @@
   font-family: var(--font-mono);
   font-size: 0.64rem;
   letter-spacing: 0.16em;
-  color: rgba(242, 239, 233, 0.36);
+  color: rgba(242, 239, 233, 0.4);
 }
 
 /* =========================================================
@@ -599,39 +586,71 @@
 }
 
 /* =========================================================
-   MOBILE (<= 720px) — Tight, clean, zero overlap
+   MOBILE (<= 720px) — Zero clipping, natural flow
    ========================================================= */
 @media (max-width: 720px) {
   .opening {
-    min-height: 86svh;
+    min-height: 88svh;
   }
 
-  .spatial-stage {
-    height: 460px;
+  .spatial-plane {
+    grid-template-rows: auto auto auto;
+    gap: 20px;
   }
 
   .spatial-plane[data-pos="-1"] {
-    transform: translate3d(-86%, 0, -140px) scale(0.86);
+    opacity: 0;
+    transform: translate3d(-40%, 0, -140px) scale(0.92);
+    pointer-events: none;
   }
 
   .spatial-plane[data-pos="1"] {
-    transform: translate3d(86%, 0, -140px) scale(0.86);
+    opacity: 0;
+    transform: translate3d(40%, 0, -140px) scale(0.92);
+    pointer-events: none;
   }
 
   .visual-artist {
     flex-direction: column;
     text-align: center;
-    gap: 14px;
+    gap: 16px;
   }
 
   .visual-artist__bars {
     justify-content: center;
   }
 
+  .visual-ledger__grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .visual-ledger__grid > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(242, 239, 233, 0.08);
+  }
+
+  .visual-ledger__grid > div:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .visual-ledger__num {
+    margin-bottom: 0;
+    font-size: 1.9rem;
+  }
+
+  .visual-ledger__lbl {
+    text-align: right;
+  }
+
   .plane-foot {
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
+    gap: 16px;
   }
 
   .plane-enter {
