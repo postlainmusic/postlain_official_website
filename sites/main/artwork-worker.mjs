@@ -5,7 +5,20 @@ const providers=[
 function match(t,a){const n=s=>String(s||"").normalize("NFC").toLowerCase();return n(t).includes("cũng không biết")&&n(a).includes("postlain")}
 function allowed(s){try{const u=new URL(s);return u.protocol==="https:"&&/(^|\.)mzstatic\.com$|(^|\.)dzcdn\.net$|^i\.scdn\.co$/.test(u.hostname)}catch{return false}}
 export default {async fetch(request,env,ctx){
-const u=new URL(request.url);if(u.pathname!=="/api/artwork/current"){
+const u=new URL(request.url);
+if(u.pathname==="/lostpain"||u.pathname.startsWith("/lostpain/")){
+ return new Response(null,{status:301,headers:{"Location":"https://lostpain.postlain.com/","Cache-Control":"no-cache"}});
+}
+if(u.pathname==="/id"||u.pathname.startsWith("/id/")){
+ try{
+  const notFoundRes=await env.ASSETS.fetch(new Request(new URL("/404.html",u.origin),{method:"GET",headers:request.headers}));
+  if(notFoundRes.ok){
+   return new Response(notFoundRes.body,{status:404,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}});
+  }
+ }catch{}
+ return new Response("Not Found",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}});
+}
+if(u.pathname!=="/api/artwork/current"){
  const response=await env.ASSETS.fetch(request);
  if(request.method!=="GET"||!response.ok||!["/","/index.html","/about","/about/","/about/index.html"].includes(u.pathname))return response;
  const headers=new Headers(response.headers);headers.set("Cache-Control","no-cache");

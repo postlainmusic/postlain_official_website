@@ -68,6 +68,7 @@ function buildMain() {
   rmSync(join(root, "dist/main"), { recursive: true, force: true });
   for (const file of [
     "index.html",
+    "404.html",
     "robots.txt",
     "sitemap.xml",
     "_headers",
@@ -89,9 +90,10 @@ function buildMain() {
   copy("sites/main/artwork-worker.mjs", "dist/main/_worker.js");
   const mainHeaders = join(root, "dist/main/_headers");
   writeFileSync(mainHeaders, readFileSync(mainHeaders, "utf8") +
-    "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/about\n  Cache-Control: no-cache\n/about/\n  Cache-Control: no-cache\n/about/index.html\n  Cache-Control: no-cache\n/privacy/\n  Cache-Control: no-cache\n/privacy/index.html\n  Cache-Control: no-cache\n/terms/\n  Cache-Control: no-cache\n/terms/index.html\n  Cache-Control: no-cache\n");
+    "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/404.html\n  Cache-Control: no-cache\n/about\n  Cache-Control: no-cache\n/about/\n  Cache-Control: no-cache\n/about/index.html\n  Cache-Control: no-cache\n/privacy/\n  Cache-Control: no-cache\n/privacy/index.html\n  Cache-Control: no-cache\n/terms/\n  Cache-Control: no-cache\n/terms/index.html\n  Cache-Control: no-cache\n");
   verifySurface("dist/main", [
     "index.html",
+    "404.html",
     "privacy/index.html",
     "terms/index.html",
     "about/index.html"
