@@ -1,6 +1,6 @@
 /**
  * POSTLAIN — VI / EN Transcreation Engine (no reload)
- * Reads ?lang=en|vi first, then localStorage('postlain_lang'), defaults to 'vi'.
+ * Supports both flat keys ("opening.statement") and nested keys.
  */
 const STORAGE_KEY = 'postlain_lang';
 const SUPPORTED = ['vi', 'en'];
@@ -26,6 +26,8 @@ export function getLang() {
 }
 
 function resolveKey(obj, path) {
+  if (!obj || !path) return undefined;
+  if (Object.prototype.hasOwnProperty.call(obj, path)) return obj[path];
   return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
 }
 
@@ -73,7 +75,7 @@ export function applyLang(lang, { animate = true } = {}) {
   nodes.forEach((el) => {
     el.style.transition = 'opacity 180ms var(--ease-out-expo), transform 220ms var(--ease-out-expo)';
     el.style.opacity = '0';
-    el.style.transform = 'translate3d(0, 6px, 0)';
+    el.style.transform = 'translate3d(0, 5px, 0)';
   });
 
   setTimeout(() => {
