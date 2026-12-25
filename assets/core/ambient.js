@@ -1,12 +1,11 @@
 /*
- * POSTLAIN — Shared Ambient Field v8.2 (Adaptive DPR + Unified Single-Ticker Ready)
- * - Low/mid mobile (<= 520px or <= 4 cores): caps DPR at 1 and throttles fill rate gently
- * - Desktop / high-DPI: caps DPR at 1.5 for crisp gradients without wasting GPU bandwidth
- * - Exposes tickAmbient(now) so main.js can drive BOTH ambient + vessel in ONE requestAnimationFrame loop
- * - Standalone fallback keeps ambient animating cleanly on subwebs (artist, launcher, lostpain, about)
+ * POSTLAIN — Shared Ambient Field v8.7 (Offscreen Gradient Sprite + Adaptive DPR)
+ * - Zero createRadialGradient() allocations inside the rAF loop
+ * - Bakes the gradient ONCE onto a 512px offscreen canvas on init & tint change
+ * - Mobile/low-core: DPR capped at 1, ambient throttled to ~30fps so #vessel gets full GPU bandwidth
+ * - Desktop: DPR capped at 1.5
  */
 const DEFAULT_TINT = [160, 182, 224];
-
 let ambientState = null;
 
 function isLowTierDevice() {
@@ -15,38 +14,55 @@ function isLowTierDevice() {
   return isNarrow || lowCores;
 }
 
+function bakeGradientSprite(rgb) {
+  const size = 512;
+  const sprite = document.createElement('canvas');
+  sprite.width = size;
+  sprite.height = size;
+  const sctx = sprite.getContext('2d');
+  if (!sctx) return sprite;
+
+  const r = Math.round(rgb[0]);
+  const g = Math.round(rgb[1]);
+  const b = Math.round(rgb[2]);
+  const half = size / 2;
+
+  const grad = sctx.createRadialGradient(half, half, 0, half, half, half);
+  grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.18)`);
+  grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.06)`);
+  grad.addColorStop(1, 'rgba(8, 8, 8, 0)');
+
+  sctx.clearRect(0, 0, size, size);
+  sctx.fillStyle = grad;
+  sctx.fillRect(0, 0, size, size);
+  return sprite;
+}
+
 export function tickAmbient(now) {
   if (!ambientState) return;
-  const { ctx, width, height, targetTint, currentTint, isLowTier } = ambientState;
+  const { ctx, width, height, isLowTier } = ambientState;
 
-  // Throttle ambient redraw slightly on low-tier mobile while keeping vessel at full 60fps
   const minInterval = isLowTier ? 32 : 16;
   if (now - ambientState.lastDraw < minInterval) return;
   ambientState.lastDraw = now;
 
-  // Smooth tint interpolation
-  currentTint[0] += (targetTint[0] - currentTint[0]) * 0.04;
-  currentTint[1] += (targetTint[1] - currentTint[1]) * 0.04;
-  currentTint[2] += (targetTint[2] - currentTint[2]) * 0.04;
-
-  const r = Math.round(currentTint[0]);
-  const g = Math.round(currentTint[1]);
-  const b = Math.round(currentTint[2]);
-
-  const t = now * 0.00018;
-  const cx1 = width * (0.38 + Math.sin(t) * 0.14);
-  const cy1 = height * (0.34 + Math.cos(t * 0.8) * 0.12);
-  const rad1 = Math.max(width, height) * 0.68;
-
   ctx.fillStyle = '#080808';
   ctx.fillRect(0, 0, width, height);
 
-  const grad = ctx.createRadialGradient(cx1, cy1, 0, cx1, cy1, rad1);
-  grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.16)`);
-  grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.06)`);
-  grad.addColorStop(1, 'rgba(8, 8, 8, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, width, height);
+  const t = now * 0.00018;
+  const spriteSize = Math.max(width, height) * 1.12;
+  const cx = width * (0.38 + Math.sin(t) * 0.14);
+  const cy = height * (0.34 + Math.cos(t * 0.8) * 0.12);
+
+  if (ambientState.sprite) {
+    ctx.drawImage(
+      ambientState.sprite,
+      cx - spriteSize / 2,
+      cy - spriteSize / 2,
+      spriteSize,
+      spriteSize
+    );
+  }
 }
 
 export function initAmbient(options = {}) {
@@ -82,8 +98,7 @@ export function initAmbient(options = {}) {
     width: window.innerWidth,
     height: window.innerHeight,
     isLowTier: lowTier,
-    targetTint: [...DEFAULT_TINT],
-    currentTint: [...DEFAULT_TINT],
+    sprite: bakeGradientSprite(DEFAULT_TINT),
     lastDraw: 0,
   };
   ambientState = state;
@@ -102,14 +117,13 @@ export function initAmbient(options = {}) {
   window.addEventListener('postlain:tint', (e) => {
     const rgb = e.detail?.rgb;
     if (Array.isArray(rgb) && rgb.length === 3) {
-      state.targetTint = [...rgb];
+      state.sprite = bakeGradientSprite(rgb);
     }
   });
 
   window.addEventListener('resize', resize, { passive: true });
   resize();
 
-  // Standalone fallback for subwebs that don't pass { externalLoop: true }
   if (!externalLoop) {
     let rafId = null;
     function standaloneLoop(now) {

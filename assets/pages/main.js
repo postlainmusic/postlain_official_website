@@ -3,7 +3,7 @@ import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-30'
 import { initI18n } from '/assets/core/i18n.js?v=20261225-30';
 
 /*
- * Persistent Vessel State Morph Engine (v9.0 — Synced ?v=20261225-30 + Single Unified rAF Ticker + Adaptive DPR)
+ * Persistent Vessel State Morph Engine (v8.7 — Offscreen Ambient + Single Unified rAF Ticker)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
