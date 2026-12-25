@@ -1,4 +1,4 @@
-/* POSTLAIN — Global Curtain v9.7 (Hollywood Pure Dissolve: 2.0s Black -> 2.5s Locked-Center Neon Fade-In -> 2.8s Fill -> Physical Bulb Fault on Letter 'P' -> Hold -> 1.6s Pure Fade-Out -> 1.0s Black) */
+/* POSTLAIN — Global Curtain v9.8 (Tuned Pacing + Hollywood Pure Dissolve) */
 :root {
   --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --curtain-dissolve-ease: cubic-bezier(0.37, 0, 0.63, 1);
@@ -15,7 +15,7 @@
   visibility: visible;
   pointer-events: auto;
   overflow: hidden;
-  transition: opacity 720ms var(--curtain-ease), visibility 720ms var(--curtain-ease);
+  transition: opacity 440ms var(--curtain-ease), visibility 440ms var(--curtain-ease);
   will-change: opacity;
 }
 
@@ -41,7 +41,7 @@
   user-select: none;
   opacity: 0;
   transform: none;
-  transition: opacity 2500ms var(--curtain-dissolve-ease);
+  transition: opacity 1100ms var(--curtain-dissolve-ease);
   will-change: opacity;
 }
 
@@ -52,7 +52,7 @@
 
 /* Physical tungsten/neon bulb dropout ONLY on letter P after full word completes */
 #pl-curtain.is-p-flicker path[data-letter="P"] {
-  animation: pl-bulb-p-fault 1260ms linear 1 both;
+  animation: pl-bulb-p-fault 1080ms linear 1 both;
 }
 
 @keyframes pl-bulb-p-fault {
@@ -74,7 +74,7 @@
 #pl-curtain.is-word-out .pl-curtain__svg {
   opacity: 0;
   transform: none;
-  transition: opacity 1600ms var(--curtain-dissolve-ease);
+  transition: opacity 1200ms var(--curtain-dissolve-ease);
 }
 
 /* Multi-layer Vector Neon Tube following exact outline (GPU-only, 0% blur) */
