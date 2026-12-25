@@ -1,4 +1,4 @@
-/* POSTLAIN — Global Curtain v8.3 (Font-Ready Lock: No FOUT, Crisp Montserrat 600 Hollow Fill) */
+/* POSTLAIN — Global Curtain v8.4 (Font-Ready Lock + GPU Breathing Gradient Halo Around Hollow POSTLAIN Word) */
 :root {
   --load-p: 0;
   --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -14,6 +14,7 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+  overflow: hidden;
   transition: opacity 680ms var(--curtain-ease), visibility 680ms var(--curtain-ease);
   will-change: opacity;
 }
@@ -40,12 +41,46 @@
   transition: opacity 260ms ease;
 }
 
+/* Subtle GPU-only breathing gradient halo radiating behind & around the hollow letters */
+.pl-curtain__word-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -75% -28%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(242, 239, 233, 0.22) 0%,
+    rgba(160, 182, 224, 0.14) 34%,
+    rgba(196, 130, 118, 0.06) 58%,
+    rgba(8, 8, 8, 0) 76%
+  );
+  transform: scale(0.92);
+  opacity: 0.38;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+  animation: pl-curtain-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes pl-curtain-breathe {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.28;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.88;
+  }
+}
+
 #pl-curtain.is-font-ready .pl-curtain__word-wrap,
 #pl-curtain.is-exiting .pl-curtain__word-wrap {
   opacity: 1;
 }
 
 .pl-curtain__word {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-display, 'Montserrat', sans-serif);
   font-size: clamp(2.6rem, 12vw, 7.6rem);
   font-weight: 600;
@@ -58,12 +93,13 @@
 
 .pl-curtain__word--outline {
   color: transparent;
-  -webkit-text-stroke: 1px rgba(242, 239, 233, 0.36);
+  -webkit-text-stroke: 1px rgba(242, 239, 233, 0.38);
 }
 
 .pl-curtain__word--fill {
   position: absolute;
   inset: 0;
+  z-index: 2;
   color: #f2efe9;
   clip-path: inset(0 calc((1 - var(--load-p, 0)) * 100%) 0 0);
   transition: clip-path 180ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -83,4 +119,11 @@ html.is-scattering .vessel {
   transition: opacity 380ms var(--curtain-ease), transform 460ms var(--curtain-ease);
   opacity: 0 !important;
   transform: translate3d(0, -12px, 0) scale(0.988) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-curtain__word-wrap::before {
+    animation: none;
+    opacity: 0.4;
+  }
 }
