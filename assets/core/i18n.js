@@ -1,197 +1,269 @@
-/* POSTLAIN — Core Reset & Vietnamese Typography Safety */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-}
+/**
+ * POSTLAIN — VI / EN Transcreation Engine (no reload)
+ * Single-glyph split-morph header toggle + directional scramble (R->L collapse, L->R expand)
+ * + cross-subpath language persistence via ?lang=
+ */
+const STORAGE_KEY = 'postlain_lang';
+const SUPPORTED = ['vi', 'en'];
+const GLYPH_POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
-html {
-  background: var(--bg-void);
-  color: var(--ink-light);
-  font-family: var(--font-display);
-  font-size: 16px;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  scroll-behavior: smooth;
-}
-
-body {
-  min-height: 100svh;
-  overflow-x: clip;
-  background: var(--bg-dark);
-  color: var(--ink-light);
-}
-
-/* Skip link (Accessibility) */
-.skip,
-.skip-link {
-  position: fixed;
-  top: -100px;
-  left: 16px;
-  z-index: 200;
-  padding: 10px 16px;
-  background: var(--ink-light);
-  color: var(--bg-void);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  transition: top 180ms var(--ease-out-expo);
-}
-.skip:focus,
-.skip-link:focus {
-  top: 16px;
-}
-
-/* Bảo vệ dấu tiếng Việt trên tiêu đề display */
-h1, h2, h3, .display {
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  overflow: visible;
-}
-
-.mono, time, data, .tabular {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.editorial {
-  font-family: var(--font-editorial);
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-img, svg, canvas, video {
-  display: block;
-  max-width: 100%;
-}
-
-/* Shared VI / EN Single-Glyph Split-Morph Switch */
-.lang-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 6px;
-  background: transparent;
-  border: 0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: rgba(242, 239, 233, 0.88);
-  user-select: none;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.lang-switch__glyphs {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.04em;
-  transition: gap 220ms var(--ease-out-expo);
-}
-
-.lang-switch__glyph {
-  display: inline-block;
-  min-width: 0.62em;
-  text-align: center;
-  transition: transform 280ms var(--ease-out-expo), opacity 220ms ease;
-  will-change: transform;
-}
-
-.lang-switch.is-morphing .lang-switch__glyphs {
-  gap: 0.56em;
-}
-
-.lang-switch.is-morphing .lang-switch__glyph[data-glyph="0"] {
-  transform: translate3d(-0.18em, -0.06em, 0);
-}
-
-.lang-switch.is-morphing .lang-switch__glyph[data-glyph="1"] {
-  transform: translate3d(0.18em, 0.06em, 0);
-}
-
-.lang-switch__thumb,
-.lang-switch__label {
-  display: none;
-}
-
-/* Paper-surface override (About) */
-.about-body .lang-switch {
-  color: var(--ink-paper);
-}
-
-/* Shared minimal footer */
-.site-footer {
-  position: relative;
-  z-index: var(--z-content);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 24px var(--gutter);
-  border-top: 1px solid var(--line-dark);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  color: var(--ink-muted);
-}
-
-.site-footer__links {
-  display: flex;
-  gap: 20px;
-}
-
-.about-body .site-footer {
-  border-top-color: var(--line-paper);
-  color: var(--ink-paper-muted);
-}
-
-/* Vùng chạm mobile tối thiểu 44x44px */
-.tap-target {
-  min-width: 44px;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tap-target:active {
-  transform: scale(0.985);
-}
-
-:focus-visible {
-  outline: 1px solid rgba(242, 239, 233, 0.55);
-  outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+function getInitialLang() {
+  const params = new URLSearchParams(window.location.search);
+  const q = params.get('lang');
+  if (q && SUPPORTED.includes(q.toLowerCase())) {
+    return q.toLowerCase();
   }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.18ms !important;
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved && SUPPORTED.includes(saved)) return saved;
+  } catch {}
+  return 'vi';
+}
+
+function getByPath(obj, key) {
+  if (!obj || !key) return undefined;
+  if (Object.prototype.hasOwnProperty.call(obj, key)) return obj[key];
+  return key.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
+}
+
+function runScrambleOnElement(el, nextText, isHtml, reduced) {
+  if (!el || typeof nextText !== 'string') return;
+
+  if (el.__scrambleRaf) {
+    cancelAnimationFrame(el.__scrambleRaf);
+    el.__scrambleRaf = null;
   }
+
+  if (reduced || isHtml) {
+    if (isHtml) el.innerHTML = nextText;
+    else el.textContent = nextText;
+    return;
+  }
+
+  const prevText = el.textContent || '';
+  const collapseMs = 170;
+  const expandMs = 260;
+  const totalMs = collapseMs + expandMs;
+  const start = performance.now();
+
+  const step = (now) => {
+    const elapsed = now - start;
+    if (elapsed < collapseMs) {
+      // Phase 1: collapse right-to-left with continuous glyph scramble
+      const p = elapsed / collapseMs;
+      const keepLen = Math.max(0, Math.ceil(prevText.length * (1 - p)));
+      let out = '';
+      for (let i = 0; i < keepLen; i++) {
+        const ch = prevText[i];
+        out += /\s/.test(ch) ? ch : GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
+      }
+      el.textContent = out;
+      el.__scrambleRaf = requestAnimationFrame(step);
+      return;
+    }
+
+    if (elapsed < totalMs) {
+      // Phase 2: expand left-to-right with scramble locking into target text
+      const p = (elapsed - collapseMs) / expandMs;
+      const revealCount = Math.floor(nextText.length * p);
+      const scrambleTail = Math.min(nextText.length, revealCount + 4);
+      let out = '';
+      for (let i = 0; i < nextText.length; i++) {
+        const ch = nextText[i];
+        if (i < revealCount || /\s/.test(ch)) {
+          out += ch;
+        } else if (i < scrambleTail) {
+          out += GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
+        }
+      }
+      el.textContent = out;
+      el.__scrambleRaf = requestAnimationFrame(step);
+      return;
+    }
+
+    el.textContent = nextText;
+    el.__scrambleRaf = null;
+  };
+
+  el.__scrambleRaf = requestAnimationFrame(step);
+}
+
+function applyDict(dict, animate = false) {
+  if (!dict) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    const val = getByPath(dict, key);
+    if (typeof val === 'string') {
+      if (animate) runScrambleOnElement(el, val, false, reduced);
+      else el.textContent = val;
+    }
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-html');
+    const val = getByPath(dict, key);
+    if (typeof val === 'string') {
+      el.innerHTML = val;
+    }
+  });
+}
+
+function ensureSingleGlyphSlots(btn, lang) {
+  const upper = lang.toUpperCase();
+  const c0 = upper[0] || 'V';
+  const c1 = upper[1] || 'I';
+
+  let left = btn.querySelector('[data-glyph="0"]');
+  let right = btn.querySelector('[data-glyph="1"]');
+
+  if (!left || !right) {
+    btn.innerHTML = '';
+    const wrap = document.createElement('span');
+    wrap.className = 'lang-switch__glyphs';
+    wrap.setAttribute('aria-hidden', 'true');
+
+    left = document.createElement('span');
+    left.className = 'lang-switch__glyph';
+    left.dataset.glyph = '0';
+
+    right = document.createElement('span');
+    right.className = 'lang-switch__glyph';
+    right.dataset.glyph = '1';
+
+    wrap.append(left, right);
+    btn.appendChild(wrap);
+  }
+
+  return { left, right, c0, c1 };
+}
+
+function animateGlyphSplitMorph(btn, targetLang) {
+  const { left, right, c0, c1 } = ensureSingleGlyphSlots(btn, targetLang);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (btn.__morphTimer) {
+    clearInterval(btn.__morphTimer);
+    btn.__morphTimer = null;
+  }
+  if (btn.__morphEndTimer) {
+    clearTimeout(btn.__morphEndTimer);
+    btn.__morphEndTimer = null;
+  }
+
+  if (reduced || !btn.dataset.glyphReady) {
+    left.textContent = c0;
+    right.textContent = c1;
+    btn.dataset.glyphReady = '1';
+    btn.classList.remove('is-morphing');
+    return;
+  }
+
+  btn.classList.add('is-morphing');
+  const start = performance.now();
+  const duration = 380;
+
+  const tick = () => {
+    const t = Math.min((performance.now() - start) / duration, 1);
+    if (t < 0.72) {
+      left.textContent = GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
+      right.textContent = GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
+    } else {
+      left.textContent = c0;
+      right.textContent = c1;
+    }
+    if (t >= 1 && btn.__morphTimer) {
+      clearInterval(btn.__morphTimer);
+      btn.__morphTimer = null;
+    }
+  };
+
+  tick();
+  btn.__morphTimer = setInterval(tick, 40);
+
+  btn.__morphEndTimer = setTimeout(() => {
+    left.textContent = c0;
+    right.textContent = c1;
+    btn.classList.remove('is-morphing');
+    btn.__morphEndTimer = null;
+  }, duration + 45);
+}
+
+function syncToggleUI(lang, animate = false) {
+  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+    btn.setAttribute('data-lang', lang);
+    btn.setAttribute('aria-pressed', String(lang === 'en'));
+    btn.setAttribute(
+      'aria-label',
+      lang === 'vi' ? 'Switch language to EN' : 'Chuyển ngôn ngữ sang VI'
+    );
+    if (animate) {
+      animateGlyphSplitMorph(btn, lang);
+    } else {
+      const { left, right, c0, c1 } = ensureSingleGlyphSlots(btn, lang);
+      left.textContent = c0;
+      right.textContent = c1;
+      btn.dataset.glyphReady = '1';
+    }
+  });
+}
+
+function syncLinksLang(lang) {
+  document.querySelectorAll('a[href]').forEach((a) => {
+    const raw = a.getAttribute('href');
+    if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:')) return;
+    try {
+      const url = new URL(raw, window.location.origin);
+      if (url.origin !== window.location.origin) return;
+      url.searchParams.set('lang', lang);
+      const next = url.pathname + url.search + url.hash;
+      a.setAttribute('href', next);
+    } catch {}
+  });
+}
+
+export async function initI18n(dictUrl) {
+  let lang = getInitialLang();
+  let isSwitching = false;
+  document.documentElement.setAttribute('lang', lang);
+  syncToggleUI(lang, false);
+
+  let data = null;
+  if (dictUrl) {
+    try {
+      const res = await fetch(dictUrl, { cache: 'no-cache' });
+      if (res.ok) data = await res.json();
+    } catch {}
+  }
+
+  const setLang = (nextLang) => {
+    if (!SUPPORTED.includes(nextLang) || nextLang === lang || isSwitching) return;
+    isSwitching = true;
+    lang = nextLang;
+    document.documentElement.setAttribute('lang', lang);
+    try { window.localStorage.setItem(STORAGE_KEY, lang); } catch {}
+    syncToggleUI(lang, true);
+    syncLinksLang(lang);
+    if (data && data[lang]) applyDict(data[lang], true);
+    window.dispatchEvent(new CustomEvent('postlain:lang', { detail: { lang } }));
+    setTimeout(() => {
+      isSwitching = false;
+    }, 440);
+  };
+
+  if (data && data[lang]) applyDict(data[lang], false);
+  syncLinksLang(lang);
+
+  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setLang(lang === 'vi' ? 'en' : 'vi');
+    });
+  });
+
+  window.addEventListener('postlain:route', () => {
+    isSwitching = false;
+    if (data && data[lang]) applyDict(data[lang], false);
+    syncLinksLang(lang);
+    syncToggleUI(lang, false);
+  });
 }

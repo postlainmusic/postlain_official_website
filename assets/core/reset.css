@@ -1,189 +1,198 @@
-/**
- * POSTLAIN — VI / EN Transcreation Engine (no reload)
- * Single-glyph split-morph header toggle + cross-subpath language persistence via ?lang=
- */
-const STORAGE_KEY = 'postlain_lang';
-const SUPPORTED = ['vi', 'en'];
-const GLYPH_POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+/* POSTLAIN — Core Reset & Vietnamese Typography Safety */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-function getInitialLang() {
-  const params = new URLSearchParams(window.location.search);
-  const q = params.get('lang');
-  if (q && SUPPORTED.includes(q.toLowerCase())) {
-    return q.toLowerCase();
+html {
+  background: var(--bg-void);
+  color: var(--ink-light);
+  font-family: var(--font-display);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--bg-dark);
+  color: var(--ink-light);
+}
+
+/* Skip link (Accessibility) */
+.skip,
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 16px;
+  background: var(--ink-light);
+  color: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  transition: top 180ms var(--ease-out-expo);
+}
+
+.skip:focus,
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Bảo vệ dấu tiếng Việt trên tiêu đề display */
+h1, h2, h3, .display {
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  overflow: visible;
+}
+
+.mono, time, data, .tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial {
+  font-family: var(--font-editorial);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+img, svg, canvas, video {
+  display: block;
+  max-width: 100%;
+}
+
+/* Shared VI / EN Sliding Switch */
+.lang-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  border: 1px solid var(--line-dark);
+  padding: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  min-height: 36px;
+}
+
+.lang-switch__thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  background: rgba(242, 239, 233, 0.12);
+  transform: translate3d(0, 0, 0);
+  transition: transform 280ms var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.lang-switch[data-lang="en"] .lang-switch__thumb {
+  transform: translate3d(100%, 0, 0);
+}
+
+.lang-switch__label {
+  position: relative;
+  z-index: 1;
+  padding: 6px 12px;
+  text-align: center;
+  color: var(--ink-muted);
+  transition: color 220ms var(--ease-out-expo);
+}
+
+.lang-switch[data-lang="vi"] .lang-switch__label[data-code="vi"],
+.lang-switch[data-lang="en"] .lang-switch__label[data-code="en"] {
+  color: var(--ink-light);
+}
+
+/* Paper-surface override (About) */
+.about-body .lang-switch {
+  border-color: var(--line-paper);
+}
+
+.about-body .lang-switch__thumb {
+  background: rgba(28, 27, 24, 0.1);
+}
+
+.about-body .lang-switch__label {
+  color: var(--ink-paper-muted);
+}
+
+.about-body .lang-switch[data-lang="vi"] .lang-switch__label[data-code="vi"],
+.about-body .lang-switch[data-lang="en"] .lang-switch__label[data-code="en"] {
+  color: var(--ink-paper);
+}
+
+/* Shared minimal footer */
+.site-footer {
+  position: relative;
+  z-index: var(--z-content);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px var(--gutter);
+  border-top: 1px solid var(--line-dark);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.site-footer__links {
+  display: flex;
+  gap: 20px;
+}
+
+.about-body .site-footer {
+  border-top-color: var(--line-paper);
+  color: var(--ink-paper-muted);
+}
+
+/* Vùng chạm mobile tối thiểu 44x44px */
+.tap-target {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 160ms var(--ease-out-expo);
+}
+
+.tap-target:active {
+  transform: scale(0.985);
+}
+
+:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved && SUPPORTED.includes(saved)) return saved;
-  } catch {}
-  return 'vi';
-}
-
-function getByPath(obj, key) {
-  if (!obj || !key) return undefined;
-  if (Object.prototype.hasOwnProperty.call(obj, key)) return obj[key];
-  return key.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
-}
-
-function applyDict(dict) {
-  if (!dict) return;
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n');
-    const val = getByPath(dict, key);
-    if (typeof val === 'string') el.textContent = val;
-  });
-  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-html');
-    const val = getByPath(dict, key);
-    if (typeof val === 'string') el.innerHTML = val;
-  });
-}
-
-function ensureSingleGlyphSlots(btn, lang) {
-  const upper = lang.toUpperCase();
-  const c0 = upper[0] || 'V';
-  const c1 = upper[1] || 'I';
-
-  let left = btn.querySelector('[data-glyph="0"]');
-  let right = btn.querySelector('[data-glyph="1"]');
-
-  if (!left || !right) {
-    btn.innerHTML = '';
-    const wrap = document.createElement('span');
-    wrap.className = 'lang-switch__glyphs';
-    wrap.setAttribute('aria-hidden', 'true');
-
-    left = document.createElement('span');
-    left.className = 'lang-switch__glyph';
-    left.dataset.glyph = '0';
-
-    right = document.createElement('span');
-    right.className = 'lang-switch__glyph';
-    right.dataset.glyph = '1';
-
-    wrap.append(left, right);
-    btn.appendChild(wrap);
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.18s !important;
   }
-
-  return { left, right, c0, c1 };
-}
-
-function animateGlyphSplitMorph(btn, targetLang) {
-  const { left, right, c0, c1 } = ensureSingleGlyphSlots(btn, targetLang);
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (btn.__morphTimer) {
-    clearInterval(btn.__morphTimer);
-    btn.__morphTimer = null;
-  }
-  if (btn.__morphEndTimer) {
-    clearTimeout(btn.__morphEndTimer);
-    btn.__morphEndTimer = null;
-  }
-
-  if (reduced || !btn.dataset.glyphReady) {
-    left.textContent = c0;
-    right.textContent = c1;
-    btn.dataset.glyphReady = '1';
-    btn.classList.remove('is-morphing');
-    return;
-  }
-
-  btn.classList.add('is-morphing');
-  const start = performance.now();
-  const duration = 360;
-
-  const tick = () => {
-    const t = Math.min((performance.now() - start) / duration, 1);
-    if (t < 0.72) {
-      left.textContent = GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
-      right.textContent = GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
-    } else {
-      left.textContent = c0;
-      right.textContent = c1;
-    }
-    if (t >= 1 && btn.__morphTimer) {
-      clearInterval(btn.__morphTimer);
-      btn.__morphTimer = null;
-    }
-  };
-
-  tick();
-  btn.__morphTimer = setInterval(tick, 38);
-
-  btn.__morphEndTimer = setTimeout(() => {
-    left.textContent = c0;
-    right.textContent = c1;
-    btn.classList.remove('is-morphing');
-  }, duration + 40);
-}
-
-function syncToggleUI(lang, animate = false) {
-  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
-    btn.setAttribute('data-lang', lang);
-    btn.setAttribute('aria-pressed', String(lang === 'en'));
-    btn.setAttribute('aria-label', lang === 'vi' ? 'Switch language to EN' : 'Chuyển ngôn ngữ sang VI');
-    if (animate) {
-      animateGlyphSplitMorph(btn, lang);
-    } else {
-      const { left, right, c0, c1 } = ensureSingleGlyphSlots(btn, lang);
-      left.textContent = c0;
-      right.textContent = c1;
-      btn.dataset.glyphReady = '1';
-    }
-  });
-}
-
-function syncLinksLang(lang) {
-  document.querySelectorAll('a[href]').forEach((a) => {
-    const raw = a.getAttribute('href');
-    if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:')) return;
-    try {
-      const url = new URL(raw, window.location.origin);
-      if (url.origin !== window.location.origin) return;
-      url.searchParams.set('lang', lang);
-      const next = url.pathname + url.search + url.hash;
-      a.setAttribute('href', next);
-    } catch {}
-  });
-}
-
-export async function initI18n(dictUrl) {
-  let lang = getInitialLang();
-  document.documentElement.setAttribute('lang', lang);
-  syncToggleUI(lang, false);
-
-  let data = null;
-  if (dictUrl) {
-    try {
-      const res = await fetch(dictUrl, { cache: 'no-cache' });
-      if (res.ok) data = await res.json();
-    } catch {}
-  }
-
-  const setLang = (nextLang) => {
-    if (!SUPPORTED.includes(nextLang)) return;
-    lang = nextLang;
-    document.documentElement.setAttribute('lang', lang);
-    try { window.localStorage.setItem(STORAGE_KEY, lang); } catch {}
-    syncToggleUI(lang, true);
-    syncLinksLang(lang);
-    if (data && data[lang]) applyDict(data[lang]);
-    window.dispatchEvent(new CustomEvent('postlain:lang', { detail: { lang } }));
-  };
-
-  if (data && data[lang]) applyDict(data[lang]);
-  syncLinksLang(lang);
-
-  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      setLang(lang === 'vi' ? 'en' : 'vi');
-    });
-  });
-
-  window.addEventListener('postlain:route', () => {
-    if (data && data[lang]) applyDict(data[lang]);
-    syncLinksLang(lang);
-    syncToggleUI(lang, false);
-  });
 }

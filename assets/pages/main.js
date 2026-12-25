@@ -75,19 +75,8 @@ function initHeroLaserReveal() {
   const fillPaths = Array.from(svg.querySelectorAll('path[data-letter]'));
   if (!fillPaths.length) return;
 
-  svg.style.fillOpacity = '0';
-  fillPaths.forEach((p) => {
-    p.setAttribute('fill-opacity', '0');
-    p.style.fill = 'none';
-    p.style.fillOpacity = '0';
-  });
-
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    svg.style.fillOpacity = '1';
-    fillPaths.forEach((p) => {
-      p.style.fill = '';
-      p.style.fillOpacity = '1';
-    });
+    fillPaths.forEach((p) => { p.style.fillOpacity = '1'; });
     if (header) header.style.opacity = '1';
     if (ambient) ambient.style.opacity = '1';
     if (edgeProgress) edgeProgress.style.opacity = '1';
@@ -97,58 +86,70 @@ function initHeroLaserReveal() {
   if (header) {
     header.style.opacity = '0';
     header.style.transform = 'translate3d(0, -10px, 0)';
-    header.style.transition = 'opacity 1180ms cubic-bezier(0.16, 1, 0.3, 1), transform 1180ms cubic-bezier(0.16, 1, 0.3, 1)';
+    header.style.transition = 'opacity 760ms cubic-bezier(0.16, 1, 0.3, 1), transform 760ms cubic-bezier(0.16, 1, 0.3, 1)';
   }
   if (ambient) {
     ambient.style.opacity = '0';
-    ambient.style.transition = 'opacity 1380ms cubic-bezier(0.16, 1, 0.3, 1)';
+    ambient.style.transition = 'opacity 920ms cubic-bezier(0.16, 1, 0.3, 1)';
   }
   if (edgeProgress) {
     edgeProgress.style.opacity = '0';
-    edgeProgress.style.transition = 'opacity 960ms ease';
+    edgeProgress.style.transition = 'opacity 640ms ease';
   }
 
+  const trailGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   const beamGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  trailGroup.setAttribute('aria-hidden', 'true');
   beamGroup.setAttribute('aria-hidden', 'true');
 
-  const STAGGER_MS = 115;
-  const TRACE_MS = 980;
-  const BEAM_PAUSE_MS = 480;
+  const STAGGER_MS = 78;
+  const TRACE_MS = 760;
 
   fillPaths.forEach((p, idx) => {
     const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 420;
     const beamLen = Math.max(len * 0.18, 34);
 
-    p.style.transition = 'fill-opacity 1060ms cubic-bezier(0.16, 1, 0.3, 1)';
+    p.style.fillOpacity = '0';
+    p.style.transition = 'fill-opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)';
+
+    const trail = p.cloneNode(false);
+    trail.removeAttribute('data-letter');
+    trail.style.fill = 'none';
+    trail.style.stroke = 'rgba(242, 239, 233, 0.34)';
+    trail.style.strokeWidth = '1.2';
+    trail.style.strokeLinecap = 'round';
+    trail.style.strokeLinejoin = 'round';
+    trail.style.strokeDasharray = `${len}`;
+    trail.style.strokeDashoffset = `${len}`;
+    trail.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 420ms ease`;
+    trailGroup.appendChild(trail);
 
     const beam = p.cloneNode(false);
     beam.removeAttribute('data-letter');
-    beam.removeAttribute('fill-opacity');
     beam.style.fill = 'none';
-    beam.style.fillOpacity = '0';
     beam.style.stroke = '#f2efe9';
     beam.style.strokeWidth = '2.5';
     beam.style.strokeLinecap = 'round';
     beam.style.strokeLinejoin = 'round';
-    beam.style.strokeDasharray = `${beamLen} ${len + beamLen * 2}`;
+    beam.style.strokeDasharray = `${beamLen} ${len}`;
     beam.style.strokeDashoffset = `${beamLen}`;
-    beam.style.opacity = '0';
-    beam.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 360ms cubic-bezier(0.16, 1, 0.3, 1) ${idx * STAGGER_MS}ms`;
+    beam.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 320ms ease`;
     beamGroup.appendChild(beam);
 
+    p.__trail = trail;
     p.__beam = beam;
     p.__len = len;
-    p.__beamLen = beamLen;
   });
 
+  svg.appendChild(trailGroup);
   svg.appendChild(beamGroup);
 
   function startSequence() {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         fillPaths.forEach((p) => {
-          p.__beam.style.opacity = '1';
-          p.__beam.style.strokeDashoffset = `${-(p.__len + p.__beamLen)}`;
+          p.__trail.style.strokeDashoffset = '0';
+          p.__beam.style.strokeDashoffset = `${-p.__len}`;
         });
       });
     });
@@ -156,32 +157,22 @@ function initHeroLaserReveal() {
     const totalTraceMs = (fillPaths.length - 1) * STAGGER_MS + TRACE_MS;
 
     setTimeout(() => {
-      beamGroup.style.transition = 'opacity 420ms cubic-bezier(0.37, 0, 0.63, 1)';
-      beamGroup.style.opacity = '0';
       fillPaths.forEach((p) => {
-        p.__beam.style.strokeDashoffset = `${-(p.__len + p.__beamLen * 2)}`;
+        p.style.fillOpacity = '1';
+        p.__trail.style.opacity = '0';
+        p.__beam.style.opacity = '0';
       });
 
       setTimeout(() => {
-        beamGroup.remove();
-        svg.style.transition = 'fill-opacity 1060ms cubic-bezier(0.16, 1, 0.3, 1)';
-        svg.style.fillOpacity = '1';
-        fillPaths.forEach((p) => {
-          p.style.fill = '#f2efe9';
-          p.style.fillOpacity = '1';
-        });
-
+        if (ambient) ambient.style.opacity = '1';
         setTimeout(() => {
-          if (ambient) ambient.style.opacity = '1';
-          setTimeout(() => {
-            if (header) {
-              header.style.opacity = '1';
-              header.style.transform = 'translate3d(0, 0, 0)';
-            }
-            if (edgeProgress) edgeProgress.style.opacity = '1';
-          }, 420);
-        }, 560);
-      }, BEAM_PAUSE_MS);
+          if (header) {
+            header.style.opacity = '1';
+            header.style.transform = 'translate3d(0, 0, 0)';
+          }
+          if (edgeProgress) edgeProgress.style.opacity = '1';
+        }, 220);
+      }, 260);
     }, totalTraceMs);
   }
 
