@@ -49,12 +49,11 @@ function runScrambleOnElement(el, nextText, isHtml, reduced) {
   const step = (now) => {
     const elapsed = now - start;
     if (elapsed < collapseMs) {
-      // Phase 1: collapse right-to-left with continuous glyph scramble
+      // Phase 1: collapse right-to-left (trim from right end, scramble remaining)
       const p = elapsed / collapseMs;
-      const activeLen = Math.max(0, Math.ceil(prevText.length * (1 - p)));
-      const dropFrom = prevText.length - activeLen;
+      const keepLen = Math.max(0, Math.ceil(prevText.length * (1 - p)));
       let out = '';
-      for (let i = dropFrom; i < prevText.length; i++) {
+      for (let i = 0; i < keepLen; i++) {
         const ch = prevText[i];
         out += /\s/.test(ch) ? ch : GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
       }

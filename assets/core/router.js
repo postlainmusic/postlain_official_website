@@ -1,7 +1,6 @@
-/* POSTLAIN — Soft Crossfade Router v3 (4-route asset swap, style cleanup, body sync, postlain:route re-init, download-safe) */
 const FADE_OUT_MS = 200;
 const FADE_IN_MS = 340;
-const ASSET_VER = '20261225-46';
+const ASSET_VER = '20261225-48';
 const SKIP_EXT_RE = /\.(apk|zip|pdf|exe|dmg|iso|sha256|json)(\?.*)?$/i;
 
 const PAGE_BUNDLES = {
@@ -10,15 +9,17 @@ const PAGE_BUNDLES = {
   '/artist':   { key: 'artist',   css: '/assets/pages/artist.css',   js: '/assets/pages/artist.js' },
   '/lostpain': { key: 'lostpain', css: '/assets/pages/lostpain.css', js: '/assets/pages/lostpain.js' },
   '/about':    { key: 'about',    css: '/assets/pages/about.css',    js: '/assets/pages/about.js' },
+  '/privacy':  { key: 'privacy',  css: null,                         js: null },
+  '/terms':    { key: 'terms',    css: null,                         js: null },
 };
 
-function normalizePath(pathname) {
+function normalizePathname(pathname) {
   if (!pathname || pathname === '/') return '/';
   return pathname.replace(/\/+$/, '');
 }
 
 function resolveBundle(pathname) {
-  return PAGE_BUNDLES[normalizePath(pathname)] || null;
+  return PAGE_BUNDLES[normalizePathname(pathname)] || null;
 }
 
 function syncPageStylesheet(bundle) {
@@ -165,10 +166,10 @@ export function initSoftRouter() {
     if (url.pathname === window.location.pathname && url.hash) return;
 
     e.preventDefault();
-    swapToUrl(url, true);
+    void swapToUrl(url, true);
   });
 
   window.addEventListener('popstate', () => {
-    swapToUrl(new URL(window.location.href), false);
+    void swapToUrl(new URL(window.location.href), false);
   });
 }

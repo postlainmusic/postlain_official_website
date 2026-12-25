@@ -107,15 +107,16 @@ img, svg, canvas, video {
   align-items: center;
   justify-content: center;
   gap: 0.04em;
-  transition: gap 220ms var(--ease-out-expo);
+  transition: gap 160ms var(--ease-out-expo);
+  will-change: gap;
 }
 
 .lang-switch__glyph {
   display: inline-block;
   min-width: 0.62em;
   text-align: center;
-  transition: transform 280ms var(--ease-out-expo), opacity 220ms ease;
-  will-change: transform;
+  transition: transform 150ms var(--ease-out-expo), opacity 130ms ease;
+  will-change: transform, opacity;
 }
 
 .lang-switch.is-morphing .lang-switch__glyphs {

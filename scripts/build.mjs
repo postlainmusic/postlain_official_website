@@ -15,8 +15,6 @@ const CORE_ASSETS = [
   "assets/core/i18n.js",
   "assets/brand-p-64.webp",
   "assets/brand-p.png",
-  "assets/postlain-wordmark.svg",
-  "assets/wordmark-postlain-unioned.svg",
   "assets/wordmark-postlain.svg"
 ];
 
@@ -89,7 +87,7 @@ function applyContentHashes(distDir) {
     let text = readFileSync(file, "utf8");
     let changed = false;
     for (const [origRel, hashedRel] of sortedEntries) {
-      const re = new RegExp(escapeRe(origRel) + "(\\?v=[^\"'\\s)`]+)?", "g");
+      const re = new RegExp(escapeRe(origRel) + "(\\?[^\"'\\s)]*)?", "g");
       if (re.test(text)) {
         text = text.replace(re, hashedRel);
         changed = true;
