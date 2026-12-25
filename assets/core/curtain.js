@@ -1,5 +1,5 @@
-/* POSTLAIN — Curtain v7.5 (Real Asset Preload + Decode + Smooth Goodbye) */
-const MIN_DISPLAY_MS = 480;
+/* POSTLAIN — Global Curtain v7.6 (Real Asset Preload + Decode + GPU Pre-warm + Synced Goodbye) */
+const MIN_DISPLAY_MS = 420;
 let curtainEl = null;
 
 function buildCurtain() {
@@ -27,12 +27,10 @@ async function waitForRealAssets() {
   const tasks = [];
   let done = 0;
 
-  // 1. Fonts ready
   if (document.fonts && document.fonts.ready) {
     tasks.push(document.fonts.ready.catch(() => {}));
   }
 
-  // 2. Decode visible / hero images ahead of first scroll so scrolling never janks
   const imgs = Array.from(document.querySelectorAll('img'));
   imgs.forEach((img) => {
     if (img.loading === 'lazy') img.loading = 'eager';
@@ -55,7 +53,6 @@ async function waitForRealAssets() {
     }
   });
 
-  // 3. Window load event
   if (document.readyState !== 'complete') {
     tasks.push(new Promise((resolve) => {
       window.addEventListener('load', resolve, { once: true });
@@ -63,16 +60,16 @@ async function waitForRealAssets() {
   }
 
   const total = Math.max(tasks.length, 1);
-  setProgress(0.12);
+  setProgress(0.14);
 
   await Promise.all(
     tasks.map((task) =>
       Promise.race([
         task,
-        new Promise((r) => setTimeout(r, 2600)),
+        new Promise((r) => setTimeout(r, 2200)),
       ]).finally(() => {
         done += 1;
-        setProgress(0.12 + (done / total) * 0.88);
+        setProgress(0.14 + (done / total) * 0.86);
       })
     )
   );
@@ -88,15 +85,31 @@ export function initCurtain() {
     const waitMore = Math.max(0, MIN_DISPLAY_MS - elapsed);
 
     setTimeout(() => {
-      document.documentElement.classList.add('is-ready');
-      window.dispatchEvent(new CustomEvent('postlain:ready'));
-      if (curtainEl) {
-        curtainEl.classList.add('is-done');
-      }
+      // Pre-warm GPU compositor layers with two rAF ticks before lifting the curtain
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.documentElement.classList.add('is-ready');
+          window.dispatchEvent(new CustomEvent('postlain:ready'));
+          if (curtainEl) {
+            curtainEl.classList.add('is-done');
+          }
+        });
+      });
     }, waitMore);
   });
 
-  // Wire standard internal links marked with data-curtain-link
+  // Handle back/forward cache cleanly across all subwebs
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      document.documentElement.classList.remove('is-scattering');
+      if (curtainEl) {
+        curtainEl.classList.remove('is-exiting');
+        curtainEl.classList.add('is-done');
+      }
+      setProgress(1);
+    }
+  });
+
   document.querySelectorAll('a[data-curtain-link]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const href = a.getAttribute('href');
@@ -111,10 +124,8 @@ export function navigateWithCurtain(href) {
   if (!href) return;
   if (!curtainEl) curtainEl = buildCurtain();
 
-  // Start graceful element scatter
   document.documentElement.classList.add('is-scattering');
 
-  // Show hollow outline & drain fill from right back to left for Goodbye rhythm
   setProgress(1);
   curtainEl.classList.remove('is-done');
   curtainEl.classList.add('is-exiting');
@@ -127,5 +138,5 @@ export function navigateWithCurtain(href) {
 
   setTimeout(() => {
     window.location.href = href;
-  }, 560);
+  }, 480);
 }

@@ -1,11 +1,11 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-21';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-21';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-21';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-22';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-22';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-22';
 
 /*
- * Persistent Vessel State Morph Engine (v7.5)
- * - Hollow POSTLAIN real-asset fill curtain + pre-decoded images before first scroll
- * - Staggered editorial reveal (lead element arrives before body with soft blur-to-sharp)
+ * Persistent Vessel State Morph Engine (v7.6)
+ * - Zero filter: blur() in scroll loop (100% GPU transform + opacity for smooth 60fps on Mali-G57)
+ * - Synced hollow POSTLAIN Welcome/Goodbye curtain with GPU pre-warm
  * - Exact 6 native CSS scroll-snap stops: 0.0, 0.2, 0.4, 0.6, 0.8, 1.0 + reachable footer
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
@@ -85,20 +85,17 @@ function applyStaggeredCaption(el, o) {
     return;
   }
 
-  // Lead arrives first with soft lift & blur-to-sharp
+  // Pure GPU transform + opacity (no blur() during scroll for rock-solid mobile fps)
   const oLead = smooth(clamp(o * 1.35, 0, 1));
   if (lead) {
     lead.style.opacity = oLead.toFixed(3);
     lead.style.transform = `translate3d(0, ${((1 - oLead) * 20).toFixed(1)}px, 0) scale(${(0.97 + oLead * 0.03).toFixed(4)})`;
-    lead.style.filter = oLead < 0.99 ? `blur(${((1 - oLead) * 5).toFixed(2)}px)` : 'none';
   }
 
-  // Body trails gracefully behind lead
   const oBody = smooth(clamp((o - 0.16) / 0.84, 0, 1));
   if (body) {
     body.style.opacity = oBody.toFixed(3);
     body.style.transform = `translate3d(0, ${((1 - oBody) * 16).toFixed(1)}px, 0)`;
-    body.style.filter = oBody < 0.99 ? `blur(${((1 - oBody) * 4).toFixed(2)}px)` : 'none';
   }
 }
 
@@ -292,6 +289,6 @@ function initPersistentVessel() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-21');
+initI18n('/assets/data/i18n.main.json?v=20261225-22');
 initPspInteraction();
 initPersistentVessel();

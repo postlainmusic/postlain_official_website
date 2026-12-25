@@ -1,4 +1,4 @@
-/* POSTLAIN — Curtain v7.5 (Hollow POSTLAIN Real-Progress Fill, Pre-warmed GPU Reveal, Smooth Exit) */
+/* POSTLAIN — Global Curtain v7.6 (Hollow POSTLAIN Real-Progress Fill, Pre-warmed GPU Reveal, Synced Across All Sites) */
 :root {
   --load-p: 0;
   --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -14,7 +14,7 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 760ms var(--curtain-ease), visibility 760ms var(--curtain-ease);
+  transition: opacity 680ms var(--curtain-ease), visibility 680ms var(--curtain-ease);
   will-change: opacity;
 }
 
@@ -28,7 +28,7 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 520ms var(--curtain-ease);
+  transition: opacity 480ms var(--curtain-ease);
 }
 
 .pl-curtain__word-wrap {
@@ -49,8 +49,7 @@
 
 .pl-curtain__word--outline {
   color: transparent;
-  -webkit-text-stroke: 1px rgba(242, 239, 233, 0.34);
-  text-stroke: 1px rgba(242, 239, 233, 0.34);
+  -webkit-text-stroke: 1px rgba(242, 239, 233, 0.36);
 }
 
 .pl-curtain__word--fill {
@@ -63,16 +62,16 @@
 }
 
 #pl-curtain.is-exiting .pl-curtain__word--fill {
-  transition: clip-path 480ms var(--curtain-ease);
+  transition: clip-path 440ms var(--curtain-ease);
 }
 
-/* Staggered global scatter when leaving to another subweb */
-html.is-scattering .main-header,
+/* Global GPU-only exit scatter across Main, Artist, Launcher, LostPain, About, 404 */
+html.is-scattering header,
+html.is-scattering main,
+html.is-scattering footer,
 html.is-scattering .state-caption,
-html.is-scattering .vessel,
-html.is-scattering .void-footer {
-  transition: opacity 420ms var(--curtain-ease), transform 520ms var(--curtain-ease), filter 420ms ease;
+html.is-scattering .vessel {
+  transition: opacity 380ms var(--curtain-ease), transform 460ms var(--curtain-ease);
   opacity: 0 !important;
-  transform: translate3d(0, -14px, 0) scale(0.985) !important;
-  filter: blur(6px);
+  transform: translate3d(0, -12px, 0) scale(0.988) !important;
 }
