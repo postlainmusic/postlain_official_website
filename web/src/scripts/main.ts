@@ -1,264 +1,40 @@
 /*
- * POSTLAIN — Main Vessel Morph & Section 1 Laser Reveal (Astro Lifecycle-Safe)
+ * POSTLAIN — Locked 6-Scene Move-Then-Morph Engine (Astro Lifecycle-Safe, Idle-Pausing)
  */
 
-import { navigate } from "astro:transitions/client";
+const clamp = (v: number, a: number, b: number): number => Math.min(Math.max(v, a), b);
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+const smooth = (t: number): number => t * t * (3 - 2 * t);
+const win = (p: number, c: number, r = 0.44): number =>
+  smooth(clamp(1 - Math.abs(p - c) / r, 0, 1));
 
-const prefersReducedMotion = (): boolean =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-let rippleRafId: number | null = null;
-
-function triggerRipplePulse(peakScale = 14, durationMs = 380): void {
-  if (prefersReducedMotion()) return;
-  const disp = document.getElementById("pl-ripple-disp");
-  if (!disp) return;
-
-  if (rippleRafId !== null) {
-    cancelAnimationFrame(rippleRafId);
-    rippleRafId = null;
-  }
-
-  const root = document.documentElement;
-  root.classList.add("is-rippling");
-  const start = performance.now();
-
-  const step = (now: number) => {
-    const t = Math.min((now - start) / durationMs, 1);
-    const envelope = Math.sin(t * Math.PI) * (1 - t * 0.35);
-    const scale = t >= 1 ? 0 : peakScale * envelope;
-    disp.setAttribute("scale", scale.toFixed(2));
-
-    if (t < 1) {
-      rippleRafId = requestAnimationFrame(step);
-    } else {
-      disp.setAttribute("scale", "0");
-      root.classList.remove("is-rippling");
-      rippleRafId = null;
-    }
-  };
-
-  rippleRafId = requestAnimationFrame(step);
-}
-
-interface Keyframe {
-  p: number;
+interface Frame {
+  x: number;
+  y: number;
   w: number;
   h: number;
   r: number;
-  bg: [number, number, number, number];
-  bd: [number, number, number, number];
-  y: number;
-  o: number;
 }
 
-const clamp = (v: number, min: number, max: number): number => Math.min(Math.max(v, min), max);
-const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-const smooth = (t: number): number => t * t * (3 - 2 * t);
-
-function getKeyframes(isMobile: boolean): Keyframe[] {
+function getFrames(w: number): Frame[] {
+  const m = w <= 600;
   return [
-    { p: 0.0, w: 2, h: 96, r: 1, bg: [242, 239, 233, 0.9], bd: [242, 239, 233, 0], y: 0, o: 0 },
+    { x: 0.5, y: 0.5, w: 12, h: 12, r: 999 },
+    { x: m ? 0.64 : 0.66, y: m ? 0.36 : 0.46, w: m ? 196 : 272, h: m ? 196 : 272, r: 999 },
     {
-      p: 0.08,
-      w: 2,
-      h: isMobile ? 286 : 360,
-      r: 1,
-      bg: [242, 239, 233, 0.85],
-      bd: [242, 239, 233, 0],
-      y: -24,
-      o: 1,
+      x: m ? 0.48 : 0.5,
+      y: m ? 0.56 : 0.56,
+      w: m ? Math.min(w * 0.9, 344) : 420,
+      h: m ? 198 : 226,
+      r: 44,
     },
-    {
-      p: 0.2,
-      w: isMobile ? 286 : 360,
-      h: isMobile ? 286 : 360,
-      r: 2,
-      bg: [20, 16, 15, 0.92],
-      bd: [242, 239, 233, 0.22],
-      y: -24,
-      o: 1,
-    },
-    {
-      p: 0.4,
-      w: isMobile ? 316 : 520,
-      h: isMobile ? 168 : 244,
-      r: 32,
-      bg: [18, 20, 24, 0.86],
-      bd: [242, 239, 233, 0.36],
-      y: -18,
-      o: 1,
-    },
-    {
-      p: 0.6,
-      w: isMobile ? 204 : 236,
-      h: isMobile ? 330 : 396,
-      r: 34,
-      bg: [18, 20, 24, 0.86],
-      bd: [242, 239, 233, 0.34],
-      y: -24,
-      o: 1,
-    },
-    {
-      p: 0.8,
-      w: isMobile ? 304 : 520,
-      h: 4,
-      r: 0,
-      bg: [242, 239, 233, 0.16],
-      bd: [242, 239, 233, 0],
-      y: 0,
-      o: 1,
-    },
-    {
-      p: 1.0,
-      w: isMobile ? 268 : 340,
-      h: isMobile ? 348 : 420,
-      r: 4,
-      bg: [222, 218, 208, 1],
-      bd: [222, 218, 208, 0],
-      y: 0,
-      o: 1,
-    },
+    { x: m ? 0.34 : 0.32, y: m ? 0.48 : 0.5, w: m ? 174 : 208, h: m ? 330 : 394, r: 38 },
+    { x: m ? 0.66 : 0.66, y: m ? 0.38 : 0.42, w: m ? 172 : 216, h: m ? 158 : 198, r: 999 },
+    { x: m ? 0.36 : 0.36, y: m ? 0.56 : 0.56, w: m ? 148 : 190, h: m ? 148 : 190, r: 999 },
   ];
 }
 
-function sampleVessel(frames: Keyframe[], p: number): Omit<Keyframe, "p"> {
-  let a = frames[0];
-  let b = frames[frames.length - 1];
-  for (let i = 0; i < frames.length - 1; i++) {
-    if (p >= frames[i].p && p <= frames[i + 1].p) {
-      a = frames[i];
-      b = frames[i + 1];
-      break;
-    }
-  }
-  const t = smooth(clamp((p - a.p) / Math.max(b.p - a.p, 0.0001), 0, 1));
-  return {
-    w: lerp(a.w, b.w, t),
-    h: lerp(a.h, b.h, t),
-    r: lerp(a.r, b.r, t),
-    y: lerp(a.y, b.y, t),
-    o: lerp(a.o, b.o, t),
-    bg: a.bg.map((v, i) => lerp(v, b.bg[i], t)) as [number, number, number, number],
-    bd: a.bd.map((v, i) => lerp(v, b.bd[i], t)) as [number, number, number, number],
-  };
-}
-
-function windowOpacity(p: number, s: number, pin: number, pout: number, e: number): number {
-  if (p < s || p > e) return 0;
-  if (p < pin) return smooth(clamp((p - s) / Math.max(pin - s, 0.001), 0, 1));
-  if (p > pout) return 1 - smooth(clamp((p - pout) / Math.max(e - pout, 0.001), 0, 1));
-  return 1;
-}
-
-function applyStaggeredCaption(el: HTMLElement | null, o: number): void {
-  if (!el) return;
-  el.style.opacity = o > 0.001 ? "1" : "0";
-  el.style.visibility = o > 0.001 ? "visible" : "hidden";
-
-  const lead = el.querySelector<HTMLElement>(".caption-title, .archive-word");
-  const body = el.querySelector<HTMLElement>(".caption-body, .archive-body");
-
-  if (!lead && !body) {
-    el.style.opacity = o.toFixed(3);
-    el.style.transform = `translate3d(0, ${((1 - o) * 18).toFixed(1)}px, 0)`;
-    return;
-  }
-
-  const oLead = smooth(clamp(o * 1.35, 0, 1));
-  if (lead) {
-    lead.style.opacity = oLead.toFixed(3);
-    lead.style.transform = `translate3d(0, ${((1 - oLead) * 20).toFixed(1)}px, 0) scale(${(0.97 + oLead * 0.03).toFixed(4)})`;
-  }
-
-  const oBody = smooth(clamp((o - 0.16) / 0.84, 0, 1));
-  if (body) {
-    body.style.opacity = oBody.toFixed(3);
-    body.style.transform = `translate3d(0, ${((1 - oBody) * 16).toFixed(1)}px, 0)`;
-  }
-}
-
 let cleanupMain: (() => void) | null = null;
-
-function initHeroLaserReveal(): void {
-  const hero = document.getElementById("origin-wordmark");
-  const svg = hero?.querySelector("svg");
-  if (!hero || !svg || hero.dataset.revealed === "1") return;
-  hero.dataset.revealed = "1";
-
-  const paths = Array.from(svg.querySelectorAll<SVGPathElement>("path[data-letter]"));
-  if (!paths.length) return;
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    for (const p of paths) p.style.fillOpacity = "1";
-    return;
-  }
-
-  const trailGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-  const beamGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-  trailGroup.setAttribute("aria-hidden", "true");
-  beamGroup.setAttribute("aria-hidden", "true");
-
-  const STAGGER_MS = 78;
-  const TRACE_MS = 760;
-
-  const items = paths.map((p, idx) => {
-    const len = typeof p.getTotalLength === "function" ? p.getTotalLength() : 420;
-    const beamLen = Math.max(len * 0.18, 34);
-    p.style.fillOpacity = "0";
-    p.style.transition = "fill-opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)";
-
-    const trail = p.cloneNode(false) as SVGPathElement;
-    trail.removeAttribute("data-letter");
-    Object.assign(trail.style, {
-      fill: "none",
-      stroke: "rgba(242, 239, 233, 0.34)",
-      strokeWidth: "1.2",
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
-      strokeDasharray: `${len}`,
-      strokeDashoffset: `${len}`,
-      transition: `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 420ms ease`,
-    });
-    trailGroup.appendChild(trail);
-
-    const beam = p.cloneNode(false) as SVGPathElement;
-    beam.removeAttribute("data-letter");
-    Object.assign(beam.style, {
-      fill: "none",
-      stroke: "#f2efe9",
-      strokeWidth: "2.5",
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
-      strokeDasharray: `${beamLen} ${len}`,
-      strokeDashoffset: `${beamLen}`,
-      transition: `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 320ms ease`,
-    });
-    beamGroup.appendChild(beam);
-
-    return { p, trail, beam, len };
-  });
-
-  svg.append(trailGroup, beamGroup);
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      for (const it of items) {
-        it.trail.style.strokeDashoffset = "0";
-        it.beam.style.strokeDashoffset = `${-it.len}`;
-      }
-    });
-  });
-
-  const totalTraceMs = (paths.length - 1) * STAGGER_MS + TRACE_MS;
-  window.setTimeout(() => {
-    for (const it of items) {
-      it.p.style.fillOpacity = "1";
-      it.trail.style.opacity = "0";
-      it.beam.style.opacity = "0";
-    }
-  }, totalTraceMs);
-}
 
 function initMainPage(): void {
   if (cleanupMain) {
@@ -266,349 +42,214 @@ function initMainPage(): void {
     cleanupMain = null;
   }
 
-  const runway = document.getElementById("vessel-runway");
-  const vessel = document.getElementById("vessel");
-  const inner = vessel?.querySelector<HTMLElement>(".vessel-inner");
-  const art = document.getElementById("vessel-art") as HTMLElement | null;
-  const controls = document.getElementById("psp-controls");
-  const shoulders = Array.from(document.querySelectorAll<HTMLElement>(".psp-shoulder"));
-  const screen = document.getElementById("vessel-screen");
-  const screenMode = document.getElementById("screen-mode");
-  if (!runway || !vessel || !inner) return;
+  const runway = document.getElementById("morph-runway");
+  const originWrap = document.getElementById("origin-wrap");
+  const letterPaths = Array.from(document.querySelectorAll<SVGPathElement>(".origin-svg path"));
+  const objAnchor = document.getElementById("obj-anchor");
+  const morphCore = document.getElementById("morph-core");
+  const vinylDisc = document.getElementById("vinyl-disc");
+  const tonearmRig = document.getElementById("tonearm-rig");
+  if (!runway || !objAnchor || !morphCore) return;
 
-  const caps = {
-    origin: document.getElementById("cap-origin"),
-    music: document.getElementById("cap-music"),
-    console: document.getElementById("cap-console"),
-    personal: document.getElementById("cap-personal"),
-    ledger: document.getElementById("cap-ledger"),
-    archive: document.getElementById("cap-archive"),
+  const layers = {
+    vinyl: document.getElementById("l-vinyl"),
+    console: document.getElementById("l-console"),
+    phone: document.getElementById("l-phone"),
+    heart: document.getElementById("l-heart"),
+    coin: document.getElementById("l-coin"),
+    star: document.getElementById("l-star"),
   };
 
-  const fill = document.getElementById("vessel-fill");
-  const wordmark = document.getElementById("origin-wordmark");
-  let activeHref = "";
-  let activeStop = 0;
-  let rafId: number | null = null;
-  let pointerRafId: number | null = null;
-  let pointerX = window.innerWidth * 0.5;
-  let pointerY = window.innerHeight * 0.5;
-  let lastTintKey = "";
+  const big = [1, 2, 3, 4, 5].map((i) => document.getElementById(`big${i}`));
+  const sm = [1, 2, 3, 4, 5].map((i) => document.getElementById(`sm${i}`));
+  const opts = Array.from(document.querySelectorAll<HTMLButtonElement>(".console-opt"));
+  const actButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-act]"));
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let targetP = 0;
-  let currentP = 0;
-  let lastTargetP = 0;
-  let lastScrollTime = performance.now();
-  let scrollVelocity = 0;
+  let curP = 0;
+  let rafId: number | null = null;
+  let menuIdx = 0;
 
-  const TINTS: Record<string, [number, number, number]> = {
-    origin: [160, 182, 224],
-    music: [196, 102, 92],
-    deck: [132, 168, 214],
-    ledger: [216, 210, 196],
-    archive: [214, 208, 196],
+  const syncMenu = (i: number) => {
+    menuIdx = (i + opts.length) % Math.max(opts.length, 1);
+    opts.forEach((el, k) => el.classList.toggle("is-selected", k === menuIdx));
   };
 
-  const onVesselDown = () => {
-    if (activeHref) vessel.classList.add("is-pressing");
+  const confirmMenu = () => {
+    const href = opts[menuIdx]?.dataset.href;
+    if (href) window.location.href = href;
   };
-  const onPointerUp = () => vessel.classList.remove("is-pressing");
-  const onVesselClick = () => {
-    if (activeHref) {
-      triggerRipplePulse(18, 380);
-      void navigate(activeHref);
-    }
-  };
-  const onVesselKey = (e: KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onVesselClick();
-    }
-  };
-
-  const onPointerMove = (e: PointerEvent) => {
-    if (prefersReducedMotion()) return;
-    pointerX = e.clientX;
-    pointerY = e.clientY;
-    if (pointerRafId !== null) return;
-    pointerRafId = requestAnimationFrame(() => {
-      const root = document.documentElement;
-      root.style.setProperty("--mx", `${pointerX.toFixed(1)}px`);
-      root.style.setProperty("--my", `${pointerY.toFixed(1)}px`);
-      root.style.setProperty("--aperture-o", "1");
-      pointerRafId = null;
-    });
-  };
-  const onPointerLeave = () => {
-    document.documentElement.style.setProperty("--aperture-o", "0");
-  };
-
-  vessel.addEventListener("pointerdown", onVesselDown);
-  window.addEventListener("pointerup", onPointerUp);
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-  document.addEventListener("pointerleave", onPointerLeave);
-  vessel.addEventListener("click", onVesselClick);
-  vessel.addEventListener("keydown", onVesselKey);
-
-  const pspButtons = Array.from(document.querySelectorAll<HTMLElement>("[data-psp-btn]"));
-  const pspTimeouts = new Set<number>();
-  const pspCleanups: Array<() => void> = [];
-  for (const btn of pspButtons) {
-    const onBtnDown = (e: Event) => {
-      e.stopPropagation();
-      btn.classList.add("is-pressed");
-      const id = window.setTimeout(() => {
-        btn.classList.remove("is-pressed");
-        pspTimeouts.delete(id);
-      }, 140);
-      pspTimeouts.add(id);
-    };
-    const onBtnClick = (e: Event) => e.stopPropagation();
-    btn.addEventListener("pointerdown", onBtnDown);
-    btn.addEventListener("click", onBtnClick);
-    pspCleanups.push(() => {
-      btn.removeEventListener("pointerdown", onBtnDown);
-      btn.removeEventListener("click", onBtnClick);
-    });
-  }
 
   const readScroll = () => {
-    const rect = runway.getBoundingClientRect();
-    const span = Math.max(runway.offsetHeight - window.innerHeight, 1);
-    const nextP = clamp(-rect.top / span, 0, 1);
-    const now = performance.now();
-    const dt = Math.max(now - lastScrollTime, 8);
-    scrollVelocity = clamp(Math.abs(nextP - lastTargetP) / (dt / 1000), 0, 6);
-    lastTargetP = nextP;
-    lastScrollTime = now;
-    targetP = nextP;
+    const maxScroll = Math.max(runway.offsetHeight - window.innerHeight, 1);
+    targetP = clamp(window.scrollY / maxScroll, 0, 1) * 5;
+    if (rafId === null) rafId = requestAnimationFrame(tick);
   };
 
-  const renderAt = (p: number) => {
-    const isMobile = window.innerWidth <= 520;
-    const baseW = isMobile ? 320 : 520;
-    const baseH = isMobile ? 360 : 420;
-    const pspW = isMobile ? 316 : 520;
-    const pspH = isMobile ? 168 : 244;
+  const render = (p: number) => {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    document.documentElement.style.setProperty("--scene-p", (p / 5).toFixed(4));
 
-    const root = document.documentElement;
-    root.style.setProperty("--psp-w", `${pspW}px`);
-    root.style.setProperty("--psp-h", `${pspH}px`);
-    root.style.setProperty("--scene-p", p.toFixed(4));
-
-    if (wordmark) {
-      const wt = smooth(clamp(p / 0.1, 0, 1));
-      const sx = Math.max(1 - wt * 0.985, 0.015);
-      wordmark.style.transform = `scaleX(${sx.toFixed(4)})`;
-      wordmark.style.opacity = (1 - wt).toFixed(3);
-      wordmark.style.visibility = wt < 0.99 ? "visible" : "hidden";
+    const conv = smooth(clamp(p / 0.44, 0, 1));
+    const mid = (letterPaths.length - 1) / 2;
+    letterPaths.forEach((el, idx) => {
+      const pull = (mid - idx) * 62 * conv;
+      el.style.transform = `translate(${pull.toFixed(1)}px, 0) scale(${lerp(1, 0.16, conv).toFixed(3)})`;
+    });
+    if (originWrap) {
+      originWrap.style.opacity = (
+        conv > 0.92 ? 0 : 1 - smooth(clamp((conv - 0.72) / 0.22, 0, 1))
+      ).toFixed(3);
     }
 
-    const v = sampleVessel(getKeyframes(isMobile), p);
-    const padX = Math.max((baseW - v.w) / 2, 0);
-    const padY = Math.max((baseH - v.h) / 2, 0);
+    const frames = getFrames(W);
+    const i0 = Math.min(Math.floor(p), 4);
+    const i1 = i0 + 1;
+    const segT = p - i0;
+    const moveT = smooth(clamp(segT / 0.45, 0, 1));
+    const morphT = smooth(clamp((segT - 0.45) / 0.55, 0, 1));
+    const a = frames[i0];
+    const b = frames[i1];
 
-    // Set on root so .vessel-stage::before sibling/parent receives the glow vars
-    root.style.setProperty("--vy", `${v.y.toFixed(1)}px`);
-    root.style.setProperty("--glow-o", (v.o * 0.9).toFixed(3));
-    root.style.setProperty("--glow-s", (0.85 + Math.min(v.w / baseW, 1) * 0.25).toFixed(3));
-
-    vessel.style.opacity = v.o.toFixed(3);
-    vessel.style.transform = `translate3d(0, ${v.y.toFixed(1)}px, 0) scale(var(--press-s, 1))`;
-    inner.style.clipPath = `inset(${padY.toFixed(1)}px ${padX.toFixed(1)}px ${padY.toFixed(1)}px ${padX.toFixed(1)}px round ${v.r.toFixed(1)}px)`;
-    inner.style.backgroundColor = `rgba(${Math.round(v.bg[0])}, ${Math.round(v.bg[1])}, ${Math.round(v.bg[2])}, ${v.bg[3].toFixed(3)})`;
-    inner.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
-
-    const oOrigin = windowOpacity(p, 0.0, 0.0, 0.06, 0.11);
-    const oMusic = windowOpacity(p, 0.12, 0.17, 0.24, 0.3);
-    const oConsole = windowOpacity(p, 0.3, 0.36, 0.44, 0.5);
-    const oPersonal = windowOpacity(p, 0.5, 0.56, 0.64, 0.7);
-    const oLedger = windowOpacity(p, 0.7, 0.76, 0.84, 0.9);
-    const oArchive = windowOpacity(p, 0.88, 0.95, 1.0, 1.05);
-
-    let nextHref = "";
-    let nextLabel = "POSTLAIN Portal";
-    if (oMusic > 0.45) {
-      nextHref = "/artist/";
-      nextLabel = "PostLain Artist";
-    } else if (oConsole > 0.45 || oPersonal > 0.45) {
-      nextHref = "/launcher/";
-      nextLabel = "POSTLAIN Launcher";
-    } else if (oLedger > 0.45) {
-      nextHref = "/lostpain/";
-      nextLabel = "LOSTPAIN";
-    } else if (oArchive > 0.45) {
-      nextHref = "/about/";
-      nextLabel = "Archive";
+    const cx = W * lerp(a.x, b.x, moveT);
+    let cy = H * lerp(a.y, b.y, moveT);
+    if (p >= 4 && p <= 5) {
+      cy += Math.sin(smooth(clamp((p - 4.2) / 0.5, 0, 1)) * Math.PI) * (H * 0.14);
     }
 
-    if (nextHref !== activeHref) {
-      activeHref = nextHref;
-      vessel.setAttribute("aria-label", nextLabel);
-    }
-    vessel.classList.toggle("is-interactive", Boolean(activeHref));
+    objAnchor.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+    morphCore.style.width = `${lerp(a.w, b.w, morphT).toFixed(1)}px`;
+    morphCore.style.height = `${lerp(a.h, b.h, morphT).toFixed(1)}px`;
+    morphCore.style.borderRadius = `${lerp(a.r, b.r, morphT).toFixed(1)}px`;
 
-    const nextStop = p < 0.11 ? 0 : p < 0.3 ? 1 : p < 0.5 ? 2 : p < 0.7 ? 3 : p < 0.88 ? 4 : 5;
-    if (nextStop !== activeStop) {
-      activeStop = nextStop;
-      window.dispatchEvent(new CustomEvent("postlain:stop", { detail: { stop: activeStop, p } }));
-      triggerRipplePulse(10, 360);
-    }
-
-    const tintKey =
-      p < 0.12 ? "origin" : p < 0.3 ? "music" : p < 0.7 ? "deck" : p < 0.88 ? "ledger" : "archive";
-
-    if (tintKey !== lastTintKey) {
-      lastTintKey = tintKey;
-      const rgb = TINTS[tintKey];
-      root.style.setProperty("--glow-rgb", rgb.join(", "));
-      window.dispatchEvent(new CustomEvent("postlain:tint", { detail: { rgb } }));
+    if (p < 0.92) {
+      const dotIn = smooth(clamp((p - 0.18) / 0.24, 0, 1));
+      const seedMix = smooth(clamp((p - 0.46) / 0.44, 0, 1));
+      morphCore.style.background = `rgba(242, 239, 233, ${(dotIn * (1 - seedMix)).toFixed(3)})`;
+      morphCore.style.boxShadow = `0 0 ${(28 * (1 - seedMix)).toFixed(1)}px rgba(242, 239, 233, ${(0.8 * dotIn * (1 - seedMix)).toFixed(3)})`;
+    } else {
+      morphCore.style.background = "transparent";
+      morphCore.style.boxShadow = "none";
     }
 
-    if (art) {
-      art.style.opacity = oMusic.toFixed(3);
-      art.style.transform = `scale(${(1.06 - oMusic * 0.06).toFixed(4)})`;
-    }
+    const oVinyl =
+      p < 1 ? smooth(clamp((p - 0.48) / 0.48, 0, 1)) : 1 - smooth(clamp((p - 1.32) / 0.42, 0, 1));
+    const oCon = win(p, 2, 0.5);
+    const oPhone = win(p, 3, 0.5);
+    const oHeart = win(p, 4, 0.44);
+    const oCoin = p > 4.2 && p < 4.82 ? Math.sin(clamp((p - 4.2) / 0.62, 0, 1) * Math.PI) : 0;
+    const oStar = p > 4.58 ? smooth(clamp((p - 4.58) / 0.36, 0, 1)) : 0;
 
-    if (controls) {
-      controls.style.opacity = oConsole.toFixed(3);
-      controls.classList.toggle("is-live", oConsole > 0.45);
-    }
-    for (const s of shoulders) s.style.opacity = oConsole.toFixed(3);
+    if (layers.vinyl) layers.vinyl.style.opacity = oVinyl.toFixed(3);
+    vinylDisc?.classList.toggle("is-spinning", oVinyl > 0.2 && !reduced);
+    if (tonearmRig) tonearmRig.style.transform = `rotate(${lerp(-18, 6, oVinyl).toFixed(1)}deg)`;
 
-    if (screen && screenMode) {
-      screen.style.opacity = Math.max(oConsole, oPersonal).toFixed(3);
-      screenMode.textContent = oPersonal >= oConsole ? "PERSONAL" : "CONSOLE";
+    if (layers.console) {
+      layers.console.style.opacity = oCon.toFixed(3);
+      layers.console.style.pointerEvents = oCon > 0.6 ? "auto" : "none";
     }
-
-    if (fill) {
-      fill.style.opacity = oLedger.toFixed(3);
-      const fillT = smooth(clamp((p - 0.72) / 0.08, 0, 1));
-      fill.style.transform = `scaleX(${fillT.toFixed(4)})`;
+    if (layers.phone) {
+      layers.phone.style.opacity = oPhone.toFixed(3);
+      layers.phone.style.pointerEvents = oPhone > 0.6 ? "auto" : "none";
     }
+    if (layers.heart) layers.heart.style.opacity = oHeart.toFixed(3);
+    if (layers.coin) {
+      layers.coin.style.opacity = oCoin.toFixed(3);
+      layers.coin.style.transform = `rotateY(${((p - 4.2) * 540).toFixed(0)}deg)`;
+    }
+    if (layers.star) layers.star.style.opacity = oStar.toFixed(3);
 
-    applyStaggeredCaption(caps.origin, oOrigin);
-    applyStaggeredCaption(caps.music, oMusic);
-    applyStaggeredCaption(caps.console, oConsole);
-    applyStaggeredCaption(caps.personal, oPersonal);
-    applyStaggeredCaption(caps.ledger, oLedger);
-    applyStaggeredCaption(caps.archive, oArchive);
+    big.forEach((el, idx) => {
+      if (!el) return;
+      const beat = idx + 1;
+      el.style.opacity = (beat === 5 ? oStar : win(p, beat, 0.5)).toFixed(3);
+    });
+    sm.forEach((el, idx) => {
+      if (!el) return;
+      const beat = idx + 1;
+      const op = beat === 5 ? oStar : win(p, beat, 0.5);
+      el.style.opacity = op.toFixed(3);
+      el.style.pointerEvents = op > 0.5 ? "auto" : "none";
+    });
   };
 
-  const ticker = () => {
-    scrollVelocity *= 0.88;
-    const dynamicGain = clamp(0.14 + scrollVelocity * 0.18, 0.14, 0.42);
-    const diff = targetP - currentP;
-    if (Math.abs(diff) >= 0.0005) {
-      currentP += diff * dynamicGain;
-      renderAt(currentP);
-    } else if (currentP !== targetP) {
-      currentP = targetP;
-      renderAt(currentP);
-    }
-    rafId = requestAnimationFrame(ticker);
-  };
-
-  const choreoTimeouts = new Set<number>();
-  const runChoreography = () => {
-    initHeroLaserReveal();
-    const root = document.documentElement;
-    const tAmbient = window.setTimeout(() => {
-      root.classList.add("is-ambient-ready");
-      window.dispatchEvent(new CustomEvent("postlain:ambient-ready"));
-      choreoTimeouts.delete(tAmbient);
-    }, 260);
-    choreoTimeouts.add(tAmbient);
-    const tChrome = window.setTimeout(() => {
-      root.classList.add("is-chrome-ready");
-      window.dispatchEvent(new CustomEvent("postlain:chrome-ready"));
-      choreoTimeouts.delete(tChrome);
-    }, 480);
-    choreoTimeouts.add(tChrome);
-  };
-
-  const onReady = () => runChoreography();
-
-  const onGlobalKey = (e: KeyboardEvent) => {
-    const target = e.target as HTMLElement | null;
-    if (
-      target &&
-      (target.isContentEditable ||
-        target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.tagName === "SELECT")
-    ) {
+  const tick = () => {
+    const diff = targetP - curP;
+    if (reduced || Math.abs(diff) < 0.001) {
+      curP = targetP;
+      render(curP);
+      rafId = null;
       return;
     }
+    curP += diff * 0.16;
+    render(curP);
+    rafId = requestAnimationFrame(tick);
+  };
 
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      const nextStop = clamp(activeStop + (e.key === "ArrowDown" ? 1 : -1), 0, 5);
-      const el = document.querySelector<HTMLElement>(`.snap-stop[data-stop="${nextStop}"]`);
-      if (el) {
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (Math.round(targetP) === 2) {
+      if (e.key === "ArrowUp") {
         e.preventDefault();
-        el.scrollIntoView({
-          behavior: prefersReducedMotion() ? "auto" : "smooth",
-          block: "start",
-        });
+        syncMenu(menuIdx - 1);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        syncMenu(menuIdx + 1);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        confirmMenu();
       }
-      return;
-    }
-
-    if (e.key === "Enter" && activeHref && target === document.body) {
-      e.preventDefault();
-      onVesselClick();
     }
   };
+
+  const onVisibility = () => {
+    if (document.hidden && rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+
+  const optCleanups = opts.map((el, k) => {
+    const fn = () => {
+      syncMenu(k);
+      confirmMenu();
+    };
+    el.addEventListener("click", fn);
+    return () => el.removeEventListener("click", fn);
+  });
+
+  const actCleanups = actButtons.map((btn) => {
+    const fn = (e: Event) => {
+      e.stopPropagation();
+      const act = btn.dataset.act;
+      if (act === "up") syncMenu(menuIdx - 1);
+      else if (act === "down") syncMenu(menuIdx + 1);
+      else confirmMenu();
+    };
+    btn.addEventListener("click", fn);
+    return () => btn.removeEventListener("click", fn);
+  });
 
   window.addEventListener("scroll", readScroll, { passive: true });
   window.addEventListener("resize", readScroll, { passive: true });
-  window.addEventListener("postlain:ready", onReady, { once: true });
-  window.addEventListener("keydown", onGlobalKey);
-
-  if (document.documentElement.classList.contains("is-ready")) {
-    runChoreography();
-  }
+  window.addEventListener("keydown", onKeyDown);
+  document.addEventListener("visibilitychange", onVisibility);
 
   readScroll();
-  currentP = targetP;
-  renderAt(currentP);
-  rafId = requestAnimationFrame(ticker);
+  curP = targetP;
+  render(curP);
 
   cleanupMain = () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
-    if (pointerRafId !== null) cancelAnimationFrame(pointerRafId);
-    for (const id of pspTimeouts) window.clearTimeout(id);
-    pspTimeouts.clear();
-    for (const id of choreoTimeouts) window.clearTimeout(id);
-    choreoTimeouts.clear();
-    for (const fn of pspCleanups) fn();
     window.removeEventListener("scroll", readScroll);
     window.removeEventListener("resize", readScroll);
-    window.removeEventListener("postlain:ready", onReady);
-    window.removeEventListener("keydown", onGlobalKey);
-    window.removeEventListener("pointerup", onPointerUp);
-    window.removeEventListener("pointermove", onPointerMove);
-    document.removeEventListener("pointerleave", onPointerLeave);
-    vessel.removeEventListener("pointerdown", onVesselDown);
-    vessel.removeEventListener("click", onVesselClick);
-    vessel.removeEventListener("keydown", onVesselKey);
+    window.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("visibilitychange", onVisibility);
+    for (const fn of optCleanups) fn();
+    for (const fn of actCleanups) fn();
   };
 }
-
-document.addEventListener("astro:before-preparation", (e) => {
-  const event = e as Event & { from?: URL; to?: URL };
-  const fromPath = event.from?.pathname ?? window.location.pathname;
-  const toPath = event.to?.pathname ?? "";
-  const root = document.documentElement;
-  if (toPath.startsWith("/about") && !fromPath.startsWith("/about")) {
-    root.dataset.vt = "to-about";
-    triggerRipplePulse(16, 380);
-  } else if (fromPath.startsWith("/about") && !toPath.startsWith("/about")) {
-    root.dataset.vt = "from-about";
-    triggerRipplePulse(14, 380);
-  } else {
-    delete root.dataset.vt;
-  }
-});
 
 document.addEventListener("astro:page-load", initMainPage);
 document.addEventListener("astro:before-swap", () => {

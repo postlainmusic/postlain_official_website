@@ -5,8 +5,7 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
 ---
 
 <BaseLayout title={MAIN_COPY.title} description={MAIN_COPY.description}>
-  <a class="skip" href="#vessel-runway">{MAIN_COPY.skip}</a>
-  <div class="acoustic-aperture" aria-hidden="true"></div>
+  <a class="skip" href="#morph-runway">{MAIN_COPY.skip}</a>
   <span class="edge-progress" aria-hidden="true"></span>
 
   <header class="main-header">
@@ -16,45 +15,147 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
     </a>
   </header>
 
-  <main id="vessel-runway" class="vessel-runway">
-    <div class="vessel-stage">
-      <div id="vessel" class="vessel" role="button" tabindex="0" aria-label="POSTLAIN Portal" transition:name="vessel">
-        <div class="vessel-inner">
-          <img
-            id="vessel-art"
-            class="vessel-art"
-            src="/assets/brand-p-512.webp"
-            alt="POSTLAIN"
-            width="512"
-            height="512"
-            loading="eager"
-            decoding="async"
-          />
-          <div id="vessel-fill" class="vessel-fill"></div>
-          <div class="vessel-sheen" aria-hidden="true"></div>
-        </div>
+  <main id="morph-runway" class="morph-runway">
+    <div class="morph-stage">
+      <!-- S1: Exact POSTLAIN vector wordmark paths -->
+      <div class="origin-svg-wrap" id="origin-wrap">
+        <h1 class="origin-h1" aria-label="POSTLAIN">
+          <svg class="origin-svg" viewBox={WORDMARK_VIEWBOX} width="554" height="97" aria-hidden="true">
+            {WORDMARK_LETTERS.map((l) => <path data-letter={l.id} fill-rule="evenodd" d={l.d} />)}
+          </svg>
+        </h1>
+      </div>
 
-        <button type="button" class="psp-shoulder psp-shoulder--l" data-psp-btn="L">L</button>
-        <button type="button" class="psp-shoulder psp-shoulder--r" data-psp-btn="R">R</button>
-
-        <div id="vessel-screen" class="vessel-screen" aria-hidden="true">
-          <span id="screen-mode" class="screen-mode">CONSOLE</span>
-        </div>
-
-        <div id="psp-controls" class="psp-controls" aria-label="Điều khiển hướng tay cầm">
-          <div class="psp-dpad">
-            <button type="button" class="psp-key psp-dpad__up" data-psp-btn="UP" aria-label="Lên">▲</button>
-            <button type="button" class="psp-key psp-dpad__left" data-psp-btn="LEFT" aria-label="Trái">◀</button>
-            <button type="button" class="psp-key psp-dpad__right" data-psp-btn="RIGHT" aria-label="Phải">▶</button>
-            <button type="button" class="psp-key psp-dpad__down" data-psp-btn="DOWN" aria-label="Xuống">▼</button>
+      <!-- Single persistent object (move-then-morph) -->
+      <div class="object-anchor" id="obj-anchor">
+        <div class="morph-core" id="morph-core">
+          <!-- S2: Vinyl / CD + Rigged Tonearm -->
+          <div class="m-layer" id="l-vinyl">
+            <div class="vinyl-disc" id="vinyl-disc"></div>
+            <svg class="tonearm-svg" viewBox="0 0 300 300" fill="none" aria-hidden="true">
+              <g class="tonearm-rig" id="tonearm-rig">
+                <circle cx="256" cy="46" r="16" fill="#181818" stroke="rgba(242,239,233,0.4)" stroke-width="1.4" />
+                <path d="M256 46 L216 174 L192 202" stroke="#ece8df" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="182" y="196" width="17" height="26" rx="3" transform="rotate(-24 190 209)" fill="#141414" stroke="rgba(242,239,233,0.65)" />
+              </g>
+            </svg>
           </div>
-          <div class="psp-face">
-            <button type="button" class="psp-btn psp-btn--tri" data-psp-btn="△" aria-label="Tam giác">△</button>
-            <button type="button" class="psp-btn psp-btn--sq" data-psp-btn="□" aria-label="Vuông">□</button>
-            <button type="button" class="psp-btn psp-btn--cir" data-psp-btn="○" aria-label="Tròn">○</button>
-            <button type="button" class="psp-btn psp-btn--x" data-psp-btn="×" aria-label="Chéo">×</button>
+
+          <!-- S3: Real HTML DualSense Controller -->
+          <div class="m-layer" id="l-console">
+            <div class="console-wrap">
+              <div class="console-menu" role="listbox" aria-label="Chọn hành động Console">
+                <button type="button" class="console-opt is-selected" data-idx="0" data-href={MAIN_COPY.console.goHref}>
+                  {MAIN_COPY.console.goLabel}
+                </button>
+                <button type="button" class="console-opt" data-idx="1" data-href={MAIN_COPY.console.downloadHref}>
+                  {MAIN_COPY.console.downloadLabel}
+                </button>
+              </div>
+              <div class="dualsense-body">
+                <div class="ds-side">
+                  <div class="dpad">
+                    <button type="button" class="ds-btn up" data-act="up" aria-label="Lên">▲</button>
+                    <button type="button" class="ds-btn left" data-act="up" aria-label="Trái">◀</button>
+                    <button type="button" class="ds-btn right" data-act="down" aria-label="Phải">▶</button>
+                    <button type="button" class="ds-btn down" data-act="down" aria-label="Xuống">▼</button>
+                  </div>
+                  <button type="button" class="stick" data-act="down" aria-label="Analog trái"></button>
+                </div>
+                <div class="ds-center">
+                  <div class="touchpad" aria-hidden="true"></div>
+                  <div class="sys-row">
+                    <button type="button" class="sys-btn" data-act="confirm">SELECT</button>
+                    <button type="button" class="sys-btn" data-act="confirm">PLAY</button>
+                  </div>
+                </div>
+                <div class="ds-side">
+                  <div class="dpad">
+                    <button type="button" class="ds-btn round up" data-act="confirm" aria-label="Tam giác">△</button>
+                    <button type="button" class="ds-btn round left" data-act="confirm" aria-label="Vuông">□</button>
+                    <button type="button" class="ds-btn round right" data-act="confirm" aria-label="Tròn">○</button>
+                    <button type="button" class="ds-btn round down" data-act="confirm" aria-label="Chéo">×</button>
+                  </div>
+                  <button type="button" class="stick" data-act="confirm" aria-label="Analog phải"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- S4: iPhone silhouette with 2 real app links -->
+          <div class="m-layer" id="l-phone">
+            <div class="iphone">
+              <div class="island" aria-hidden="true"></div>
+              <div class="app-grid">
+                <a class="app-tile" href={MAIN_COPY.personal.app1Href}>
+                  <span class="app-icon">H</span>
+                  <span class="app-name">{MAIN_COPY.personal.app1Label}</span>
+                </a>
+                <a class="app-tile" href={MAIN_COPY.personal.app2Href}>
+                  <span class="app-icon">K</span>
+                  <span class="app-name">{MAIN_COPY.personal.app2Label}</span>
+                </a>
+              </div>
+              <div class="home-bar" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- S5: TRUE Heart silhouette (no circle wrapper) -->
+          <div class="m-layer" id="l-heart">
+            <svg class="heart-svg" viewBox="0 0 120 110" aria-hidden="true">
+              <defs>
+                <linearGradient id="hGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f2efe9" />
+                  <stop offset="56%" stop-color="#7c7972" />
+                  <stop offset="100%" stop-color="#141312" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M60 99 C55 94 10 65 10 35 C10 17 24 6 40 6 C50 6 56 12 60 21 C64 12 70 6 80 6 C96 6 110 17 110 35 C110 65 65 94 60 99 Z"
+                fill="url(#hGrad)"
+                stroke="rgba(242,239,233,0.72)"
+                stroke-width="1.2"
+              />
+            </svg>
+          </div>
+
+          <!-- Bridge: Falling Coin -->
+          <div class="m-layer" id="l-coin">
+            <div class="coin" aria-hidden="true">P</div>
+          </div>
+
+          <!-- S6: About Star -->
+          <div class="m-layer" id="l-star">
+            <svg class="star-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <path d="M60 4 C64 40 80 56 116 60 C80 64 64 80 60 116 C56 80 40 64 4 60 C40 56 56 40 60 4 Z" fill="#f2efe9" />
+            </svg>
           </div>
         </div>
+      </div>
+
+      <!-- Separated ĐẠI / TIỂU Typographic Monograph (ZERO kickers) -->
+      <div class="typo-big" id="big1">{MAIN_COPY.music.big[0]}<br />{MAIN_COPY.music.big[1]}</div>
+      <div class="typo-small" id="sm1">
+        {MAIN_COPY.music.small}<br />
+        <a class="typo-link" href={MAIN_COPY.music.href}>{MAIN_COPY.music.linkLabel}</a>
+      </div>
+
+      <div class="typo-big" id="big2">{MAIN_COPY.console.big[0]}<br />{MAIN_COPY.console.big[1]}</div>
+      <div class="typo-small" id="sm2">{MAIN_COPY.console.small}</div>
+
+      <div class="typo-big" id="big3">{MAIN_COPY.personal.big[0]}<br />{MAIN_COPY.personal.big[1]}</div>
+      <div class="typo-small" id="sm3">{MAIN_COPY.personal.small}</div>
+
+      <div class="typo-big" id="big4">{MAIN_COPY.charity.big[0]}<br />{MAIN_COPY.charity.big[1]}</div>
+      <div class="typo-small" id="sm4">
+        {MAIN_COPY.charity.small}<br />
+        <a class="typo-link" href={MAIN_COPY.charity.href}>{MAIN_COPY.charity.linkLabel}</a>
+      </div>
+
+      <div class="typo-big" id="big5">{MAIN_COPY.about.big[0]}<br />{MAIN_COPY.about.big[1]}</div>
+      <div class="typo-small" id="sm5">
+        {MAIN_COPY.about.small}<br />
+        <a class="typo-link" href={MAIN_COPY.about.href}>{MAIN_COPY.about.linkLabel}</a>
       </div>
     </div>
 
@@ -67,39 +168,6 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       <div class="snap-stop" data-stop="5"></div>
     </div>
   </main>
-
-  <div id="cap-origin" class="state-caption state-caption--origin">
-    <h1 id="origin-wordmark" class="origin-wordmark" aria-label="POSTLAIN">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox={WORDMARK_VIEWBOX} width="554" height="97" aria-hidden="true">
-        {WORDMARK_LETTERS.map((l) => <path data-letter={l.id} fill-rule="evenodd" d={l.d} />)}
-      </svg>
-    </h1>
-  </div>
-
-  <div id="cap-music" class="state-caption state-caption--music">
-    <p class="caption-title">{MAIN_COPY.music.lead}</p>
-    <p class="caption-body">{MAIN_COPY.music.body}</p>
-  </div>
-
-  <div id="cap-console" class="state-caption state-caption--console">
-    <p class="caption-title">{MAIN_COPY.console.lead}</p>
-    <p class="caption-body">{MAIN_COPY.console.body}</p>
-  </div>
-
-  <div id="cap-personal" class="state-caption state-caption--personal">
-    <p class="caption-title">{MAIN_COPY.personal.lead}</p>
-    <p class="caption-body">{MAIN_COPY.personal.body}</p>
-  </div>
-
-  <div id="cap-ledger" class="state-caption state-caption--ledger">
-    <p class="caption-title">{MAIN_COPY.ledger.lead}</p>
-    <p class="caption-body">{MAIN_COPY.ledger.body}</p>
-  </div>
-
-  <div id="cap-archive" class="state-caption state-caption--archive">
-    <h2 class="archive-word">{MAIN_COPY.archive.lead}</h2>
-    <p class="caption-body archive-body">{MAIN_COPY.archive.body}</p>
-  </div>
 
   <footer class="void-footer">
     <span>{MAIN_COPY.footer.copyright}</span>
@@ -117,14 +185,11 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
 <style is:global>
   @layer pages {
     html {
-      scroll-snap-type: y mandatory;
-      overscroll-behavior-y: none;
+      background: var(--bg-void);
+      scroll-snap-type: y proximity;
       scrollbar-width: none;
-      -ms-overflow-style: none;
     }
-
-    html::-webkit-scrollbar,
-    body::-webkit-scrollbar {
+    html::-webkit-scrollbar {
       display: none;
       width: 0;
       height: 0;
@@ -134,26 +199,20 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       position: fixed;
       inset: 0 0 auto 0;
       z-index: var(--z-header);
-      height: 64px;
+      height: 60px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       padding: 0 var(--gutter);
       pointer-events: none;
       opacity: 0;
-      transform: translate3d(0, -10px, 0);
-      transition: opacity 960ms var(--ease-out-expo) 260ms, transform 960ms var(--ease-out-expo) 260ms;
+      transition: opacity 720ms var(--ease-out-expo);
     }
-
     html.is-ready .main-header {
       opacity: 1;
-      transform: translate3d(0, 0, 0);
     }
-
     .main-header > * {
       pointer-events: auto;
     }
-
     .header-brand {
       gap: 10px;
       font-size: 0.72rem;
@@ -167,46 +226,25 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       inset: 0 0 auto 0;
       height: 1px;
       z-index: var(--z-progress);
-      background: rgba(242, 239, 233, 0.45);
+      background: rgba(242, 239, 233, 0.44);
       transform-origin: left;
       transform: scaleX(var(--scene-p, 0));
       pointer-events: none;
     }
 
-    .vessel-runway {
+    .morph-runway {
       position: relative;
       height: 600svh;
       z-index: var(--z-content);
     }
 
-    .vessel-stage {
+    .morph-stage {
       position: fixed;
       inset: 0;
       height: 100dvh;
       width: 100%;
       overflow: hidden;
-      display: grid;
-      place-items: center;
       pointer-events: none;
-    }
-
-    .vessel-stage::before {
-      content: "";
-      position: absolute;
-      width: min(76vw, 540px);
-      height: min(76vw, 540px);
-      border-radius: 50%;
-      background: radial-gradient(
-        circle,
-        rgba(var(--glow-rgb, 160, 182, 224), 0.24) 0%,
-        rgba(var(--glow-rgb, 160, 182, 224), 0.08) 42%,
-        rgba(0, 0, 0, 0) 72%
-      );
-      transform: translate3d(0, var(--vy, 0px), 0) scale(var(--glow-s, 1));
-      opacity: var(--glow-o, 0);
-      pointer-events: none;
-      will-change: transform, opacity;
-      transition: background 600ms ease;
     }
 
     .snap-stops {
@@ -214,316 +252,366 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       height: 100%;
       pointer-events: none;
     }
-
     .snap-stop {
       height: 100svh;
       width: 100%;
       scroll-snap-align: start;
-      scroll-snap-stop: always;
     }
 
-    .vessel {
-      position: relative;
-      width: var(--vessel-base-w, 520px);
-      height: var(--vessel-base-h, 420px);
+    /* S1 wordmark */
+    .origin-svg-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
       display: grid;
       place-items: center;
-      cursor: pointer;
-      pointer-events: auto;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      --press-s: 1;
-      transform: translate3d(0, var(--vy, 0px), 0) scale(var(--press-s, 1));
-      opacity: 0;
-      will-change: transform, opacity;
-      transition: transform 180ms var(--ease-out-expo);
+      pointer-events: none;
+      will-change: opacity;
+    }
+    .origin-h1 {
+      margin: 0;
+      line-height: 0;
+    }
+    .origin-svg {
+      width: min(82vw, 560px);
+      height: auto;
+      overflow: visible;
+    }
+    .origin-svg path {
+      fill: var(--ink-light);
+      transform-box: fill-box;
+      transform-origin: center;
+      will-change: transform;
     }
 
-    .vessel.is-pressing {
-      --press-s: 0.965;
+    /* Persistent object */
+    .object-anchor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 12;
+      pointer-events: none;
+      will-change: transform;
     }
-
-    #vessel:focus-visible {
-      outline: 2px solid var(--ink-light);
-      outline-offset: 6px;
+    .morph-core {
+      position: relative;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      will-change: width, height, border-radius, background, box-shadow;
     }
-
-    .vessel-inner {
+    .m-layer {
       position: absolute;
       inset: 0;
-      background-color: rgba(20, 16, 15, 0.92);
-      border: 1px solid rgba(242, 239, 233, 0.2);
-      overflow: hidden;
-      pointer-events: none;
-      clip-path: inset(0px 0px 0px 0px round 2px);
-      will-change: clip-path, background-color, border-color;
-    }
-
-    .vessel-sheen {
-      position: absolute;
-      inset: -40%;
-      background: linear-gradient(
-        115deg,
-        rgba(255, 255, 255, 0) 38%,
-        rgba(255, 255, 255, 0.14) 50%,
-        rgba(255, 255, 255, 0) 62%
-      );
-      transform: translate3d(-100%, 0, 0);
-      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       opacity: 0;
-    }
-
-    .vessel.is-interactive .vessel-sheen {
-      opacity: 1;
-      animation: sheen-sweep 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
-    @keyframes sheen-sweep {
-      0%, 62% { transform: translate3d(-100%, 0, 0); }
-      100% { transform: translate3d(100%, 0, 0); }
-    }
-
-    .vessel-art {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center;
-      background: var(--bg-void);
-      opacity: 0;
+      pointer-events: none;
       will-change: opacity, transform;
     }
 
-    .vessel-fill {
-      display: none;
+    /* S2: Vinyl + Rigged Tonearm */
+    .vinyl-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 50% 50%,
+        #f2efe9 0 3px,
+        #202020 3px 26%,
+        #0b0b0b 26.5% 28%,
+        repeating-radial-gradient(circle at 50% 50%, #171717 0 2px, #090909 2px 5px)
+      );
+      border: 1px solid rgba(242, 239, 233, 0.3);
+      box-shadow: 0 30px 72px rgba(0, 0, 0, 0.9);
+      animation: vinyl-spin 9s linear infinite;
+      animation-play-state: paused;
     }
-
-    .psp-shoulder {
+    .vinyl-disc.is-spinning {
+      animation-play-state: running;
+    }
+    @keyframes vinyl-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .tonearm-svg {
       position: absolute;
-      top: 50%;
-      width: 56px;
-      height: 12px;
-      border: 1px solid rgba(242, 239, 233, 0.34);
-      border-bottom: 0;
-      border-radius: 8px 8px 0 0;
-      background: rgba(255, 255, 255, 0.05);
-      font-family: var(--font-mono);
-      font-size: 9px;
-      letter-spacing: 0.14em;
-      color: rgba(242, 239, 233, 0.72);
-      display: grid;
-      place-items: center;
-      transform: translate3d(0, calc(var(--psp-h, 168px) / -2 - 12px), 0);
-      opacity: 0;
+      inset: -12% -12% 0 0;
+      width: 112%;
+      height: 112%;
       pointer-events: none;
-      z-index: 3;
+    }
+    .tonearm-rig {
+      transform-origin: 256px 46px;
+      will-change: transform;
     }
 
-    .psp-shoulder--l { left: calc(50% - var(--psp-w, 316px) / 2 + 26px); }
-    .psp-shoulder--r { right: calc(50% - var(--psp-w, 316px) / 2 + 26px); }
-
-    .psp-controls {
-      position: absolute;
-      width: var(--psp-w, 316px);
-      height: var(--psp-h, 168px);
+    /* S3: DualSense */
+    .console-wrap {
+      width: 100%;
+      height: 100%;
+      position: relative;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 18px;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .psp-controls.is-live {
+      justify-content: center;
       pointer-events: auto;
     }
-
-    .psp-dpad,
-    .psp-face {
+    .console-menu {
+      position: absolute;
+      bottom: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .console-opt {
+      background: transparent;
+      border: 0;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .console-opt.is-selected {
+      color: var(--ink-light);
+    }
+    .console-opt.is-selected::before {
+      content: "> ";
+    }
+    .console-opt:not(.is-selected)::before {
+      content: "  ";
+      white-space: pre;
+    }
+    .dualsense-body {
+      width: 100%;
+      height: 100%;
+      border-radius: 42px 42px 64px 64px;
+      background: linear-gradient(155deg, #2a2c33 0%, #101114 54%, #1c1e24 100%);
+      border: 1px solid rgba(242, 239, 233, 0.3);
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.9), inset 0 2px 14px rgba(242, 239, 233, 0.08);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 clamp(14px, 3.5vw, 28px);
+      gap: 8px;
+    }
+    .ds-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .dpad {
       display: grid;
       grid-template-columns: repeat(3, 24px);
       grid-template-rows: repeat(3, 24px);
       gap: 2px;
     }
-
-    .psp-key {
+    .ds-btn {
       width: 24px;
       height: 24px;
       border-radius: 5px;
-      border: 1px solid rgba(242, 239, 233, 0.28);
-      background: rgba(14, 14, 14, 0.72);
-      color: rgba(242, 239, 233, 0.85);
-      font-size: 10px;
-      display: grid;
-      place-items: center;
-      transition: transform 110ms ease, background-color 110ms ease, border-color 110ms ease;
-    }
-
-    .psp-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1px solid rgba(242, 239, 233, 0.34);
-      background: rgba(14, 14, 14, 0.72);
-      color: rgba(242, 239, 233, 0.9);
-      font-size: 11px;
-      line-height: 1;
-      display: grid;
-      place-items: center;
-      transition: transform 110ms ease, background-color 110ms ease, border-color 110ms ease;
-    }
-
-    .psp-key:active,
-    .psp-key.is-pressed,
-    .psp-btn:active,
-    .psp-btn.is-pressed {
-      transform: scale(0.84);
-      background: rgba(242, 239, 233, 0.28);
-      border-color: var(--ink-light);
-    }
-
-    .psp-key:focus-visible,
-    .psp-btn:focus-visible,
-    .psp-shoulder:focus-visible {
-      outline: 2px solid var(--ink-light);
-      outline-offset: 2px;
-    }
-
-    .psp-dpad__up { grid-column: 2; grid-row: 1; }
-    .psp-dpad__left { grid-column: 1; grid-row: 2; }
-    .psp-dpad__right { grid-column: 3; grid-row: 2; }
-    .psp-dpad__down { grid-column: 2; grid-row: 3; }
-
-    .psp-btn--tri { grid-column: 2; grid-row: 1; }
-    .psp-btn--sq { grid-column: 1; grid-row: 2; }
-    .psp-btn--cir { grid-column: 3; grid-row: 2; }
-    .psp-btn--x { grid-column: 2; grid-row: 3; }
-
-    .vessel-screen {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .screen-mode {
-      font-family: var(--font-display);
-      font-size: 0.84rem;
-      font-weight: 600;
-      letter-spacing: 0.3em;
-      padding-left: 0.3em;
+      background: #17181c;
+      border: 1px solid rgba(242, 239, 233, 0.32);
       color: var(--ink-light);
+      font-size: 9px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
     }
-
-    .state-caption {
-      position: fixed;
-      inset: 0;
-      height: 100dvh;
-      z-index: var(--z-caption);
+    .ds-btn:active {
+      background: var(--ink-light);
+      color: var(--bg-void);
+    }
+    .ds-btn.round {
+      border-radius: 50%;
+      font-size: 11px;
+    }
+    .up { grid-column: 2; grid-row: 1; }
+    .left { grid-column: 1; grid-row: 2; }
+    .right { grid-column: 3; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 3; }
+    .stick {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 32%, #484a52, #101114 72%);
+      border: 2px solid rgba(242, 239, 233, 0.34);
+      cursor: pointer;
+    }
+    .stick:active {
+      transform: scale(0.9);
+    }
+    .ds-center {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 72px var(--gutter) 56px;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      will-change: opacity, transform;
+      gap: 8px;
     }
-
-    .state-caption--origin {
-      opacity: 1;
+    .touchpad {
+      width: clamp(56px, 14vw, 96px);
+      height: 40px;
+      border-radius: 8px;
+      background: #0c0d10;
+      border: 1px solid rgba(242, 239, 233, 0.2);
     }
-
-    .origin-wordmark {
-      margin: 0;
+    .sys-row {
       display: flex;
-      align-items: center;
-      justify-content: center;
+      gap: 6px;
+    }
+    .sys-btn {
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      letter-spacing: 0.1em;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(242, 239, 233, 0.08);
+      border: 1px solid rgba(242, 239, 233, 0.32);
+      color: var(--ink-light);
+      cursor: pointer;
+    }
+    .sys-btn:active {
+      background: var(--ink-light);
+      color: var(--bg-void);
+    }
+
+    /* S4: iPhone */
+    .iphone {
       width: 100%;
-      line-height: 0;
-      transform-origin: center center;
-      text-shadow: 0 2px 32px rgba(242, 239, 233, 0.14);
-      opacity: 0;
-      transition: opacity 1180ms var(--ease-out-expo) 180ms;
+      height: 100%;
+      border-radius: 38px;
+      background: linear-gradient(160deg, #1d1e22, #09090b);
+      border: 2px solid rgba(242, 239, 233, 0.32);
+      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.9), inset 0 0 0 4px #050505;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: auto;
     }
-
-    html.is-ready .origin-wordmark {
-      opacity: 1;
+    .island {
+      width: 58px;
+      height: 15px;
+      border-radius: 999px;
+      background: #000;
     }
-
-    .origin-wordmark svg {
-      width: min(82vw, 560px);
-      height: auto;
-      fill: var(--ink-light);
-      overflow: visible;
-    }
-
-    .state-caption--music,
-    .state-caption--console,
-    .state-caption--personal {
-      justify-content: flex-end;
-      padding-bottom: clamp(64px, 11svh, 108px);
-      padding-inline: clamp(20px, 6vw, 48px);
+    .app-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-
-    .caption-title {
-      font-family: var(--font-editorial);
-      font-style: italic;
-      font-size: clamp(1.5rem, 4.2vw, 2.25rem);
-      line-height: 1.2;
-      max-width: 22ch;
-      color: var(--ink-light);
-    }
-
-    .caption-body {
-      max-width: 34ch;
-      font-size: clamp(0.88rem, 1.55vw, 1rem);
-      line-height: 1.62;
-      color: rgba(242, 239, 233, 0.76);
-    }
-
-    .state-caption--ledger {
-      justify-content: center;
-      gap: 16px;
-      padding-inline: clamp(24px, 7vw, 48px);
-    }
-
-    .state-caption--archive {
-      padding: 0 var(--gutter);
-      justify-content: center;
+    .app-tile {
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 12px;
-      color: var(--ink-paper);
+      gap: 6px;
+      color: var(--ink-light);
+      text-decoration: none;
+    }
+    .app-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      border: 1px solid rgba(242, 239, 233, 0.34);
+      background: linear-gradient(145deg, rgba(242, 239, 233, 0.16), rgba(242, 239, 233, 0.03));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .app-name {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      text-align: center;
+    }
+    .home-bar {
+      width: 64px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(242, 239, 233, 0.34);
     }
 
-    .archive-word {
-      font-family: var(--font-editorial);
-      font-style: italic;
-      font-weight: 400;
-      font-size: clamp(1.55rem, 5.2vw, 2.4rem);
-      line-height: 1.18;
-      max-width: min(220px, 64vw);
-      color: var(--ink-paper);
+    /* S5 -> Coin -> S6 */
+    .heart-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 24px 52px rgba(242, 239, 233, 0.16));
+    }
+    .coin {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #f5e6bf 0%, #c8a45c 52%, #5c4820 100%);
+      border: 2px solid rgba(245, 230, 191, 0.85);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #1c1608;
+    }
+    .star-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 22px 52px rgba(242, 239, 233, 0.24));
     }
 
-    .state-caption--archive .caption-body,
-    .archive-body {
-      max-width: min(210px, 60vw);
-      font-size: 0.84rem;
-      line-height: 1.55;
-      color: rgba(26, 25, 23, 0.82);
+    /* Separated ĐẠI / TIỂU Typographic Monograph */
+    .typo-big,
+    .typo-small {
+      position: fixed;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
     }
+    .typo-big {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.048em;
+      line-height: 0.9;
+      font-size: clamp(2rem, 7vw, 5.2rem);
+    }
+    .typo-small {
+      font-family: var(--font-mono);
+      font-size: clamp(0.66rem, 1.05vw, 0.8rem);
+      line-height: 1.65;
+      color: var(--ink-muted);
+      max-width: 28ch;
+      pointer-events: auto;
+    }
+    .typo-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--ink-light);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(242, 239, 233, 0.28);
+      padding-bottom: 2px;
+    }
+
+    #big1 { left: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); }
+    #sm1  { right: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); text-align: right; }
+
+    #big2 { left: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); }
+    #sm2  { right: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); text-align: right; }
+
+    #big3 { right: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); text-align: right; }
+    #sm3  { left: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); }
+
+    #big4 { left: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); }
+    #sm4  { right: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); text-align: right; }
+
+    #big5 { right: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); text-align: right; }
+    #sm5  { left: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); }
 
     .void-footer {
       position: fixed;
@@ -537,191 +625,20 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       background: rgba(8, 8, 8, 0.86);
       border-top: 1px solid rgba(242, 239, 233, 0.08);
       font-family: var(--font-mono);
-      font-size: 0.62rem;
-      letter-spacing: 0.1em;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
       color: rgba(242, 239, 233, 0.56);
-      opacity: clamp(0, calc((var(--scene-p, 0) - 0.92) * 14), 1);
-      pointer-events: auto;
+      opacity: clamp(0, calc((var(--scene-p, 0) - 0.9) * 12), 1);
     }
-
     .void-footer__links {
       display: flex;
-      gap: 16px;
-    }
-
-    @media (max-width: 520px) {
-      :root {
-        --vessel-base-w: 320px;
-        --vessel-base-h: 360px;
-      }
-      .psp-controls {
-        padding: 0 12px;
-      }
-      .psp-dpad,
-      .psp-face {
-        grid-template-columns: repeat(3, 21px);
-        grid-template-rows: repeat(3, 21px);
-      }
-      .psp-key,
-      .psp-btn {
-        width: 21px;
-        height: 21px;
-        font-size: 9px;
-      }
-      .psp-shoulder {
-        width: 44px;
-      }
-      .void-footer {
-        font-size: 0.56rem;
-        letter-spacing: 0.06em;
-      }
-      .void-footer__links {
-        gap: 12px;
-      }
+      gap: 14px;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-snap-type: none;
-      }
-      .vessel-runway {
-        height: auto;
-      }
-      .vessel-stage {
-        position: relative;
-        height: auto;
-      }
-      .snap-stops,
-      .vessel,
-      .vessel-stage::before {
-        display: none;
-      }
-      .state-caption {
-        position: relative;
-        height: auto;
-        opacity: 1;
-        padding-block: 56px;
-      }
-      .void-footer {
-        position: relative;
-        opacity: 1;
-      }
-      .detent-rail {
-        display: none;
-      }
-    }
-
-    /* Hardware Detent & Telemetry Rail (React 19 MainStage island) */
-    .detent-rail {
-      position: fixed;
-      right: clamp(12px, 2.4vw, 32px);
-      top: 50%;
-      transform: translate3d(0, -50%, 0);
-      z-index: var(--z-header);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-      pointer-events: auto;
-      opacity: 0;
-      transition: opacity 720ms var(--ease-out-expo) 420ms;
-    }
-
-    @media (max-width: 720px) {
-      .detent-rail {
-        top: 0;
-        right: var(--gutter);
-        height: 64px;
-        transform: none;
-        justify-content: center;
-      }
-      .detent-rail__body {
-        display: none;
-      }
-    }
-
-    .detent-telemetry {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.6875rem;
-      letter-spacing: 0.14em;
-      color: rgba(242, 239, 233, 0.72);
-      white-space: nowrap;
-    }
-
-    .detent-rail__body {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    html.is-ready .detent-rail {
-      opacity: 1;
-    }
-
-    .detent-track {
-      position: relative;
-      width: 1px;
-      height: calc(6 * 44px);
-      background: rgba(242, 239, 233, 0.12);
-      overflow: visible;
-    }
-
-    .detent-indicator {
-      position: absolute;
-      top: 12px;
-      left: -1px;
-      width: 3px;
-      height: 20px;
-      background: rgba(242, 239, 233, 0.9);
-      border-radius: 1px;
-      will-change: transform;
-    }
-
-    .detent-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .detent-btn {
-      min-width: 44px;
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 6px;
-      padding: 0 6px;
-      color: rgba(242, 239, 233, 0.36);
-      font-family: var(--font-mono);
-      font-size: 0.625rem;
-      letter-spacing: 0.12em;
-      transition: color 220ms var(--ease-out-expo);
-    }
-
-    .detent-btn:hover,
-    .detent-btn:focus-visible,
-    .detent-btn.is-active {
-      color: rgba(242, 239, 233, 0.92);
-    }
-
-    .detent-tick {
-      width: 6px;
-      height: 1px;
-      background: currentColor;
-      transition: width 220ms var(--ease-out-expo);
-    }
-
-    .detent-btn.is-active .detent-tick {
-      width: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .detent-rail {
-        right: 6px;
-      }
-      .detent-code {
-        display: none;
-      }
+      html { scroll-snap-type: none; }
+      .vinyl-disc { animation: none; }
     }
   }
-</style>
+  </style>
+</BaseLayout>

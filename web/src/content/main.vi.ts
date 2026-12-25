@@ -1,26 +1,40 @@
 export const MAIN_COPY = {
   title: "POSTLAIN",
-  description: "Nơi âm thanh, công cụ và trách nhiệm gặp nhau trong một khoảng lặng vừa đủ.",
+  description: "Âm nhạc, công cụ và những điều ở lại.",
   skip: "Bỏ qua tới nội dung chính",
   music: {
-    lead: "Âm thanh không cần phải ồn để ở lại.",
-    body: "Có những điều chỉ nghe rõ khi không còn gì chen vào.",
+    big: ["ÂM THANH", "Ở LẠI"],
+    small: "Một mạch phát hành giữ nguyên từ đầu.",
+    linkLabel: "Artist →",
+    href: "/artist/",
   },
   console: {
-    lead: "Khi cầm lên, mọi thứ khác lùi lại.",
-    body: "Một không gian được dựng ra chỉ để người chơi thật sự ở trong đó.",
+    big: ["CHỈ CÒN", "TRÒ CHƠI"],
+    small: "▲ / ▼ để chọn · SELECT, PLAY hoặc 4 nút bên phải xác nhận.",
+    goLabel: "Đi tới",
+    goHref: "https://launcher.postlain.com/",
+    downloadLabel: "Tải về",
+    downloadHref: "https://launcher.postlain.com/download/",
   },
   personal: {
-    lead: "Công cụ tốt nhất là công cụ biết im lặng.",
-    body: "Ở đó khi cần, biến mất khi bạn đang sống.",
+    big: ["GỌN LẠI", "MỖI NGÀY"],
+    small: "Xoay dọc thành màn hình tĩnh lặng cho nhịp sống hàng ngày.",
+    app1Label: "Hành trình",
+    app1Href: "https://launcher.postlain.com/",
+    app2Label: "Kỷ nguyên mới",
+    app2Href: "https://launcher.postlain.com/download/",
   },
-  ledger: {
-    lead: "Làm ra một thứ gì đó, là mang theo một phần trách nhiệm.",
-    body: "Mọi đóng góp đều có chỗ quay về cộng đồng — và không giấu sau cánh cửa đóng.",
+  charity: {
+    big: ["GỬI LẠI", "CHO ĐỜI"],
+    small: "Mọi đóng góp có sổ đối soát công khai.",
+    linkLabel: "LOSTPAIN →",
+    href: "/lostpain/",
   },
-  archive: {
-    lead: "Thứ đáng giữ lại, nên được đặt trên giấy.",
-    body: "Chậm hơn màn hình, rõ ràng hơn trí nhớ.",
+  about: {
+    big: ["POSTLAIN", "LÀ GÌ"],
+    small: "Nguồn gốc, nguyên tắc, và những thứ giữ nguyên.",
+    linkLabel: "About →",
+    href: "/about/",
   },
   footer: {
     copyright: "© 2026 POSTLAIN",
