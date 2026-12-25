@@ -1,8 +1,8 @@
-/* POSTLAIN — Main v6.0 (Pure Black Void -> Flowing Apple Gradient Ribbons -> Continuous Scroll)
- * Zero P emblem in background. Zero cards. Zero boxed buttons.
+/* POSTLAIN — Main v5.1 (Zero-Overlap Scene Windows, Balanced Typography, Varied Act Layouts)
+ * Preserves unified #080808 void + Welcome/Change + Apple-style flowing gradient background.
  */
 :root {
-  --bg-void: #000000;
+  --bg-void: #080808;
   --ink-light: #f2efe9;
   --ink-muted: rgba(242, 239, 233, 0.56);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -11,11 +11,12 @@
 
 html,
 body.main-body {
-  background: #000000 !important;
+  background: #080808 !important;
   color: var(--ink-light);
   overflow-x: clip;
 }
 
+/* Header: weightless floating hairline */
 .main-header {
   position: fixed;
   top: 0;
@@ -43,9 +44,16 @@ body.main-body {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.24em;
-  color: rgba(242, 239, 233, 0.9);
+  color: rgba(242, 239, 233, 0.88);
 }
 
+.header-brand img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* Frameless language switch */
 .main-body .lang-switch {
   border: 0;
   padding: 0;
@@ -74,6 +82,7 @@ body.main-body {
   background: var(--ink-light);
 }
 
+/* Top edge scroll progress hairline */
 .edge-progress {
   position: fixed;
   top: 0;
@@ -81,17 +90,19 @@ body.main-body {
   right: 0;
   height: 1px;
   z-index: 50;
-  background: rgba(242, 239, 233, 0.45);
+  background: rgba(242, 239, 233, 0.48);
   transform-origin: left;
   transform: scaleX(var(--scene-p, 0));
   pointer-events: none;
 }
 
-/* Continuous scroll runway on pure transparent void so ambient ribbons shine through */
+/* =========================================================
+   THE CONTINUOUS SCROLL RUNWAY (One unified 520svh canvas)
+   ========================================================= */
 .cinema-runway {
   position: relative;
-  height: 460svh;
-  background: transparent;
+  height: 520svh;
+  background: #080808;
 }
 
 .cinema-stage {
@@ -105,6 +116,7 @@ body.main-body {
   isolation: isolate;
 }
 
+/* Shared scene layer */
 .scene-layer {
   position: absolute;
   inset: 0;
@@ -126,6 +138,7 @@ body.main-body {
   pointer-events: auto;
 }
 
+/* ---- SCENE 0: OPENING (Centered Void) ---- */
 .scene-opening {
   align-items: center;
   text-align: center;
@@ -148,72 +161,86 @@ body.main-body {
   font-style: italic;
   font-size: clamp(1.35rem, 3vw, 2.1rem);
   line-height: 1.35;
-  color: rgba(242, 239, 233, 0.84);
+  color: rgba(242, 239, 233, 0.82);
 }
 
 .hero-cue {
   position: absolute;
   bottom: 34px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  text-align: center;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.24em;
-  color: rgba(242, 239, 233, 0.45);
+  color: rgba(242, 239, 233, 0.44);
 }
 
+/* ---- SHARED SCENE TYPE & CLEAN PORTAL LINK ---- */
 .scene-eyebrow {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.24em;
-  color: rgba(242, 239, 233, 0.56);
+  color: rgba(242, 239, 233, 0.5);
   margin-bottom: 18px;
 }
 
 .scene-heading {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 6vw, 4.8rem);
+  font-size: clamp(2rem, 5.6vw, 4.4rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-  max-width: 14ch;
-  margin-bottom: 18px;
+  letter-spacing: -0.035em;
+  line-height: 1.14;
+  max-width: 15ch;
+  margin-bottom: 20px;
 }
 
 .scene-prose {
   max-width: 40ch;
-  font-size: clamp(1rem, 1.8vw, 1.2rem);
-  line-height: 1.62;
-  color: rgba(242, 239, 233, 0.78);
+  font-size: clamp(0.98rem, 1.75vw, 1.16rem);
+  line-height: 1.65;
+  color: rgba(242, 239, 233, 0.72);
   margin-bottom: 28px;
 }
 
+/* Clean editorial portal link — tight underline matching text width, no italic mismatch */
 .inline-portal {
   display: inline-flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   width: fit-content;
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--ink-light);
   padding-bottom: 6px;
-  border-bottom: 1px solid rgba(242, 239, 233, 0.35);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.42);
   transition: border-color 240ms var(--ease-out-expo), gap 240ms var(--ease-out-expo);
+}
+
+.inline-portal__arrow {
+  display: inline-block;
+  transition: transform 240ms var(--ease-out-expo);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .inline-portal:hover {
     border-color: var(--ink-light);
-    gap: 18px;
+    gap: 14px;
+  }
+  .inline-portal:hover .inline-portal__arrow {
+    transform: translate3d(2px, -2px, 0);
   }
 }
 
+/* ---- SCENE 1: MUSIC (Artwork-Led Asymmetric Grid) ---- */
 .scene-music {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
-  gap: clamp(28px, 6vw, 80px);
+  gap: clamp(28px, 6vw, 84px);
 }
 
 .floating-sleeve {
@@ -222,7 +249,7 @@ body.main-body {
   justify-self: end;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 36px 100px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 36px 100px rgba(0, 0, 0, 0.78);
   transform: translate3d(0, var(--sleeve-y, 0px), 0) scale(var(--sleeve-s, 1));
   will-change: transform;
 }
@@ -239,48 +266,62 @@ body.main-body {
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.16em;
-  color: rgba(242, 239, 233, 0.52);
+  color: rgba(242, 239, 233, 0.48);
   text-align: right;
 }
 
+/* ---- SCENE 2: TOOLS (Centered Balanced Dual Typography — same family) ---- */
 .scene-tools {
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
 }
 
 .mode-duo {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: clamp(16px, 4vw, 48px);
-  margin: 12px 0 24px;
+  gap: clamp(16px, 4vw, 44px);
+  margin: 12px 0 28px;
 }
 
 .mode-word {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 7vw, 5.4rem);
+  font-size: clamp(2.3rem, 7vw, 5.2rem);
   font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 1;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
   color: var(--ink-light);
 }
 
-.mode-word--muted {
-  color: rgba(242, 239, 233, 0.4);
-  font-family: var(--font-editorial);
-  font-style: italic;
+.mode-word--secondary {
+  color: rgba(242, 239, 233, 0.44);
   font-weight: 400;
 }
 
+.mode-sep {
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  color: rgba(242, 239, 233, 0.28);
+}
+
+.scene-tools .scene-prose {
+  margin-inline: auto;
+}
+
+/* ---- SCENE 3: LOSTPAIN (Right-Aligned / Asymmetric Ledger Focus) ---- */
 .scene-ledger {
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
 }
 
 .ratio-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: clamp(24px, 6vw, 64px);
-  margin: 10px 0 28px;
+  justify-content: center;
+  gap: clamp(28px, 6vw, 72px);
+  margin: 10px 0 32px;
 }
 
 .ratio-num {
@@ -294,14 +335,19 @@ body.main-body {
 
 .ratio-num span {
   display: block;
-  margin-top: 8px;
+  margin-top: 10px;
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(242, 239, 233, 0.52);
+  color: rgba(242, 239, 233, 0.48);
 }
 
+.scene-ledger .scene-prose {
+  margin-inline: auto;
+}
+
+/* ---- SCENE 4: ARCHIVE (Final Quiet Threshold -> /about/) ---- */
 .scene-archive {
   align-items: center;
   text-align: center;
@@ -312,7 +358,7 @@ body.main-body {
   font-style: italic;
   font-weight: 400;
   font-size: clamp(3rem, 10vw, 7.2rem);
-  line-height: 1.04;
+  line-height: 1.06;
   color: var(--ink-light);
   margin-bottom: 18px;
 }
@@ -321,10 +367,11 @@ body.main-body {
   max-width: 36ch;
   font-size: 1rem;
   line-height: 1.62;
-  color: rgba(242, 239, 233, 0.72);
-  margin-bottom: 28px;
+  color: rgba(242, 239, 233, 0.65);
+  margin-bottom: 30px;
 }
 
+/* Quiet bottom legal line */
 .void-footer {
   position: relative;
   z-index: 10;
@@ -332,11 +379,11 @@ body.main-body {
   align-items: center;
   justify-content: space-between;
   padding: 28px var(--gutter) 36px;
-  background: transparent;
+  background: #080808;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.16em;
-  color: rgba(242, 239, 233, 0.42);
+  color: rgba(242, 239, 233, 0.36);
 }
 
 .void-footer__links {
@@ -344,20 +391,36 @@ body.main-body {
   gap: 20px;
 }
 
+/* =========================================================
+   MOBILE (<= 760px)
+   ========================================================= */
 @media (max-width: 760px) {
   .scene-music {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 24px;
   }
 
   .floating-sleeve {
     order: -1;
     justify-self: start;
-    width: min(62vw, 240px);
+    width: min(64vw, 250px);
   }
 
   .sleeve-note {
     text-align: left;
+  }
+
+  .mode-duo {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mode-sep {
+    display: none;
+  }
+
+  .ratio-strip {
+    gap: 24px;
   }
 }
 

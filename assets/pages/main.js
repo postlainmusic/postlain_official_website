@@ -1,17 +1,17 @@
-import { initCurtain } from '/assets/core/curtain.js?v=20261225-8';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-8';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-8';
+import { initCurtain } from '/assets/core/curtain.js?v=20261225-9';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-9';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-9';
 
 /*
- * Continuous single-canvas scroll-scrubbed choreography.
- * Pure black void -> flowing Apple-like gradient ribbons -> smooth scroll scenes.
+ * STRICT non-overlapping scene windows (zero text collision):
+ * Each act reaches opacity 0 COMPLETELY with a 0.02 breath gap before the next act begins fading in.
  */
 const SCENES = [
-  { id: 'scene-opening', start: 0.0,  peakIn: 0.0,  peakOut: 0.14, end: 0.24, tint: [164, 192, 224] },
-  { id: 'scene-music',   start: 0.18, peakIn: 0.28, peakOut: 0.40, end: 0.50, tint: [204, 88, 108]  },
-  { id: 'scene-tools',   start: 0.44, peakIn: 0.54, peakOut: 0.64, end: 0.74, tint: [122, 168, 228] },
-  { id: 'scene-ledger',  start: 0.68, peakIn: 0.77, peakOut: 0.85, end: 0.92, tint: [188, 182, 224] },
-  { id: 'scene-archive', start: 0.86, peakIn: 0.94, peakOut: 1.0,  end: 1.05, tint: [216, 192, 160] },
+  { id: 'scene-opening', start: 0.00, peakIn: 0.00, peakOut: 0.11, end: 0.17, tint: [168, 186, 224] },
+  { id: 'scene-music',   start: 0.19, peakIn: 0.25, peakOut: 0.34, end: 0.40, tint: [196, 102, 92]  },
+  { id: 'scene-tools',   start: 0.42, peakIn: 0.48, peakOut: 0.57, end: 0.63, tint: [132, 168, 214] },
+  { id: 'scene-ledger',  start: 0.65, peakIn: 0.71, peakOut: 0.79, end: 0.84, tint: [214, 208, 194] },
+  { id: 'scene-archive', start: 0.86, peakIn: 0.92, peakOut: 1.00, end: 1.05, tint: [222, 218, 208] },
 ];
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
@@ -48,8 +48,8 @@ function initContinuousCinema() {
     root.style.setProperty('--scene-p', p.toFixed(4));
 
     if (sleeve) {
-      const sy = (0.34 - p) * 140;
-      const ss = 0.94 + clamp((p - 0.18) / 0.22, 0, 1) * 0.1;
+      const sy = (0.30 - p) * 110;
+      const ss = 0.95 + clamp((p - 0.19) / 0.18, 0, 1) * 0.08;
       sleeve.style.setProperty('--sleeve-y', `${sy.toFixed(1)}px`);
       sleeve.style.setProperty('--sleeve-s', ss.toFixed(4));
     }
@@ -64,18 +64,18 @@ function initContinuousCinema() {
 
       if (p < scene.start || p > scene.end) {
         o = 0;
-        y = p < scene.start ? 44 : -44;
-        scale = p < scene.start ? 0.97 : 1.02;
+        y = p < scene.start ? 36 : -36;
+        scale = p < scene.start ? 0.975 : 1.015;
       } else if (p < scene.peakIn) {
         const t = smooth(clamp((p - scene.start) / Math.max(scene.peakIn - scene.start, 0.001), 0, 1));
         o = t;
-        y = (1 - t) * 40;
-        scale = 0.97 + t * 0.03;
+        y = (1 - t) * 32;
+        scale = 0.975 + t * 0.025;
       } else if (p > scene.peakOut) {
         const t = smooth(clamp((p - scene.peakOut) / Math.max(scene.end - scene.peakOut, 0.001), 0, 1));
         o = 1 - t;
-        y = -t * 40;
-        scale = 1 + t * 0.02;
+        y = -t * 32;
+        scale = 1 + t * 0.015;
       } else {
         o = 1;
         y = 0;
@@ -118,5 +118,5 @@ function initContinuousCinema() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-8');
+initI18n('/assets/data/i18n.main.json?v=20261225-9');
 initContinuousCinema();
