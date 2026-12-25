@@ -1,4 +1,4 @@
-/* POSTLAIN — Global Curtain v8.4 (Font-Ready Lock + GPU Breathing Gradient Halo Around Hollow POSTLAIN Word) */
+/* POSTLAIN — Global Curtain v8.5 (Strict Montserrat 600 + Dual-Layer Rim Glow & Aurora Halo) */
 :root {
   --load-p: 0;
   --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -38,38 +38,67 @@
   place-items: center;
   user-select: none;
   opacity: 0;
-  transition: opacity 260ms ease;
+  transition: opacity 280ms ease;
 }
 
-/* Subtle GPU-only breathing gradient halo radiating behind & around the hollow letters */
-.pl-curtain__word-wrap::before {
+/* Layer 1: Dual opposing gradient aurora behind the word */
+.pl-curtain__word-wrap::before,
+.pl-curtain__word-wrap::after {
   content: '';
   position: absolute;
-  inset: -75% -28%;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(242, 239, 233, 0.22) 0%,
-    rgba(160, 182, 224, 0.14) 34%,
-    rgba(196, 130, 118, 0.06) 58%,
-    rgba(8, 8, 8, 0) 76%
-  );
-  transform: scale(0.92);
-  opacity: 0.38;
   pointer-events: none;
   z-index: 0;
   will-change: transform, opacity;
-  animation: pl-curtain-breathe 2.6s ease-in-out infinite;
 }
 
-@keyframes pl-curtain-breathe {
+.pl-curtain__word-wrap::before {
+  width: 140%;
+  height: 280%;
+  left: -30%;
+  top: -90%;
+  background: radial-gradient(
+    ellipse at 35% 50%,
+    rgba(130, 174, 255, 0.34) 0%,
+    rgba(130, 174, 255, 0.10) 42%,
+    rgba(8, 8, 8, 0) 70%
+  );
+  animation: pl-aurora-left 3.4s ease-in-out infinite;
+}
+
+.pl-curtain__word-wrap::after {
+  width: 140%;
+  height: 280%;
+  right: -30%;
+  top: -90%;
+  background: radial-gradient(
+    ellipse at 65% 50%,
+    rgba(242, 239, 233, 0.28) 0%,
+    rgba(214, 130, 118, 0.18) 38%,
+    rgba(8, 8, 8, 0) 70%
+  );
+  animation: pl-aurora-right 3.4s ease-in-out infinite;
+}
+
+@keyframes pl-aurora-left {
   0%, 100% {
-    transform: scale(0.92);
-    opacity: 0.28;
+    transform: translate3d(-6%, 0, 0) scale(0.92);
+    opacity: 0.35;
   }
   50% {
-    transform: scale(1.08);
+    transform: translate3d(8%, 0, 0) scale(1.12);
+    opacity: 0.92;
+  }
+}
+
+@keyframes pl-aurora-right {
+  0%, 100% {
+    transform: translate3d(6%, 0, 0) scale(1.08);
     opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(-8%, 0, 0) scale(0.90);
+    opacity: 0.32;
   }
 }
 
@@ -80,10 +109,9 @@
 
 .pl-curtain__word {
   position: relative;
-  z-index: 1;
-  font-family: var(--font-display, 'Montserrat', sans-serif);
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif !important;
   font-size: clamp(2.6rem, 12vw, 7.6rem);
-  font-weight: 600;
+  font-weight: 600 !important;
   letter-spacing: -0.04em;
   line-height: 1;
   white-space: nowrap;
@@ -91,15 +119,34 @@
   text-rendering: optimizeLegibility;
 }
 
-.pl-curtain__word--outline {
+/* Layer 2: Rim glow directly tracing the hollow letters (static filter, GPU-only opacity pulse) */
+.pl-curtain__word--glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(242, 239, 233, 0.38);
+  -webkit-text-stroke: 2px rgba(242, 239, 233, 0.72);
+  filter: blur(8px);
+  opacity: 0.3;
+  will-change: opacity;
+  animation: pl-rim-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pl-rim-pulse {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.82; }
+}
+
+.pl-curtain__word--outline {
+  z-index: 2;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(242, 239, 233, 0.44);
 }
 
 .pl-curtain__word--fill {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   color: #f2efe9;
   clip-path: inset(0 calc((1 - var(--load-p, 0)) * 100%) 0 0);
   transition: clip-path 180ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -122,8 +169,10 @@ html.is-scattering .vessel {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pl-curtain__word-wrap::before {
+  .pl-curtain__word-wrap::before,
+  .pl-curtain__word-wrap::after,
+  .pl-curtain__word--glow {
     animation: none;
-    opacity: 0.4;
+    opacity: 0.45;
   }
 }

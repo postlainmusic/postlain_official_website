@@ -1,4 +1,4 @@
-/* POSTLAIN — Global Curtain v8.3 (Font-Locked WOTY Dual-Progress Preloader) */
+/* POSTLAIN — Global Curtain v8.5 (Strict Montserrat 600 Load + Rim Glow Layer) */
 const MIN_DURATION_MS = 1800;
 const HOLD_AT_FULL_MS = 180;
 let curtainEl = null;
@@ -11,6 +11,7 @@ function buildCurtain() {
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `
     <div class="pl-curtain__word-wrap">
+      <span class="pl-curtain__word pl-curtain__word--glow">POSTLAIN</span>
       <span class="pl-curtain__word pl-curtain__word--outline">POSTLAIN</span>
       <span class="pl-curtain__word pl-curtain__word--fill">POSTLAIN</span>
     </div>
@@ -31,8 +32,8 @@ function easeOutCubic(t) {
 function waitForDisplayFont() {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
   return Promise.race([
-    document.fonts.load('600 1em Montserrat').catch(() => {}),
-    new Promise((r) => setTimeout(r, 700)),
+    document.fonts.load('600 48px Montserrat').catch(() => {}),
+    new Promise((r) => setTimeout(r, 2000)),
   ]);
 }
 
@@ -99,7 +100,6 @@ export function initCurtain() {
   let finished = false;
   let startTime = performance.now();
 
-  // Reveal hollow POSTLAIN word only after Montserrat 600 is actually loaded (prevents FOUT)
   waitForDisplayFont().then(() => {
     if (curtainEl) curtainEl.classList.add('is-font-ready');
   });
