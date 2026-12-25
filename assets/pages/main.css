@@ -1,4 +1,4 @@
-/* POSTLAIN — Main v7.3 (Persistent Vessel — Hidden Scrollbar, Magnetic Snap Physics, Column Collapse Morph) */
+/* POSTLAIN — Main v7.4 (Native CSS Scroll Snap Physics, One Swipe = One State, Accessible Footer) */
 :root {
   --bg-void: #080808;
   --ink-light: #f2efe9;
@@ -9,7 +9,14 @@
   --scene-p: 0;
 }
 
-html,
+html {
+  background: #080808 !important;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
 body.main-body {
   background: #080808 !important;
   color: var(--ink-light);
@@ -107,11 +114,11 @@ body.main-body::-webkit-scrollbar {
 }
 
 /* =========================================================
-   CONTINUOUS RUNWAY — Transparent over #ambient-field
+   CONTINUOUS RUNWAY + 6 NATIVE SNAP STOPS
    ========================================================= */
 .vessel-runway {
   position: relative;
-  height: 620svh;
+  height: 600svh;
   background: transparent;
   z-index: 10;
 }
@@ -125,6 +132,22 @@ body.main-body::-webkit-scrollbar {
   display: grid;
   place-items: center;
   background: transparent;
+}
+
+.snap-stops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.snap-stop {
+  height: 100svh;
+  width: 100%;
+  flex: 0 0 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 /* =========================================================
@@ -169,12 +192,8 @@ body.main-body::-webkit-scrollbar {
 }
 
 @keyframes vessel-breathe-opacity {
-  0%, 100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 
 .vessel-inner {
@@ -206,12 +225,8 @@ body.main-body::-webkit-scrollbar {
 }
 
 @keyframes sheen-sweep {
-  0%, 62% {
-    transform: translate3d(-100%, 0, 0);
-  }
-  100% {
-    transform: translate3d(100%, 0, 0);
-  }
+  0%, 62% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(100%, 0, 0); }
 }
 
 .vessel-art {
@@ -452,19 +467,21 @@ body.main-body::-webkit-scrollbar {
   color: rgba(26, 25, 23, 0.76);
 }
 
-/* Subtle bottom legal line */
+/* Footer has its own snap stop so user can always scroll down to it */
 .void-footer {
   position: relative;
   z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px var(--gutter) 32px;
-  background: transparent;
+  padding: 28px var(--gutter) 40px;
+  background: rgba(8, 8, 8, 0.86);
+  border-top: 1px solid rgba(242, 239, 233, 0.08);
+  scroll-snap-align: end;
   font-family: var(--font-mono);
   font-size: 0.64rem;
   letter-spacing: 0.16em;
-  color: rgba(242, 239, 233, 0.38);
+  color: rgba(242, 239, 233, 0.48);
 }
 
 .void-footer__links {
@@ -493,9 +510,13 @@ body.main-body::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-snap-type: none;
+  }
   .vessel-runway {
     height: auto;
   }
+  .snap-stops,
   .vessel {
     display: none;
   }

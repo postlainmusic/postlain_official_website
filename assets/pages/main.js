@@ -1,18 +1,16 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-19';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-19';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-19';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-20';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-20';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-20';
 
 /*
- * Persistent Vessel State Morph Engine (v7.3)
- * - Hidden scrollbar + overscroll-behavior-y: none
- * - Spring-damped physics + 6 magnetic snap detents so scrolling has real weight and stops cleanly on each state
- * - Keyboard accessibility (Enter / Space) & dynamic aria-label on #vessel
+ * Persistent Vessel State Morph Engine (v7.4)
+ * - Exact 6 native CSS scroll-snap stops: 0.00 (Origin), 0.20 (Music), 0.40 (Console), 0.60 (Personal), 0.80 (96%), 1.00 (Archive)
+ * - Zero JS scrollTo hijacking: browser native scroll-snap-stop: always guarantees 1 swipe = 1 scene & footer is always reachable
+ * - Tighter cross-fades eliminate empty grey rectangle between states
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
-
-const ANCHORS = [0.00, 0.27, 0.46, 0.62, 0.78, 0.96];
 
 function windowOpacity(p, s, pin, pout, e) {
   if (p < s || p > e) return 0;
@@ -25,19 +23,14 @@ function getKeyframes() {
   const vw = window.innerWidth;
   const isMobile = vw <= 520;
 
+  // Aligned exactly to the 6 native snap stops: 0.0, 0.2, 0.4, 0.6, 0.8, 1.0
   return [
     { p: 0.00, w: 2,                         h: 96,                        r: 1,  bg: [242, 239, 233, 0.90], bd: [242, 239, 233, 0.00], y: 0,   o: 0.0 },
-    { p: 0.13, w: 2,                         h: 96,                        r: 1,  bg: [242, 239, 233, 0.90], bd: [242, 239, 233, 0.00], y: 0,   o: 0.0 },
-    { p: 0.16, w: 2,                         h: isMobile ? 286 : 360,      r: 1,  bg: [242, 239, 233, 0.85], bd: [242, 239, 233, 0.00], y: -24, o: 1.0 },
-    { p: 0.23, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.22], y: -24, o: 1.0 },
-    { p: 0.34, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.22], y: -24, o: 1.0 },
-    { p: 0.42, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18, o: 1.0 },
-    { p: 0.52, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18, o: 1.0 },
-    { p: 0.58, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24, o: 1.0 },
-    { p: 0.67, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24, o: 1.0 },
-    { p: 0.74, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0,   o: 1.0 },
-    { p: 0.84, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0,   o: 1.0 },
-    { p: 0.92, w: isMobile ? 268 : 340,      h: isMobile ? 348 : 420,      r: 4,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0,   o: 1.0 },
+    { p: 0.08, w: 2,                         h: isMobile ? 286 : 360,      r: 1,  bg: [242, 239, 233, 0.85], bd: [242, 239, 233, 0.00], y: -24, o: 1.0 },
+    { p: 0.20, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.22], y: -24, o: 1.0 },
+    { p: 0.40, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18, o: 1.0 },
+    { p: 0.60, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24, o: 1.0 },
+    { p: 0.80, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0,   o: 1.0 },
     { p: 1.00, w: isMobile ? 268 : 340,      h: isMobile ? 348 : 420,      r: 4,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0,   o: 1.0 },
   ];
 }
@@ -107,14 +100,10 @@ function initPersistentVessel() {
   let frames = getKeyframes();
   let targetP = 0;
   let currentP = 0;
-  let velocityP = 0;
   let lastTintKey = '';
   let activeHref = '';
   let activeLabel = 'POSTLAIN Portal';
-  let snapTimer = null;
-  let isSnapping = false;
   let rafId = null;
-  let lastTime = performance.now();
 
   const TINTS = {
     origin:  [160, 182, 224],
@@ -124,27 +113,9 @@ function initPersistentVessel() {
     archive: [214, 208, 196],
   };
 
-  function getScrollable() {
+  function getRunwaySpan() {
+    // Distance from stop 0 (0svh) to stop 5 (500svh) — ignores footer below runway
     return Math.max(runway.offsetHeight - window.innerHeight, 1);
-  }
-
-  function scheduleMagneticSnap() {
-    clearTimeout(snapTimer);
-    if (isSnapping) return;
-    snapTimer = setTimeout(() => {
-      const scrollable = getScrollable();
-      const nearest = ANCHORS.reduce((best, a) =>
-        Math.abs(a - targetP) < Math.abs(best - targetP) ? a : best
-      , ANCHORS[0]);
-      if (Math.abs(nearest - targetP) > 0.008 && Math.abs(nearest - targetP) < 0.14) {
-        isSnapping = true;
-        window.scrollTo({
-          top: Math.round(nearest * scrollable),
-          behavior: 'smooth',
-        });
-        setTimeout(() => { isSnapping = false; }, 420);
-      }
-    }, 120);
   }
 
   function triggerPortal() {
@@ -153,7 +124,6 @@ function initPersistentVessel() {
     }
   }
 
-  // Tactile press, click & keyboard portal navigation
   vessel.addEventListener('pointerdown', () => {
     if (activeHref) vessel.classList.add('is-pressing');
   });
@@ -170,8 +140,7 @@ function initPersistentVessel() {
 
   function readScroll() {
     const rect = runway.getBoundingClientRect();
-    targetP = clamp(-rect.top / getScrollable(), 0, 1);
-    scheduleMagneticSnap();
+    targetP = clamp(-rect.top / getRunwaySpan(), 0, 1);
   }
 
   function applyCaption(el, o) {
@@ -180,28 +149,20 @@ function initPersistentVessel() {
     el.style.transform = `translate3d(0, ${((1 - o) * 14).toFixed(1)}px, 0)`;
   }
 
-  function frame(now) {
-    const dt = Math.min((now - lastTime) / 1000, 0.05);
-    lastTime = now;
-
-    // Spring-damped physics (stiffness + damping) for weighted, grounded feel
-    const stiffness = 110;
-    const damping = 18;
-    const force = (targetP - currentP) * stiffness;
-    velocityP = (velocityP + force * dt) * Math.max(0, 1 - damping * dt);
-    currentP = clamp(currentP + velocityP * dt, 0, 1);
-
+  function frame() {
+    // Responsive smoothing following native CSS scroll-snap position
+    currentP += (targetP - currentP) * 0.18;
     const p = currentP;
     root.style.setProperty('--scene-p', p.toFixed(4));
 
-    // POSTLAIN compresses horizontally into a single vertical axis before expanding into the album sleeve
+    // POSTLAIN compresses horizontally into a single vertical axis before expanding into album sleeve
     if (wordmark) {
-      const wt = smooth(clamp(p / 0.15, 0, 1));
+      const wt = smooth(clamp(p / 0.10, 0, 1));
       const sx = Math.max(1 - wt * 0.985, 0.015);
       wordmark.style.transform = `scaleX(${sx.toFixed(4)})`;
     }
 
-    // Morph the single persistent Vessel
+    // Morph the single persistent Vessel aligned exactly to 0.0, 0.2, 0.4, 0.6, 0.8, 1.0
     const v = sampleVessel(frames, p);
     vessel.style.setProperty('--vy', `${v.y.toFixed(1)}px`);
     vessel.style.width = `${v.w.toFixed(1)}px`;
@@ -212,15 +173,14 @@ function initPersistentVessel() {
     vessel.style.backgroundColor = `rgba(${Math.round(v.bg[0])}, ${Math.round(v.bg[1])}, ${Math.round(v.bg[2])}, ${v.bg[3].toFixed(3)})`;
     vessel.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
 
-    // Inside states
-    const oOrigin   = windowOpacity(p, 0.00, 0.00, 0.11, 0.155);
-    const oMusic    = windowOpacity(p, 0.21, 0.25, 0.33, 0.38);
-    const oConsole  = windowOpacity(p, 0.40, 0.44, 0.50, 0.54);
-    const oPersonal = windowOpacity(p, 0.56, 0.60, 0.65, 0.69);
-    const oLedger   = windowOpacity(p, 0.72, 0.76, 0.82, 0.86);
-    const oArchive  = windowOpacity(p, 0.90, 0.94, 1.00, 1.05);
+    // Tight, overlapping windows aligned to 0.0, 0.2, 0.4, 0.6, 0.8, 1.0 so no empty grey box ever shows
+    const oOrigin   = windowOpacity(p, 0.00, 0.00, 0.06, 0.11);
+    const oMusic    = windowOpacity(p, 0.12, 0.17, 0.24, 0.30);
+    const oConsole  = windowOpacity(p, 0.30, 0.36, 0.44, 0.50);
+    const oPersonal = windowOpacity(p, 0.50, 0.56, 0.64, 0.70);
+    const oLedger   = windowOpacity(p, 0.70, 0.76, 0.84, 0.90);
+    const oArchive  = windowOpacity(p, 0.88, 0.95, 1.00, 1.05);
 
-    // Determine which portal the Vessel currently opens
     let nextHref = '';
     let nextLabel = 'POSTLAIN Portal';
     if (oMusic > 0.45) {
@@ -267,7 +227,7 @@ function initPersistentVessel() {
 
     if (fill) {
       fill.style.opacity = oLedger.toFixed(3);
-      const fillT = smooth(clamp((p - 0.73) / 0.08, 0, 1));
+      const fillT = smooth(clamp((p - 0.72) / 0.08, 0, 1));
       fill.style.transform = `scaleX(${fillT.toFixed(4)})`;
     }
 
@@ -279,8 +239,8 @@ function initPersistentVessel() {
     applyCaption(captions.archive, oArchive);
 
     const tintKey =
-      p < 0.18 ? 'origin' :
-      p < 0.39 ? 'music' :
+      p < 0.12 ? 'origin' :
+      p < 0.30 ? 'music' :
       p < 0.70 ? 'deck' :
       p < 0.88 ? 'ledger' : 'archive';
 
@@ -305,7 +265,6 @@ function initPersistentVessel() {
       cancelAnimationFrame(rafId);
       rafId = null;
     } else if (!document.hidden && !rafId) {
-      lastTime = performance.now();
       rafId = requestAnimationFrame(frame);
     }
   });
@@ -315,6 +274,6 @@ function initPersistentVessel() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-19');
+initI18n('/assets/data/i18n.main.json?v=20261225-20');
 initPspInteraction();
 initPersistentVessel();
