@@ -1,9 +1,9 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-34';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-34';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-34';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-35';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-35';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-35';
 
 /*
- * Persistent Vessel State Morph Engine (v9.2 — Unioned SVG Wordmark)
+ * Persistent Vessel State Morph Engine (v9.3 — Force Section 1 SVG Wordmark Visibility)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -321,6 +321,6 @@ function initUnifiedTickerEngine() {
 
 initAmbient({ externalLoop: true });
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-34');
+initI18n('/assets/data/i18n.main.json?v=20261225-35');
 initPspInteraction();
 initUnifiedTickerEngine();
