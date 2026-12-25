@@ -1,9 +1,9 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-39';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-39';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-39';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-40';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-40';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-40';
 
 /*
- * Persistent Vessel State Morph Engine (v9.6 — Dramatic Cinema Bumper + Laser Beam Trace Section 1)
+ * Persistent Vessel State Morph Engine (v9.7 — Hollywood Pure Dissolve Welcome + Laser Beam Trace Section 1)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -441,6 +441,6 @@ function initUnifiedTickerEngine() {
 initAmbient({ externalLoop: true });
 initHeroLaserReveal();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-39');
+initI18n('/assets/data/i18n.main.json?v=20261225-40');
 initPspInteraction();
 initUnifiedTickerEngine();

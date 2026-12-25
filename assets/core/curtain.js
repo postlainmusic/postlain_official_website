@@ -1,11 +1,11 @@
-/* POSTLAIN — Global Curtain v9.6 (Dramatic Cinema Bumper: 2.0s Black -> Slow Neon Emerge -> 2.8s Fill -> Physical Bulb Fault on 'P' -> Hold -> Fade -> 1.0s Black) */
+/* POSTLAIN — Global Curtain v9.7 (Hollywood Pure Dissolve: 2.0s Black -> 2.5s Locked-Center Neon Fade-In -> 2.8s Fill -> Physical Bulb Fault on 'P' -> Hold -> 1.6s Pure Fade-Out -> 1.0s Black) */
 const INITIAL_BLACK_PAUSE_MS = 2000;
-const FILL_START_DELAY_MS = 220;
+const FILL_START_DELAY_MS = 1600;
 const MIN_FILL_DURATION_MS = 2800;
 const PRE_FLICKER_HOLD_MS = 380;
 const FLICKER_DURATION_MS = 1260;
 const POST_FLICKER_HOLD_MS = 800;
-const WORD_OUT_MS = 900;
+const WORD_OUT_MS = 1600;
 const FINAL_BLACK_BEAT_MS = 1000;
 
 const WORDMARK_PATHS = `
@@ -158,7 +158,7 @@ export function initCurtain() {
       }
     }
 
-    // 2. Horizontal fill begins gently after neon outline starts emerging
+    // 2. Horizontal fill begins after outline has substantially faded in (1.6s delay)
     const fillElapsed = Math.max(now - fillStartTime, 0);
     const timeCap = easeInOutCubic(Math.min(fillElapsed / MIN_FILL_DURATION_MS, 1));
     const ceiling = Math.min(targetProgress, timeCap);
@@ -170,7 +170,7 @@ export function initCurtain() {
 
     setProgress(displayProgress);
 
-    // 3. Complete fill -> short hold -> physical bulb dropout on letter 'P' -> hold -> fade out -> 1.0s black -> Section 1
+    // 3. Complete fill -> short hold -> physical bulb dropout on letter 'P' -> hold -> 1.6s fade out -> 1.0s black -> Section 1
     if (assetsReady && fillElapsed >= MIN_FILL_DURATION_MS && displayProgress >= 0.996) {
       finished = true;
       setProgress(1);
