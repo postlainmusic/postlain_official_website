@@ -1,4 +1,4 @@
-/* POSTLAIN — Global Curtain v9.8 (Tuned Pacing + Hollywood Pure Dissolve) */
+/* POSTLAIN — Global Curtain v9.9 (Measured Light Sweep + Full Blackout Pause Before Reveal) */
 :root {
   --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --curtain-dissolve-ease: cubic-bezier(0.37, 0, 0.63, 1);
@@ -15,7 +15,7 @@
   visibility: visible;
   pointer-events: auto;
   overflow: hidden;
-  transition: opacity 440ms var(--curtain-ease), visibility 440ms var(--curtain-ease);
+  transition: opacity 520ms var(--curtain-ease), visibility 520ms var(--curtain-ease);
   will-change: opacity;
 }
 
@@ -29,7 +29,7 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 420ms var(--curtain-ease);
+  transition: opacity 460ms var(--curtain-ease);
 }
 
 .pl-curtain__svg {
@@ -41,7 +41,7 @@
   user-select: none;
   opacity: 0;
   transform: none;
-  transition: opacity 1100ms var(--curtain-dissolve-ease);
+  transition: opacity 1250ms var(--curtain-dissolve-ease);
   will-change: opacity;
 }
 
@@ -52,29 +52,29 @@
 
 /* Physical tungsten/neon bulb dropout ONLY on letter P after full word completes */
 #pl-curtain.is-p-flicker path[data-letter="P"] {
-  animation: pl-bulb-p-fault 1080ms linear 1 both;
+  animation: pl-bulb-p-fault 1320ms linear 1 both;
 }
 
 @keyframes pl-bulb-p-fault {
-  0%   { opacity: 1; }
-  4%   { opacity: 0.14; }
-  26%  { opacity: 0.08; }
-  31%  { opacity: 0.62; }
-  36%  { opacity: 0.18; }
-  49%  { opacity: 0.12; }
-  54%  { opacity: 0.92; }
-  59%  { opacity: 0.34; }
-  66%  { opacity: 0.86; }
-  71%  { opacity: 0.58; }
-  80%  { opacity: 1; }
-  100% { opacity: 1; }
+  0%    { opacity: 1; }
+  4%    { opacity: 0.14; }
+  26%   { opacity: 0.08; }
+  31%   { opacity: 0.62; }
+  36%   { opacity: 0.18; }
+  49%   { opacity: 0.12; }
+  54%   { opacity: 0.92; }
+  59%   { opacity: 0.34; }
+  66%   { opacity: 0.86; }
+  71%   { opacity: 0.58; }
+  80%   { opacity: 1; }
+  100%  { opacity: 1; }
 }
 
-/* Dramatic pure fade-out into black beat */
+/* Light dissolves completely into black beat before section 1 enters */
 #pl-curtain.is-word-out .pl-curtain__svg {
   opacity: 0;
   transform: none;
-  transition: opacity 1200ms var(--curtain-dissolve-ease);
+  transition: opacity 1420ms var(--curtain-dissolve-ease);
 }
 
 /* Multi-layer Vector Neon Tube following exact outline (GPU-only, 0% blur) */
@@ -109,15 +109,15 @@
 }
 
 #pl-curtain.is-shown .pl-curtain__neon-outer {
-  animation: pl-neon-breathe 3.2s ease-in-out infinite alternate;
+  animation: pl-neon-breathe 4.4s ease-in-out infinite alternate;
 }
 
 #pl-curtain.is-shown .pl-curtain__neon-mid {
-  animation: pl-neon-breathe 3.2s ease-in-out 0.28s infinite alternate;
+  animation: pl-neon-breathe 4.4s ease-in-out 0.38s infinite alternate;
 }
 
 @keyframes pl-neon-breathe {
-  0%   { opacity: 0.45; }
+  0%   { opacity: 0.42; }
   100% { opacity: 1; }
 }
 

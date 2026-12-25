@@ -1,13 +1,13 @@
-/* POSTLAIN — Global Curtain v9.8 (Tuned Pacing + Hollywood Pure Dissolve) */
-const INITIAL_BLACK_PAUSE_MS = 450;
-const FILL_START_DELAY_MS = 260;
-const MIN_FILL_DURATION_MS = 1100;
-const PRE_FLICKER_HOLD_MS = 160;
-const FLICKER_DURATION_MS = 1080;
-const POST_FLICKER_HOLD_MS = 200;
-const WORD_OUT_MS = 1200;
-const FINAL_BLACK_BEAT_MS = 260;
-const SESSION_KEY = 'pl_welcomed_v98';
+/* POSTLAIN — Global Curtain v9.9 (Measured Light Sweep + Full Blackout Pause Before Reveal) */
+const INITIAL_BLACK_PAUSE_MS = 620;
+const FILL_START_DELAY_MS = 420;
+const MIN_FILL_DURATION_MS = 1850;
+const PRE_FLICKER_HOLD_MS = 260;
+const FLICKER_DURATION_MS = 1320;
+const POST_FLICKER_HOLD_MS = 320;
+const WORD_OUT_MS = 1420;
+const FINAL_BLACK_BEAT_MS = 760;
+const SESSION_KEY = 'pl_welcomed_v99';
 
 const WORDMARK_PATHS = `
   <path data-letter="P" fill-rule="nonzero" d="M 0 1.1191406 L 0 79.519531 L 14.560547 79.519531 L 14.560547 56.896484 L 32.255859 56.896484 C 39.199859 56.896484 45.136453 55.775156 50.064453 53.535156 C 55.067153 51.295156 58.911609 48.085597 61.599609 43.904297 C 64.287609 39.722997 65.632812 34.757113 65.632812 29.007812 C 65.632812 23.258513 64.287609 18.292628 61.599609 14.111328 C 58.911609 9.9299981 55.067153 6.7204687 50.064453 4.4804688 C 45.136453 2.2404688 39.199859 1.1191406 32.255859 1.1191406 L 0 1.1191406 z M 14.560547 13.439453 L 31.583984 13.439453 C 38.005284 13.439453 42.82055 14.784656 46.03125 17.472656 C 49.31655 20.160656 50.960938 24.005113 50.960938 29.007812 C 50.960938 33.935813 49.31655 37.782222 46.03125 40.544922 C 42.82055 43.232922 38.005284 44.576172 31.583984 44.576172 L 14.560547 44.576172 L 14.560547 13.439453 z "/>
@@ -85,24 +85,28 @@ function startRealAssetTracking(onProgress) {
         tasks.push(img.decode().catch(() => {}));
       }
     } else {
-      tasks.push(new Promise((resolve) => {
-        const finish = () => {
-          if (typeof img.decode === 'function') {
-            img.decode().catch(() => {}).finally(resolve);
-          } else {
-            resolve();
-          }
-        };
-        img.addEventListener('load', finish, { once: true });
-        img.addEventListener('error', resolve, { once: true });
-      }));
+      tasks.push(
+        new Promise((resolve) => {
+          const finish = () => {
+            if (typeof img.decode === 'function') {
+              img.decode().catch(() => {}).finally(resolve);
+            } else {
+              resolve();
+            }
+          };
+          img.addEventListener('load', finish, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        })
+      );
     }
   });
 
   if (document.readyState !== 'complete') {
-    tasks.push(new Promise((resolve) => {
-      window.addEventListener('load', resolve, { once: true });
-    }));
+    tasks.push(
+      new Promise((resolve) => {
+        window.addEventListener('load', resolve, { once: true });
+      })
+    );
   }
 
   const total = Math.max(tasks.length, 1);
@@ -170,7 +174,7 @@ export function initCurtain() {
     const fillElapsed = Math.max(now - fillStartTime, 0);
     const timeCap = easeInOutCubic(Math.min(fillElapsed / MIN_FILL_DURATION_MS, 1));
     const ceiling = Math.min(targetProgress, timeCap);
-    displayProgress += (ceiling - displayProgress) * 0.14;
+    displayProgress += (ceiling - displayProgress) * 0.11;
 
     if (ceiling - displayProgress < 0.002) {
       displayProgress = ceiling;
@@ -190,6 +194,7 @@ export function initCurtain() {
             if (curtainEl) curtainEl.classList.add('is-word-out');
 
             setTimeout(() => {
+              // Full black silence after light disappears before Section 1 enters
               setTimeout(() => {
                 requestAnimationFrame(() => {
                   requestAnimationFrame(() => {

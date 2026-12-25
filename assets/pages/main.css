@@ -1,4 +1,4 @@
-/* POSTLAIN — Main v8.2 (Zero-Compromise GPU Architecture: Fixed 100dvh Canvas + clip-path inset morph + Reactive Radial Glow + On-Demand rAF + Mobile/Archive/Footer lock) */
+/* POSTLAIN — Main v8.3 (Zero-Compromise GPU Architecture: Fixed 100dvh Canvas + Measured Section 1 Reveal) */
 :root {
   --bg-void: #080808;
   --ink-light: #f2efe9;
@@ -43,7 +43,7 @@ body.main-body::-webkit-scrollbar {
   height: 0;
 }
 
-/* Minimal floating header */
+/* Minimal floating header — waits for a clean blackout beat after curtain dissolves */
 .main-header {
   position: fixed;
   top: 0;
@@ -59,7 +59,7 @@ body.main-body::-webkit-scrollbar {
   pointer-events: none;
   opacity: 0;
   transform: translate3d(0, -10px, 0);
-  transition: opacity 720ms var(--ease-out-expo) 120ms, transform 720ms var(--ease-out-expo) 120ms;
+  transition: opacity 960ms var(--ease-out-expo) 260ms, transform 960ms var(--ease-out-expo) 260ms;
 }
 
 html.is-ready .main-header {
@@ -437,7 +437,7 @@ html.is-ready .main-header {
   transform-origin: center center;
   will-change: transform, opacity;
   opacity: 0;
-  transition: opacity 780ms var(--ease-out-expo);
+  transition: opacity 1180ms var(--ease-out-expo) 180ms;
 }
 
 html.is-ready .origin-wordmark {
