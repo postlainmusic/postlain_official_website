@@ -1,11 +1,6 @@
 ---
+import LostpainLedger from "@/components/LostpainLedger";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-
-const ratios = [
-  { value: "96%", label: "Quỹ thiện nguyện tại Việt Nam" },
-  { value: "4%", label: "Vận hành dự án" },
-  { value: "6%", label: "Dự phòng mỗi giao dịch & hàng năm" },
-];
 ---
 
 <BaseLayout
@@ -29,14 +24,7 @@ const ratios = [
         </p>
       </section>
 
-      <section class="ratio-grid" aria-label="Tỷ lệ phân bổ">
-        {ratios.map((item) => (
-          <div class="ratio-cell">
-            <span class="ratio-value">{item.value}</span>
-            <span class="ratio-label">{item.label}</span>
-          </div>
-        ))}
-      </section>
+      <LostpainLedger client:load />
 
       <section aria-label="Bảng đối soát">
         <h2 class="table-heading">Bảng đối soát 5 cột</h2>
@@ -112,31 +100,113 @@ const ratios = [
       max-width: 48ch;
       line-height: 1.65;
     }
-    .ratio-grid {
+    :global(.lostpain-ledger-island) {
+      display: grid;
+      gap: 24px;
+    }
+    :global(.beam-panel) {
+      border: 1px solid var(--line-dark);
+      padding: clamp(16px, 3vw, 24px);
+      display: grid;
+      gap: 18px;
+    }
+    :global(.beam-bar) {
+      display: flex;
+      width: 100%;
+      height: 10px;
+      border: 1px solid var(--line-dark);
+      overflow: hidden;
+    }
+    :global(.beam-bar__segment) {
+      height: 100%;
+      min-width: 4px;
+    }
+    :global(.beam-bar__segment--primary) {
+      background: var(--ink-light);
+    }
+    :global(.beam-bar__segment--secondary) {
+      background: rgba(242, 239, 233, 0.38);
+    }
+    :global(.beam-bar__segment--reserve) {
+      background: rgba(242, 239, 233, 0.16);
+    }
+    :global(.beam-readout) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 16px 24px;
+    }
+    :global(.beam-readout__num) {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      min-width: 3.6ch;
+    }
+    :global(.beam-readout__copy) {
+      display: grid;
+      gap: 4px;
+    }
+    :global(.beam-readout__label) {
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    :global(.beam-readout__detail) {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    :global(.ratio-grid) {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       border-top: 1px solid var(--line-dark);
       border-bottom: 1px solid var(--line-dark);
     }
-    .ratio-cell {
+    :global(.ratio-cell) {
       padding: 24px 16px;
       display: grid;
       gap: 8px;
+      text-align: left;
+      opacity: 0.65;
+      transition: opacity 220ms var(--ease-out-expo);
     }
-    .ratio-cell + .ratio-cell {
+    :global(.ratio-cell.is-active),
+    :global(.ratio-cell:hover),
+    :global(.ratio-cell:focus-visible) {
+      opacity: 1;
+    }
+    :global(.ratio-cell + .ratio-cell) {
       border-left: 1px solid var(--line-dark);
     }
-    .ratio-value {
+    :global(.ratio-value) {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-size: clamp(2.2rem, 5vw, 3.6rem);
       font-weight: 400;
       letter-spacing: -0.03em;
     }
-    .ratio-label {
+    :global(.ratio-label) {
       font-size: 0.82rem;
       color: var(--ink-muted);
       line-height: 1.5;
+    }
+    :global(.support-gate) {
+      border-left: 2px solid var(--line-dark);
+      padding: 6px 0 6px 14px;
+      display: grid;
+      gap: 4px;
+    }
+    :global(.support-gate__status) {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+    }
+    :global(.support-gate__note) {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
     }
     .table-heading {
       font-size: 1rem;
@@ -181,6 +251,12 @@ const ratios = [
     .ledger-footer__links {
       display: flex;
       gap: 16px;
+    }
+    @media (max-width: 640px) {
+      :global(.ratio-cell + .ratio-cell) {
+        border-left: 0;
+        border-top: 1px solid var(--line-dark);
+      }
     }
   }
 </style>

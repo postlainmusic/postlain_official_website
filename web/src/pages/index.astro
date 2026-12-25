@@ -1,4 +1,5 @@
 ---
+import MainStage from "@/components/MainStage";
 import { MAIN_COPY } from "@/content/main.vi";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
@@ -6,7 +7,9 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
 
 <BaseLayout title={MAIN_COPY.title} description={MAIN_COPY.description}>
   <a class="skip" href="#vessel-runway">{MAIN_COPY.skip}</a>
+  <div class="acoustic-aperture" aria-hidden="true"></div>
   <span class="edge-progress" aria-hidden="true"></span>
+  <MainStage client:load />
 
   <header class="main-header">
     <a class="header-brand tap-target" href="/" aria-label="POSTLAIN">
@@ -17,13 +20,13 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
 
   <main id="vessel-runway" class="vessel-runway">
     <div class="vessel-stage">
-      <div id="vessel" class="vessel" role="button" tabindex="0" aria-label="POSTLAIN Portal">
+      <div id="vessel" class="vessel" role="button" tabindex="0" aria-label="POSTLAIN Portal" transition:name="vessel">
         <div class="vessel-inner">
           <img
             id="vessel-art"
             class="vessel-art"
             src="/assets/brand-p-512.webp"
-            alt={MAIN_COPY.music.title}
+            alt="POSTLAIN"
             width="512"
             height="512"
             loading="eager"
@@ -76,25 +79,27 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
   </div>
 
   <div id="cap-music" class="state-caption state-caption--music">
-    <span class="caption-title">{MAIN_COPY.music.title}</span>
+    <p class="caption-title">{MAIN_COPY.music.lead}</p>
     <p class="caption-body">{MAIN_COPY.music.body}</p>
   </div>
 
   <div id="cap-console" class="state-caption state-caption--console">
+    <p class="caption-title">{MAIN_COPY.console.lead}</p>
     <p class="caption-body">{MAIN_COPY.console.body}</p>
   </div>
 
   <div id="cap-personal" class="state-caption state-caption--personal">
+    <p class="caption-title">{MAIN_COPY.personal.lead}</p>
     <p class="caption-body">{MAIN_COPY.personal.body}</p>
   </div>
 
   <div id="cap-ledger" class="state-caption state-caption--ledger">
-    <div class="ledger-big">{MAIN_COPY.ledger.figure}</div>
+    <p class="caption-title">{MAIN_COPY.ledger.lead}</p>
     <p class="caption-body">{MAIN_COPY.ledger.body}</p>
   </div>
 
   <div id="cap-archive" class="state-caption state-caption--archive">
-    <h2 class="archive-word">{MAIN_COPY.archive.title}</h2>
+    <h2 class="archive-word">{MAIN_COPY.archive.lead}</h2>
     <p class="caption-body archive-body">{MAIN_COPY.archive.body}</p>
   </div>
 
@@ -229,14 +234,20 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       pointer-events: auto;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
-      transform: translate3d(0, var(--vy, 0px), 0);
+      --press-s: 1;
+      transform: translate3d(0, var(--vy, 0px), 0) scale(var(--press-s, 1));
       opacity: 0;
       will-change: transform, opacity;
       transition: transform 180ms var(--ease-out-expo);
     }
 
     .vessel.is-pressing {
-      transform: translate3d(0, var(--vy, 0px), 0) scale(0.965);
+      --press-s: 0.965;
+    }
+
+    #vessel:focus-visible {
+      outline: 2px solid var(--ink-light);
+      outline-offset: 6px;
     }
 
     .vessel-inner {
@@ -382,6 +393,13 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       border-color: var(--ink-light);
     }
 
+    .psp-key:focus-visible,
+    .psp-btn:focus-visible,
+    .psp-shoulder:focus-visible {
+      outline: 2px solid var(--ink-light);
+      outline-offset: 2px;
+    }
+
     .psp-dpad__up { grid-column: 2; grid-row: 1; }
     .psp-dpad__left { grid-column: 1; grid-row: 2; }
     .psp-dpad__right { grid-column: 3; grid-row: 2; }
@@ -442,6 +460,8 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       justify-content: center;
       width: 100%;
       line-height: 0;
+      transform-origin: center center;
+      text-shadow: 0 2px 32px rgba(242, 239, 233, 0.14);
       opacity: 0;
       transition: opacity 1180ms var(--ease-out-expo) 180ms;
     }
@@ -481,17 +501,7 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
 
     .state-caption--ledger {
       justify-content: center;
-      gap: 54px;
-    }
-
-    .ledger-big {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: clamp(4.2rem, 20vw, 11rem);
-      font-weight: 400;
-      line-height: 0.95;
-      letter-spacing: -0.05em;
-      color: var(--ink-light);
+      gap: 16px;
     }
 
     .state-caption--archive {
@@ -591,6 +601,109 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       .void-footer {
         position: relative;
         opacity: 1;
+      }
+      .detent-rail {
+        display: none;
+      }
+    }
+
+    /* Hardware Detent & Telemetry Rail (React 19 MainStage island) */
+    .detent-rail {
+      position: fixed;
+      right: clamp(12px, 2.4vw, 32px);
+      top: 50%;
+      transform: translate3d(0, -50%, 0);
+      z-index: var(--z-header);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: auto;
+      opacity: 0;
+      transition: opacity 720ms var(--ease-out-expo) 420ms;
+    }
+
+    .detent-telemetry {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.6875rem;
+      letter-spacing: 0.14em;
+      color: rgba(242, 239, 233, 0.72);
+      white-space: nowrap;
+    }
+
+    .detent-rail__body {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    html.is-ready .detent-rail {
+      opacity: 1;
+    }
+
+    .detent-track {
+      position: relative;
+      width: 1px;
+      height: calc(6 * 44px);
+      background: rgba(242, 239, 233, 0.12);
+      overflow: visible;
+    }
+
+    .detent-indicator {
+      position: absolute;
+      top: 12px;
+      left: -1px;
+      width: 3px;
+      height: 20px;
+      background: rgba(242, 239, 233, 0.9);
+      border-radius: 1px;
+      will-change: transform;
+    }
+
+    .detent-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detent-btn {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 0 6px;
+      color: rgba(242, 239, 233, 0.36);
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.12em;
+      transition: color 220ms var(--ease-out-expo);
+    }
+
+    .detent-btn:hover,
+    .detent-btn:focus-visible,
+    .detent-btn.is-active {
+      color: rgba(242, 239, 233, 0.92);
+    }
+
+    .detent-tick {
+      width: 6px;
+      height: 1px;
+      background: currentColor;
+      transition: width 220ms var(--ease-out-expo);
+    }
+
+    .detent-btn.is-active .detent-tick {
+      width: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .detent-rail {
+        right: 6px;
+      }
+      .detent-code {
+        display: none;
       }
     }
   }

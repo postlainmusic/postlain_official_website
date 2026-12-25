@@ -1,5 +1,15 @@
 # POSTLAIN website change log
 
+## 2026-12-25 | Main `/` WOTY master plan implementation
+Executed the approved POSTLAIN `/` Main WOTY master plan across copy, choreography, telemetry, accessibility, and SEO:
+- `web/src/content/main.vi.ts`: updated to conceptual Vietnamese 6-beat copy; removed stale song title, lineage, and `96% / 4% / 6%` numbers from `/`.
+- `web/src/layouts/BaseLayout.astro`: added JSON-LD `Organization` with verified `sameAs` links and 4 `<link rel="prefetch">` hints (`/artist/`, `/launcher/`, `/lostpain/`, `/about/`).
+- `web/src/pages/index.astro`: added `transition:name="vessel"`, removed `.ledger-big`, replaced pressing override with `--press-s` (no `!important`), added `:focus-visible` rings, and refined `.origin-wordmark` `text-shadow` and `transform-origin`.
+- `web/src/scripts/main.ts`: restored `postlain:ready` choreograph, multiplied `--press-s` in `renderAt()`, cleaned up `pspButtons` listeners and timeouts in `cleanupMain()`, and added `ArrowUp`/`ArrowDown`/`Enter` keyboard navigation.
+- `web/src/components/MainStage.tsx`: synced `tabular-nums` `01 / 06`..`06 / 06` telemetry with `--scene-p` / `postlain:stop`.
+- Preserved untouched: `Curtain.astro`, `AmbientField.astro`, `OpticalDefs.astro`.
+- Verification gates: `tsc --noEmit` PASS, `biome check src` PASS (20 files, 0 errors), `npm run build` PASS (7/7 pages), `web/dist/index.html` checks PASS (`application/ld+json`, 4 prefetches, 0 forbidden strings).
+
 ## 2026-12-03 18:18 | Ecosystem blueprint
 Added shared ecosystem specification and documentation map. Documentation only; no source or deployment configuration changes. Commit recorded in Git history.
 

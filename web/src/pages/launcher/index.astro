@@ -1,12 +1,6 @@
 ---
+import LauncherDeck from "@/components/LauncherDeck";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-
-const slots = [
-  { tag: "GAME", title: "Thư viện chính", desc: "Tầng ưu tiên cho tay cầm, hiển thị ngang rõ từ xa." },
-  { tag: "MEDIA", title: "Âm thanh & Video", desc: "Chuyển nhanh giữa các nguồn phát cục bộ." },
-  { tag: "EMULATOR", title: "Giả lập", desc: "Gom các profile tay cầm theo từng hệ máy." },
-  { tag: "SYSTEM", title: "Cấu hình máy", desc: "Không quảng cáo, không đè rác." },
-];
 ---
 
 <BaseLayout
@@ -30,30 +24,7 @@ const slots = [
         </p>
       </section>
 
-      <div class="mode-switch" role="tablist" aria-label="Chế độ hiển thị">
-        <button type="button" class="mode-btn is-active" data-mode="console">Console</button>
-        <button type="button" class="mode-btn" data-mode="personal">Personal</button>
-      </div>
-
-      <section id="deck-stage" class="deck-stage" data-mode="console">
-        {slots.map((slot, i) => (
-          <div class:list={["deck-slot", { "is-selected": i === 0 }]}>
-            <span class="deck-slot__tag">{slot.tag}</span>
-            <h2 class="deck-slot__title">{slot.title}</h2>
-            <p class="deck-slot__desc">{slot.desc}</p>
-          </div>
-        ))}
-      </section>
-
-      <section class="download-box" aria-label="Tải bản Android">
-        <a class="cartridge tap-target" href="https://launcher.postlain.com/download">
-          <span class="cartridge__arch">ANDROID / ARM64</span>
-          <span class="cartridge__status">Kiểm tra bản phát hành &amp; tải ↗</span>
-        </a>
-        <p class="cartridge-note">
-          Bản preview đang phát triển. Hash SHA-256 được khóa theo từng release trên R2.
-        </p>
-      </section>
+      <LauncherDeck client:load />
     </main>
 
     <footer class="deck-footer">
@@ -65,20 +36,6 @@ const slots = [
     </footer>
   </div>
 </BaseLayout>
-
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const stage = document.getElementById("deck-stage");
-    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".mode-btn"));
-    for (const btn of buttons) {
-      btn.addEventListener("click", () => {
-        for (const b of buttons) b.classList.remove("is-active");
-        btn.classList.add("is-active");
-        if (stage && btn.dataset.mode) stage.dataset.mode = btn.dataset.mode;
-      });
-    }
-  });
-</script>
 
 <style>
   @layer pages {
@@ -121,52 +78,126 @@ const slots = [
       max-width: 48ch;
       line-height: 1.65;
     }
-    .mode-switch {
+    :global(.launcher-deck-island) {
+      display: grid;
+      gap: clamp(24px, 4vw, 36px);
+    }
+    :global(.deck-controls) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    :global(.mode-switch) {
       display: inline-flex;
       border: 1px solid var(--line-dark);
       width: fit-content;
+      position: relative;
     }
-    .mode-btn {
-      padding: 10px 20px;
+    :global(.mode-btn) {
+      position: relative;
+      padding: 10px 22px;
       font-size: 0.78rem;
       letter-spacing: 0.1em;
       color: var(--ink-muted);
+      min-height: 44px;
+      transition: color 220ms var(--ease-out-expo);
     }
-    .mode-btn.is-active {
-      background: var(--ink-light);
+    :global(.mode-btn.is-active) {
       color: var(--bg-void);
     }
-    .deck-stage {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
+    :global(.mode-btn__bg) {
+      position: absolute;
+      inset: 0;
+      background: var(--ink-light);
+      z-index: 0;
     }
-    .deck-stage[data-mode="personal"] {
-      grid-template-columns: 1fr;
+    :global(.mode-btn__label) {
+      position: relative;
+      z-index: 1;
+    }
+    :global(.mode-spec) {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+    }
+    :global(.deck-stage) {
+      border: 1px solid var(--line-dark);
+      padding: clamp(16px, 3vw, 24px);
+      display: grid;
+      gap: 18px;
+      width: 100%;
+    }
+    :global(.deck-stage[data-mode="personal"]) {
       max-width: 460px;
     }
-    .deck-slot {
+    :global(.deck-stage__frame) {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line-dark);
+    }
+    :global(.deck-stage__meta) {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+    }
+    :global(.deck-stage__grid) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    :global(.deck-stage[data-mode="personal"] .deck-stage__grid) {
+      grid-template-columns: 1fr;
+    }
+    :global(.deck-slot) {
+      position: relative;
       border: 1px solid var(--line-dark);
       padding: 20px;
       display: grid;
       gap: 8px;
+      text-align: left;
+      min-height: 44px;
+      transition: border-color 220ms var(--ease-out-expo);
     }
-    .deck-slot__tag {
+    :global(.deck-slot.is-selected) {
+      border-color: var(--ink-light);
+    }
+    :global(.deck-slot__accent) {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--ink-light);
+    }
+    :global(.deck-slot__tag) {
       font-family: var(--font-mono);
       font-size: 0.68rem;
       letter-spacing: 0.14em;
       color: var(--ink-muted);
     }
-    .deck-slot__title {
+    :global(.deck-slot__title) {
       font-size: 1.05rem;
       font-weight: 500;
     }
-    .deck-slot__desc {
+    :global(.deck-slot__desc) {
       font-size: 0.85rem;
       color: var(--ink-muted);
       line-height: 1.6;
     }
-    .cartridge {
+    :global(.deck-stage__caption) {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--line-dark);
+    }
+    :global(.cartridge) {
       display: inline-flex;
       flex-wrap: wrap;
       gap: 14px;
@@ -176,12 +207,12 @@ const slots = [
       font-size: 0.8rem;
       letter-spacing: 0.08em;
     }
-    .cartridge__arch {
+    :global(.cartridge__arch) {
       font-family: var(--font-mono);
       font-size: 0.7rem;
       color: var(--ink-muted);
     }
-    .cartridge-note {
+    :global(.cartridge-note) {
       margin-top: 10px;
       font-size: 0.78rem;
       color: var(--ink-muted);

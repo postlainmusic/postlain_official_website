@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import AmbientField from "@/components/AmbientField.astro";
 import Curtain from "@/components/Curtain.astro";
+import OpticalDefs from "@/components/OpticalDefs.astro";
 import "@/styles/layers.css";
 
 interface Props {
@@ -33,15 +34,32 @@ const { title, description, canonical = "https://postlain.com/" } = Astro.props;
     <meta name="twitter:description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/assets/brand-p-64.webp" type="image/webp" />
+    <link rel="prefetch" href="/artist/" />
+    <link rel="prefetch" href="/launcher/" />
+    <link rel="prefetch" href="/lostpain/" />
+    <link rel="prefetch" href="/about/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "POSTLAIN",
+      url: "https://postlain.com/",
+      logo: "https://postlain.com/assets/brand-p.png",
+      sameAs: [
+        "https://youtube.com/@postlain",
+        "https://open.spotify.com/artist/1GXZL8RGTHaxQVbo6yFB9n",
+        "https://music.apple.com/vn/artist/postlain/1857356536?l=vi",
+      ],
+    })} />
     <ClientRouter />
   </head>
   <body>
+    <OpticalDefs />
     <AmbientField />
     <Curtain />
     <slot />

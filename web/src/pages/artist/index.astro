@@ -1,26 +1,6 @@
 ---
+import ArtistDarkroom from "@/components/ArtistDarkroom";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-
-const eras = [
-  {
-    period: "2018 — 03/04/2023",
-    name: "TEVR",
-    note: "Giai đoạn đầu viết và thu âm. Khép lại ngày 03/04/2023 bằng bản phát hành Lời Tạm Biệt Cuối Của Tevr.",
-    rgb: [29, 24, 22],
-  },
-  {
-    period: "2023",
-    name: "LUCIINGO",
-    note: "Chặng chuyển tiếp mở âm và cách đặt lời trước khi hình thành toàn bộ danh mục hiện tại.",
-    rgb: [21, 25, 29],
-  },
-  {
-    period: "HIỆN TẠI",
-    name: "POSTLAIN",
-    note: "Danh tính hiện hành kết nối âm nhạc độc lập và các công cụ phần mềm tự xây.",
-    rgb: [20, 19, 18],
-  },
-];
 ---
 
 <BaseLayout
@@ -44,83 +24,10 @@ const eras = [
         </p>
       </section>
 
-      <div id="wave-rail" class="wave-rail" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
-
-      <section class="era-list" aria-label="Các chặng phát hành">
-        {eras.map((era, idx) => (
-          <button
-            type="button"
-            class:list={["era-item", { "is-active": idx === 2 }]}
-            data-rgb={era.rgb.join(",")}
-          >
-            <span class="era-item__period">{era.period}</span>
-            <div class="era-item__content">
-              <h2 class="era-item__name">{era.name}</h2>
-              <p class="era-item__note">{era.note}</p>
-            </div>
-          </button>
-        ))}
-      </section>
-
-      <footer class="channel-row">
-        <span class="channel-label">Nghe chính thức</span>
-        <a
-          class="channel-link tap-target"
-          href="https://open.spotify.com/artist/1GXZL8RGTHaxQVbo6yFB9n"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Spotify ↗
-        </a>
-        <a
-          class="channel-link tap-target"
-          href="https://music.apple.com/vn/artist/postlain/1857356536?l=vi"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Apple Music ↗
-        </a>
-        <a
-          class="channel-link tap-target"
-          href="https://youtube.com/@postlain"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          YouTube ↗
-        </a>
-      </footer>
+      <ArtistDarkroom client:load />
     </main>
   </div>
 </BaseLayout>
-
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const items = Array.from(document.querySelectorAll<HTMLButtonElement>(".era-item"));
-    const wave = document.getElementById("wave-rail") as (HTMLElement & { _t?: number }) | null;
-    const activate = (btn: HTMLButtonElement) => {
-      for (const el of items) {
-        el.classList.toggle("is-active", el === btn);
-        el.classList.toggle("is-receded", el !== btn);
-      }
-      const rgb = btn.dataset.rgb?.split(",").map(Number);
-      if (rgb && rgb.length === 3) {
-        window.dispatchEvent(new CustomEvent("postlain:tint", { detail: { rgb } }));
-      }
-      if (wave && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        wave.classList.add("is-resonant");
-        window.clearTimeout(wave._t);
-        wave._t = window.setTimeout(() => wave.classList.remove("is-resonant"), 520);
-      }
-    };
-    for (const btn of items) {
-      btn.addEventListener("click", () => activate(btn));
-      btn.addEventListener("pointerenter", () => activate(btn));
-    }
-  });
-</script>
 
 <style>
   @layer pages {
@@ -169,58 +76,137 @@ const eras = [
       max-width: 46ch;
       line-height: 1.65;
     }
-    .era-list {
+    :global(.artist-darkroom-island) {
+      display: grid;
+      gap: clamp(28px, 4vw, 44px);
+    }
+    :global(.wave-rail) {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 28px;
+    }
+    :global(.wave-rail__bar) {
+      display: block;
+      width: 2px;
+      height: 100%;
+      background: var(--ink-muted);
+      transform-origin: bottom center;
+      opacity: 0.55;
+    }
+    :global(.era-list) {
       display: grid;
       border-top: 1px solid var(--line-dark);
     }
-    .era-item {
+    :global(.era-item) {
       display: grid;
-      grid-template-columns: minmax(140px, 210px) 1fr;
+      grid-template-columns: minmax(140px, 210px) 1fr auto;
       gap: 16px;
+      align-items: start;
       text-align: left;
       padding: 24px 0;
       border-bottom: 1px solid var(--line-dark);
       opacity: 0.62;
       transition: opacity 320ms var(--ease-out-expo);
     }
-    .era-item.is-active,
-    .era-item:hover {
+    :global(.era-item.is-active),
+    :global(.era-item:hover),
+    :global(.era-item:focus-visible) {
       opacity: 1;
     }
-    .era-item__period {
+    :global(.era-item__period) {
       font-family: var(--font-mono);
       font-size: 0.72rem;
       color: var(--ink-muted);
       padding-top: 4px;
     }
-    .era-item__name {
+    :global(.era-item__name) {
       font-size: clamp(1.3rem, 3vw, 1.8rem);
       font-weight: 500;
     }
-    .era-item__note {
+    :global(.era-item__note) {
       margin-top: 6px;
       color: var(--ink-muted);
       line-height: 1.65;
     }
-    .channel-row {
+    :global(.era-item__action) {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      padding-top: 6px;
+      white-space: nowrap;
+    }
+    :global(.channel-row) {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 18px;
       padding-top: 16px;
     }
-    .channel-label {
+    :global(.channel-label) {
       font-family: var(--font-mono);
       font-size: 0.72rem;
       color: var(--ink-muted);
       letter-spacing: 0.12em;
     }
-    .channel-link {
+    :global(.channel-link) {
       font-size: 0.85rem;
       border-bottom: 1px solid var(--line-dark);
     }
+    :global(.dossier-backdrop) {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(8, 8, 8, 0.78);
+      display: grid;
+      place-items: center;
+      padding: var(--gutter);
+    }
+    :global(.dossier-sheet) {
+      width: min(100%, 560px);
+      background: var(--bg-void);
+      border: 1px solid var(--line-dark);
+      padding: clamp(24px, 4vw, 36px);
+      display: grid;
+      gap: 16px;
+    }
+    :global(.dossier-sheet__top) {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    :global(.dossier-sheet__period) {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+    }
+    :global(.dossier-sheet__close) {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-light);
+    }
+    :global(.dossier-sheet__title) {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    :global(.dossier-sheet__note) {
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+    :global(.dossier-sheet__links) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-dark);
+    }
     @media (max-width: 640px) {
-      .era-item {
+      :global(.era-item) {
         grid-template-columns: 1fr;
         gap: 6px;
       }

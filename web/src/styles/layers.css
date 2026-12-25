@@ -75,6 +75,11 @@
     --gutter: clamp(20px, 4vw, 48px);
     --measure: 66ch;
 
+    /* Optical Aperture */
+    --mx: 50vw;
+    --my: 50vh;
+    --aperture-o: 0;
+
     /* Z-Index */
     --z-ambient: 0;
     --z-content: 10;
@@ -139,6 +144,137 @@
       animation-duration: 0.01ms;
       animation-iteration-count: 1;
       transition-duration: 0.01ms;
+    }
+  }
+}
+
+@layer motion {
+  /* Default spatial route crossfade */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-match-cut);
+    animation-fill-mode: both;
+  }
+
+  ::view-transition-old(root) {
+    animation-name: pl-vt-fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation-name: pl-vt-fade-in;
+  }
+
+  /* Dramatic diagonal paper-peel threshold when entering or leaving /about/ */
+  html[data-vt="to-about"]::view-transition-new(root) {
+    animation-name: pl-paper-peel-in;
+    animation-duration: 720ms;
+    animation-timing-function: var(--ease-out-expo);
+  }
+
+  html[data-vt="to-about"]::view-transition-old(root) {
+    animation-name: pl-paper-under-dim;
+    animation-duration: 720ms;
+    animation-timing-function: var(--ease-out-expo);
+  }
+
+  html[data-vt="from-about"]::view-transition-old(root) {
+    animation-name: pl-paper-peel-out;
+    animation-duration: 680ms;
+    animation-timing-function: var(--ease-match-cut);
+    z-index: 2;
+  }
+
+  html[data-vt="from-about"]::view-transition-new(root) {
+    animation-name: pl-vt-fade-in;
+    animation-duration: 680ms;
+    animation-timing-function: var(--ease-out-expo);
+  }
+
+  @keyframes pl-vt-fade-out {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+
+  @keyframes pl-vt-fade-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes pl-paper-under-dim {
+    from {
+      opacity: 1;
+      filter: brightness(1);
+    }
+    to {
+      opacity: 0.45;
+      filter: brightness(0.6);
+    }
+  }
+
+  @keyframes pl-paper-peel-in {
+    from {
+      clip-path: polygon(100% 100%, 100% 100%, 100% 100%);
+    }
+    55% {
+      clip-path: polygon(0% 100%, 100% 0%, 100% 100%);
+    }
+    to {
+      clip-path: polygon(-20% 100%, 100% -20%, 100% 100%, -20% -20%);
+    }
+  }
+
+  @keyframes pl-paper-peel-out {
+    from {
+      clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    }
+    to {
+      clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%);
+    }
+  }
+
+  /* Pointer-tracked acoustic aperture layer (zero layout cost) */
+  .acoustic-aperture {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: var(--aperture-o, 0);
+    background: radial-gradient(
+      420px circle at var(--mx, 50vw) var(--my, 50vh),
+      rgba(var(--glow-rgb, 160, 182, 224), 0.11) 0%,
+      rgba(242, 239, 233, 0.03) 34%,
+      rgba(0, 0, 0, 0) 68%
+    );
+    transition: opacity 420ms var(--ease-out-expo);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    html[data-vt="to-about"]::view-transition-new(root),
+    html[data-vt="to-about"]::view-transition-old(root),
+    html[data-vt="from-about"]::view-transition-old(root),
+    html[data-vt="from-about"]::view-transition-new(root) {
+      animation-duration: 0.01ms;
+      animation-name: none;
+      clip-path: none;
+    }
+
+    .acoustic-aperture {
+      display: none;
     }
   }
 }

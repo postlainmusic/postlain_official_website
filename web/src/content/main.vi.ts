@@ -1,24 +1,26 @@
 export const MAIN_COPY = {
   title: "POSTLAIN",
-  description: "Âm nhạc từ 2018. Phần mềm tự xây từ nhu cầu thực tế.",
+  description: "Nơi âm thanh, công cụ và trách nhiệm gặp nhau trong một khoảng lặng vừa đủ.",
   skip: "Bỏ qua tới nội dung chính",
   music: {
-    title: "Cửng Không Biệt",
-    body: "Một mạch nhạc giữ nguyên từ TEVR, qua LUCIINGO, đến POSTLAIN. Không bản thu cũ nào bị xóa đi.",
+    lead: "Âm thanh không cần phải ồn để ở lại.",
+    body: "Có những điều chỉ nghe rõ khi không còn gì chen vào.",
   },
   console: {
-    body: "Giao diện ngang dành riêng cho lúc cầm tay cầm chơi game trên Android.",
+    lead: "Khi cầm lên, mọi thứ khác lùi lại.",
+    body: "Một không gian được dựng ra chỉ để người chơi thật sự ở trong đó.",
   },
   personal: {
-    body: "Vẫn là app đó, nhưng khi xoay dọc sẽ gọn lại thành màn hình dùng hàng ngày.",
+    lead: "Công cụ tốt nhất là công cụ biết im lặng.",
+    body: "Ở đó khi cần, biến mất khi bạn đang sống.",
   },
   ledger: {
-    figure: "96%",
-    body: "96% tiền phân bổ dành cho thiện nguyện tại Việt Nam, 4% nuôi dự án, giữ 6% dự phòng và đối soát công khai mỗi năm.",
+    lead: "Làm ra một thứ gì đó, là mang theo một phần trách nhiệm.",
+    body: "Mọi đóng góp đều có chỗ quay về cộng đồng — và không giấu sau cánh cửa đóng.",
   },
   archive: {
-    title: "Lưu trữ.",
-    body: "Nguồn gốc, nguyên tắc vận hành và những ghi chép đầy đủ trên nền giấy.",
+    lead: "Thứ đáng giữ lại, nên được đặt trên giấy.",
+    body: "Chậm hơn màn hình, rõ ràng hơn trí nhớ.",
   },
   footer: {
     copyright: "© 2026 POSTLAIN",

@@ -1,0 +1,48 @@
+---
+// Zero-idle-cost shared SVG optical filter defs (persisted across View Transitions).
+// `scale="0"` at rest ensures 0% idle GPU cost; pulsed briefly (~380ms) on discrete stop/route transitions.
+---
+
+<svg
+  id="pl-optical-defs"
+  class="pl-optical-defs"
+  aria-hidden="true"
+  focusable="false"
+  transition:persist="optical-defs"
+>
+  <defs>
+    <filter id="pl-ripple" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.012 0.018"
+        numOctaves="2"
+        seed="7"
+        result="noise"
+      />
+      <feDisplacementMap
+        id="pl-ripple-disp"
+        in="SourceGraphic"
+        in2="noise"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  </defs>
+</svg>
+
+<style is:global>
+  @layer components {
+    .pl-optical-defs {
+      position: fixed;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    html.is-rippling .vessel-inner {
+      filter: url(#pl-ripple);
+    }
+  }
+</style>
