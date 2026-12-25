@@ -1,13 +1,9 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-25';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-25';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-25';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-26';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-26';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-26';
 
 /*
- * Persistent Vessel State Morph Engine (v8.2 — Single Unified rAF Ticker + Adaptive DPR)
- * - ONE requestAnimationFrame loop drives BOTH #ambient-field canvas & #vessel clip-path morph
- * - Fixed Vessel Canvas (zero width/height layout reflows)
- * - Exact clip-path: inset(top right bottom left round radius) morphing for crisp corners & 1:1 undistorted content
- * - Reactive radial-gradient ambient glow behind Vessel
+ * Persistent Vessel State Morph Engine (v8.3 — Single Unified rAF Ticker + Adaptive DPR)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -283,7 +279,6 @@ function initUnifiedTickerEngine() {
     }
   }
 
-  // Single unified ticker: drives BOTH ambient canvas and vessel morph in exact sync
   function ticker(now) {
     tickAmbient(now);
 
@@ -324,9 +319,8 @@ function initUnifiedTickerEngine() {
   rafId = requestAnimationFrame(ticker);
 }
 
-// Start ambient in externalLoop mode so ONE single rAF ticker drives everything on Main
 initAmbient({ externalLoop: true });
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-25');
+initI18n('/assets/data/i18n.main.json?v=20261225-26');
 initPspInteraction();
 initUnifiedTickerEngine();

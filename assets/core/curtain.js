@@ -1,4 +1,4 @@
-/* POSTLAIN — Global Curtain v8.1 (WOTY Dual-Progress Preloader: Real Asset Load + Smooth ~1.8s Display Fill, Pre-warmed GPU Reveal, Synced Goodbye) */
+/* POSTLAIN — Global Curtain v8.3 (Font-Locked WOTY Dual-Progress Preloader) */
 const MIN_DURATION_MS = 1800;
 const HOLD_AT_FULL_MS = 180;
 let curtainEl = null;
@@ -26,6 +26,14 @@ function setProgress(p) {
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
+}
+
+function waitForDisplayFont() {
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  return Promise.race([
+    document.fonts.load('600 1em Montserrat').catch(() => {}),
+    new Promise((r) => setTimeout(r, 700)),
+  ]);
 }
 
 function startRealAssetTracking(onProgress) {
@@ -89,7 +97,12 @@ export function initCurtain() {
   let displayProgress = 0;
   let assetsReady = false;
   let finished = false;
-  const startTime = performance.now();
+  let startTime = performance.now();
+
+  // Reveal hollow POSTLAIN word only after Montserrat 600 is actually loaded (prevents FOUT)
+  waitForDisplayFont().then(() => {
+    if (curtainEl) curtainEl.classList.add('is-font-ready');
+  });
 
   startRealAssetTracking((p) => {
     if (p > targetProgress) targetProgress = p;
@@ -103,7 +116,6 @@ export function initCurtain() {
 
     const elapsed = now - startTime;
     const timeCap = easeOutCubic(Math.min(elapsed / MIN_DURATION_MS, 1));
-    // Never rush past real asset progress, and never snap to 100% before MIN_DURATION_MS
     const ceiling = Math.min(targetProgress, timeCap);
     displayProgress += (ceiling - displayProgress) * 0.14;
 
@@ -117,7 +129,6 @@ export function initCurtain() {
       finished = true;
       setProgress(1);
 
-      // Hold briefly at 100% while pre-warming compositor layers before lifting curtain
       setTimeout(() => {
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
@@ -137,14 +148,13 @@ export function initCurtain() {
 
   requestAnimationFrame(tick);
 
-  // Instant restore when navigating via Back/Forward (bfcache)
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) {
       finished = true;
       document.documentElement.classList.remove('is-scattering');
       if (curtainEl) {
         curtainEl.classList.remove('is-exiting');
-        curtainEl.classList.add('is-done');
+        curtainEl.classList.add('is-done', 'is-font-ready');
       }
       setProgress(1);
     }
@@ -168,7 +178,7 @@ export function navigateWithCurtain(href) {
 
   setProgress(1);
   curtainEl.classList.remove('is-done');
-  curtainEl.classList.add('is-exiting');
+  curtainEl.classList.add('is-exiting', 'is-font-ready');
 
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
