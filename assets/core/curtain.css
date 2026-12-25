@@ -1,4 +1,4 @@
-/* POSTLAIN — Global Curtain v9.1 (1.5s Black Pause -> Hollow SVG Outline -> Horizontal Fill -> Fade Out -> Black Beat -> Reveal) */
+/* POSTLAIN — Global Curtain v9.4 (1.5s Black Pause -> Clean Unioned SVG Hollow Outline -> Horizontal Fill -> Fade Out -> Black Beat -> 3-Beat Sequential Reveal) */
 :root {
   --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -65,6 +65,60 @@
   stroke: none;
 }
 
+/* =========================================================
+   3-Beat Sequential Reveal after Curtain lifts (html.is-ready)
+   1. 0ms:   #ambient-field fades in (scale 1.06 -> 1.0)
+   2. +120ms: #origin-wordmark SVG opens from center via clip-path
+   3. +320ms: .main-header & .edge-progress slide in subtly
+   ========================================================= */
+#ambient-field {
+  transition: opacity 900ms var(--curtain-ease), transform 1100ms var(--curtain-ease);
+  will-change: opacity, transform;
+}
+
+html:not(.is-ready) #ambient-field {
+  opacity: 0;
+  transform: scale(1.06);
+}
+
+html.is-ready #ambient-field {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#origin-wordmark svg {
+  transition: clip-path 750ms var(--curtain-ease) 120ms, opacity 650ms var(--curtain-ease) 120ms;
+  will-change: clip-path, opacity;
+}
+
+html:not(.is-ready) #origin-wordmark svg {
+  clip-path: inset(0 50% 0 50%);
+  opacity: 0;
+}
+
+html.is-ready #origin-wordmark svg {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+
+.main-header,
+.edge-progress {
+  transition: opacity 600ms var(--curtain-ease) 320ms, transform 640ms var(--curtain-ease) 320ms;
+  will-change: opacity, transform;
+}
+
+html:not(.is-ready) .main-header,
+html:not(.is-ready) .edge-progress {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+}
+
+html.is-ready .main-header,
+html.is-ready .edge-progress {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 /* Goodbye exit scatter across all subwebs */
 html.is-scattering header,
 html.is-scattering main,
@@ -77,8 +131,14 @@ html.is-scattering .vessel {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pl-curtain__svg {
-    opacity: 1;
-    transition: none;
+  .pl-curtain__svg,
+  #ambient-field,
+  #origin-wordmark svg,
+  .main-header,
+  .edge-progress {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
   }
 }

@@ -1,9 +1,9 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-36';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-36';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-36';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-37';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-37';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-37';
 
 /*
- * Persistent Vessel State Morph Engine (v9.3 — Fix Section 1 visibility & opacity)
+ * Persistent Vessel State Morph Engine (v9.4 — Sequential Reveal after Black Beat)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -324,6 +324,6 @@ function initUnifiedTickerEngine() {
 
 initAmbient({ externalLoop: true });
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-36');
+initI18n('/assets/data/i18n.main.json?v=20261225-37');
 initPspInteraction();
 initUnifiedTickerEngine();
