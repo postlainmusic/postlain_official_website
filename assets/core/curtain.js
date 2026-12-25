@@ -1,7 +1,7 @@
-/* POSTLAIN — Global Curtain v9.2 (1.5s Black Pause -> Clean Unioned SVG Hollow Outline -> Horizontal Fill -> Fade Out -> Black Beat -> Reveal) */
+/* POSTLAIN — Global Curtain v9.5 (1.5s Black Pause -> Slow Neon Outline Emerge + Sign Ignition -> 2.8s easeInOutCubic Fill -> Fade Out -> Black Beat) */
 const INITIAL_BLACK_PAUSE_MS = 1500;
-const MIN_FILL_DURATION_MS = 1800;
-const HOLD_AT_FULL_MS = 240;
+const MIN_FILL_DURATION_MS = 2800;
+const HOLD_AT_FULL_MS = 260;
 const WORD_OUT_MS = 420;
 const BLACK_BEAT_MS = 260;
 
@@ -22,6 +22,8 @@ const WORDMARK_SVG = `<svg class="pl-curtain__svg" xmlns="http://www.w3.org/2000
       <rect id="pl-curtain-clip-rect" x="-8" y="-8" width="0" height="97" />
     </clipPath>
   </defs>
+  <g class="pl-curtain__neon-outer">${WORDMARK_PATHS}</g>
+  <g class="pl-curtain__neon-mid">${WORDMARK_PATHS}</g>
   <g class="pl-curtain__outline">${WORDMARK_PATHS}</g>
   <g class="pl-curtain__fill" clip-path="url(#pl-curtain-clip)">${WORDMARK_PATHS}</g>
 </svg>`;
@@ -52,8 +54,8 @@ function setProgress(p) {
   }
 }
 
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - t, 3);
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 function startRealAssetTracking(onProgress) {
@@ -153,7 +155,7 @@ export function initCurtain() {
     }
 
     const fillElapsed = now - fillStartTime;
-    const timeCap = easeOutCubic(Math.min(fillElapsed / MIN_FILL_DURATION_MS, 1));
+    const timeCap = easeInOutCubic(Math.min(fillElapsed / MIN_FILL_DURATION_MS, 1));
     const ceiling = Math.min(targetProgress, timeCap);
     displayProgress += (ceiling - displayProgress) * 0.14;
 

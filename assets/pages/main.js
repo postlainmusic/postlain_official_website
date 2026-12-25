@@ -1,9 +1,9 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-37';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-37';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-37';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-38';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-38';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-38';
 
 /*
- * Persistent Vessel State Morph Engine (v9.4 — Laser Beam Trace in Section 1 -> Solid Fill -> Background & Header Reveal)
+ * Persistent Vessel State Morph Engine (v9.5 — Neon Tube Welcome + Laser Beam Trace Section 1)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -82,7 +82,6 @@ function initHeroLaserReveal() {
     return;
   }
 
-  // Hide background & header until laser beam finishes drawing POSTLAIN
   if (header) {
     header.style.opacity = '0';
     header.style.transform = 'translate3d(0, -8px, 0)';
@@ -97,7 +96,6 @@ function initHeroLaserReveal() {
     edgeProgress.style.transition = 'opacity 480ms ease';
   }
 
-  // Prepare SVG groups: solid fill (hidden initially) + laser beam head + thin trail
   const trailGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   const beamGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   trailGroup.setAttribute('aria-hidden', 'true');
@@ -110,11 +108,9 @@ function initHeroLaserReveal() {
     const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 420;
     const beamLen = Math.max(len * 0.16, 28);
 
-    // Base solid fill starts hidden
     p.style.fillOpacity = '0';
     p.style.transition = 'fill-opacity 380ms cubic-bezier(0.16, 1, 0.3, 1)';
 
-    // Trail path (soft thin edge following laser head)
     const trail = p.cloneNode(false);
     trail.removeAttribute('data-letter');
     trail.style.fill = 'none';
@@ -127,7 +123,6 @@ function initHeroLaserReveal() {
     trail.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) ${idx * STAGGER_MS}ms, opacity 320ms ease`;
     trailGroup.appendChild(trail);
 
-    // Laser beam head (bright fast-moving spark segment)
     const beam = p.cloneNode(false);
     beam.removeAttribute('data-letter');
     beam.style.fill = 'none';
@@ -149,7 +144,6 @@ function initHeroLaserReveal() {
   svg.appendChild(beamGroup);
 
   function startSequence() {
-    // 1. Fire laser beam + trail across all 8 letters
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         fillPaths.forEach((p) => {
@@ -161,7 +155,6 @@ function initHeroLaserReveal() {
 
     const totalTraceMs = (fillPaths.length - 1) * STAGGER_MS + TRACE_MS;
 
-    // 2. Lock solid POSTLAIN ink & fade out beam/trail
     setTimeout(() => {
       fillPaths.forEach((p) => {
         p.style.fillOpacity = '1';
@@ -169,7 +162,6 @@ function initHeroLaserReveal() {
         p.__beam.style.opacity = '0';
       });
 
-      // 3. Reveal background, header, and edge progress
       setTimeout(() => {
         if (ambient) ambient.style.opacity = '1';
         setTimeout(() => {
@@ -449,6 +441,6 @@ function initUnifiedTickerEngine() {
 initAmbient({ externalLoop: true });
 initHeroLaserReveal();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-37');
+initI18n('/assets/data/i18n.main.json?v=20261225-38');
 initPspInteraction();
 initUnifiedTickerEngine();
