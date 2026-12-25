@@ -1,9 +1,9 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-30';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-30';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-30';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-31';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-31';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-31';
 
 /*
- * Persistent Vessel State Morph Engine (v8.7 — Offscreen Ambient + Single Unified rAF Ticker)
+ * Persistent Vessel State Morph Engine (v9.0 — True Vector SVG Stroke-Draw + Offscreen Ambient + Single Unified rAF Ticker)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -321,6 +321,6 @@ function initUnifiedTickerEngine() {
 
 initAmbient({ externalLoop: true });
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-30');
+initI18n('/assets/data/i18n.main.json?v=20261225-31');
 initPspInteraction();
 initUnifiedTickerEngine();
