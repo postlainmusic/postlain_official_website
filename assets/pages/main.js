@@ -4,7 +4,7 @@ import { initI18n } from '/assets/core/i18n.js?v=20261225-46';
 import { initSoftRouter } from '/assets/core/router.js?v=20261225-46';
 
 /*
- * Persistent Vessel State Morph Engine (v9.7 — Hollywood Pure Dissolve Welcome + Laser Beam Trace Section 1)
+ * Persistent Vessel State Morph Engine (v9.8 — Measured Section 1 Wordmark & Header Cadence)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -30,13 +30,13 @@ function getBaseSize() {
 
 function getKeyframes(isMobile) {
   return [
-    { p: 0.00, w: 2,                         h: 96,                        r: 1,  bg: [242, 239, 233, 0.90], bd: [242, 239, 233, 0.00], y: 0,   o: 0.0 },
-    { p: 0.08, w: 2,                         h: isMobile ? 286 : 360,      r: 1,  bg: [242, 239, 233, 0.85], bd: [242, 239, 233, 0.00], y: -24, o: 1.0 },
-    { p: 0.20, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.22], y: -24, o: 1.0 },
-    { p: 0.40, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18, o: 1.0 },
-    { p: 0.60, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24, o: 1.0 },
-    { p: 0.80, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0,   o: 1.0 },
-    { p: 1.00, w: isMobile ? 268 : 340,      h: isMobile ? 348 : 420,      r: 4,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0,   o: 1.0 },
+    { p: 0.00, w: 2,                        h: 96,                       r: 1,  bg: [242, 239, 233, 0.90], bd: [242, 239, 233, 0.00], y: 0,   o: 0.0 },
+    { p: 0.08, w: 2,                        h: isMobile ? 286 : 360,     r: 1,  bg: [242, 239, 233, 0.85], bd: [242, 239, 233, 0.00], y: -24, o: 1.0 },
+    { p: 0.20, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,     r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.22], y: -24, o: 1.0 },
+    { p: 0.40, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,     r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18, o: 1.0 },
+    { p: 0.60, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,     r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24, o: 1.0 },
+    { p: 0.80, w: isMobile ? 304 : 520,      h: 4,                        r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0,   o: 1.0 },
+    { p: 1.00, w: isMobile ? 268 : 340,      h: isMobile ? 348 : 420,     r: 4,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0,   o: 1.0 },
   ];
 }
 
@@ -72,7 +72,7 @@ function initHeroLaserReveal() {
   const ambient = document.getElementById('ambient-field');
   const edgeProgress = document.querySelector('.edge-progress');
 
-  const fillPaths = Array.from(svg.querySelectorAll('path'));
+  const fillPaths = Array.from(svg.querySelectorAll('path[data-letter]'));
   if (!fillPaths.length) return;
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -85,16 +85,16 @@ function initHeroLaserReveal() {
 
   if (header) {
     header.style.opacity = '0';
-    header.style.transform = 'translate3d(0, -8px, 0)';
-    header.style.transition = 'opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1)';
+    header.style.transform = 'translate3d(0, -10px, 0)';
+    header.style.transition = 'opacity 760ms cubic-bezier(0.16, 1, 0.3, 1), transform 760ms cubic-bezier(0.16, 1, 0.3, 1)';
   }
   if (ambient) {
     ambient.style.opacity = '0';
-    ambient.style.transition = 'opacity 720ms cubic-bezier(0.16, 1, 0.3, 1)';
+    ambient.style.transition = 'opacity 920ms cubic-bezier(0.16, 1, 0.3, 1)';
   }
   if (edgeProgress) {
     edgeProgress.style.opacity = '0';
-    edgeProgress.style.transition = 'opacity 480ms ease';
+    edgeProgress.style.transition = 'opacity 640ms ease';
   }
 
   const trailGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -102,38 +102,38 @@ function initHeroLaserReveal() {
   trailGroup.setAttribute('aria-hidden', 'true');
   beamGroup.setAttribute('aria-hidden', 'true');
 
-  const STAGGER_MS = 55;
-  const TRACE_MS = 580;
+  const STAGGER_MS = 78;
+  const TRACE_MS = 760;
 
   fillPaths.forEach((p, idx) => {
     const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 420;
-    const beamLen = Math.max(len * 0.16, 28);
+    const beamLen = Math.max(len * 0.18, 34);
 
     p.style.fillOpacity = '0';
-    p.style.transition = 'fill-opacity 380ms cubic-bezier(0.16, 1, 0.3, 1)';
+    p.style.transition = 'fill-opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)';
 
     const trail = p.cloneNode(false);
     trail.removeAttribute('data-letter');
     trail.style.fill = 'none';
-    trail.style.stroke = 'rgba(242, 239, 233, 0.32)';
-    trail.style.strokeWidth = '1.15';
+    trail.style.stroke = 'rgba(242, 239, 233, 0.34)';
+    trail.style.strokeWidth = '1.2';
     trail.style.strokeLinecap = 'round';
     trail.style.strokeLinejoin = 'round';
     trail.style.strokeDasharray = `${len}`;
     trail.style.strokeDashoffset = `${len}`;
-    trail.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) ${idx * STAGGER_MS}ms, opacity 320ms ease`;
+    trail.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 420ms ease`;
     trailGroup.appendChild(trail);
 
     const beam = p.cloneNode(false);
     beam.removeAttribute('data-letter');
     beam.style.fill = 'none';
-    beam.style.stroke = '#ffffff';
-    beam.style.strokeWidth = '2.4';
+    beam.style.stroke = '#f2efe9';
+    beam.style.strokeWidth = '2.5';
     beam.style.strokeLinecap = 'round';
     beam.style.strokeLinejoin = 'round';
     beam.style.strokeDasharray = `${beamLen} ${len}`;
     beam.style.strokeDashoffset = `${beamLen}`;
-    beam.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) ${idx * STAGGER_MS}ms, opacity 240ms ease`;
+    beam.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 320ms ease`;
     beamGroup.appendChild(beam);
 
     p.__trail = trail;
@@ -171,8 +171,8 @@ function initHeroLaserReveal() {
             header.style.transform = 'translate3d(0, 0, 0)';
           }
           if (edgeProgress) edgeProgress.style.opacity = '1';
-        }, 140);
-      }, 220);
+        }, 220);
+      }, 260);
     }, totalTraceMs);
   }
 
@@ -279,9 +279,7 @@ function initUnifiedTickerEngine() {
   vessel.addEventListener('pointerdown', () => {
     if (activeHref) vessel.classList.add('is-pressing');
   });
-  window.addEventListener('pointerup', () => {
-    vessel.classList.remove('is-pressing');
-  });
+  window.addEventListener('pointerup', () => vessel.classList.remove('is-pressing'));
   vessel.addEventListener('click', triggerPortal);
   vessel.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
