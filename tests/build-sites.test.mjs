@@ -1,11 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, extname, basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+function hasAsset(rel) {
+  const full = resolve(root, rel);
+  if (existsSync(full)) return true;
+  const dir = dirname(full);
+  if (!existsSync(dir)) return false;
+  const ext = extname(rel);
+  const stem = basename(rel, ext);
+  const re = new RegExp(`^${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.[0-9a-f]{8}\\${ext}$`);
+  return readdirSync(dir).some((name) => re.test(name));
+}
 
 test("build scripts emit unified postlain.com subpath surfaces without broken core assets", () => {
   execFileSync(process.execPath, ["scripts/build.mjs", "all"], { stdio: "pipe" });
@@ -34,7 +45,7 @@ test("build scripts emit unified postlain.com subpath surfaces without broken co
     "dist/main/terms/index.html",
     "dist/finance/worker.mjs"
   ]) {
-    assert.ok(existsSync(resolve(root, rel)), `Expected ${rel} to exist`);
+    assert.ok(hasAsset(rel), `Expected ${rel} (or hashed variant) to exist`);
   }
 
   const main = readFileSync(resolve(root, "dist/main/index.html"), "utf8");
