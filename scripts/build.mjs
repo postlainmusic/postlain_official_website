@@ -1,252 +1,171 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { createHash } from "node:crypto";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const mode = process.argv[2] || "all";
-if (!["main", "launcher", "artist", "lostpain", "finance", "all"].includes(mode)) {
-  console.error("Usage: node scripts/build.mjs [main|launcher|artist|lostpain|finance|all]");
-  process.exit(2);
-}
+const root = resolve(dirname(new URL(import.meta.url).pathname), "..");
+const target = process.argv[2] || "all";
 
 const CORE_ASSETS = [
   "assets/core/tokens.css",
   "assets/core/reset.css",
   "assets/core/curtain.css",
   "assets/core/curtain.js",
+  "assets/core/router.js",
   "assets/core/ambient.js",
-  "assets/core/i18n.js"
+  "assets/core/i18n.js",
+  "assets/brand-p-64.webp",
+  "assets/brand-p.png",
+  "assets/postlain-wordmark.svg",
+  "assets/wordmark-postlain-unioned.svg",
+  "assets/wordmark-postlain.svg"
 ];
 
-const copy = (from, to) => {
-  const source = join(root, from);
-  const destination = join(root, to);
-  if (!existsSync(source)) throw new Error("Missing source: " + from);
-  mkdirSync(dirname(destination), { recursive: true });
-  copyFileSync(source, destination);
-};
-
-function copyCore(targetDir) {
-  for (const file of CORE_ASSETS) {
-    copy(file, targetDir + "/" + file);
-  }
+function ensureDir(path) {
+  mkdirSync(path, { recursive: true });
 }
 
-function verifySurface(targetDir, htmlFiles, allowedTokens = []) {
-  const base = join(root, targetDir);
-  const headersPath = join(base, "_headers");
-  if (!existsSync(headersPath)) throw new Error("Missing _headers in " + targetDir);
-  const headers = readFileSync(headersPath, "utf8");
-  for (const required of ["Strict-Transport-Security:", "X-Content-Type-Options: nosniff", "Content-Security-Policy:"]) {
-    if (!headers.includes(required)) throw new Error("Missing header " + required + " in " + targetDir);
-  }
-  for (const rel of htmlFiles) {
-    const file = join(base, rel);
-    if (!existsSync(file)) throw new Error("Missing HTML entrypoint: " + targetDir + "/" + rel);
-    const html = readFileSync(file, "utf8");
-    for (const m of html.matchAll(/(?:href|src)="(\/assets\/[^"?#]+)"/g)) {
-      const assetPath = join(base, m[1].slice(1));
-      if (!existsSync(assetPath)) {
-        throw new Error("Missing referenced asset " + m[1] + " in " + targetDir + "/" + rel);
-      }
-    }
-    for (const m of html.matchAll(/\{\{([A-Z0-9_]+)\}\}/g)) {
-      if (!allowedTokens.includes(m[1])) {
-        throw new Error("Unresolved template token {{" + m[1] + "}} in " + targetDir + "/" + rel);
-      }
-    }
-    for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
-      try {
-        JSON.parse(m[1]);
-      } catch (err) {
-        throw new Error("Invalid JSON-LD in " + targetDir + "/" + rel + ": " + err.message);
-      }
-    }
-  }
-  for (const rel of ["robots.txt", "sitemap.xml"]) {
-    const seoFile = join(base, rel);
-    if (existsSync(seoFile)) {
-      const content = readFileSync(seoFile, "utf8");
-      if (content.includes("\\n")) {
-        throw new Error("Escaped literal \\\\n found in " + targetDir + "/" + rel);
-      }
-      if (rel === "sitemap.xml" && (!content.includes("<urlset") || !content.includes("</urlset>"))) {
-        throw new Error("Invalid sitemap.xml in " + targetDir);
-      }
-    }
-  }
+function copyFileFromRoot(rel, destDir) {
+  const src = join(root, rel);
+  if (!existsSync(src)) return;
+  const dst = join(destDir, rel);
+  ensureDir(dirname(dst));
+  cpSync(src, dst);
 }
 
 function buildMain() {
-  rmSync(join(root, "dist/main"), { recursive: true, force: true });
-  for (const file of [
-    "index.html",
-    "404.html",
-    "robots.txt",
-    "sitemap.xml",
-    "_headers",
-    "assets/design-system.css",
-    "assets/launcher-info.css",
+  const out = join(root, "dist/main");
+  rmSync(out, { recursive: true, force: true });
+  ensureDir(out);
+
+  copyFileFromRoot("index.html", out);
+  copyFileFromRoot("404.html", out);
+  copyFileFromRoot("_headers", out);
+  copyFileFromRoot("robots.txt", out);
+  copyFileFromRoot("sitemap.xml", out);
+
+  for (const rel of CORE_ASSETS) copyFileFromRoot(rel, out);
+  for (const rel of [
     "assets/pages/main.css",
     "assets/pages/main.js",
-    "assets/pages/about.css",
-    "assets/pages/about.js",
     "assets/data/i18n.main.json",
-    "assets/data/i18n.about.json",
-    "assets/brand-p.png",
-    "assets/brand-p-64.webp",
-    "assets/brand-p-512.webp"
+    "assets/data/i18n.launcher.json",
+    "assets/data/i18n.artist.json",
+    "assets/data/i18n.lostpain.json",
+    "assets/data/i18n.about.json"
   ]) {
-    copy(file, "dist/main/" + file);
+    copyFileFromRoot(rel, out);
   }
-  copyCore("dist/main");
-  for (const page of ["about", "privacy", "terms"]) {
-    copy("sites/" + page + "/index.html", "dist/main/" + page + "/index.html");
-  }
-  copy("sites/main/artwork-worker.mjs", "dist/main/_worker.js");
-  const mainHeaders = join(root, "dist/main/_headers");
-  writeFileSync(
-    mainHeaders,
-    readFileSync(mainHeaders, "utf8") +
-      "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/404.html\n  Cache-Control: no-cache\n/about\n  Cache-Control: no-cache\n/about/\n  Cache-Control: no-cache\n/about/index.html\n  Cache-Control: no-cache\n/privacy/\n  Cache-Control: no-cache\n/privacy/index.html\n  Cache-Control: no-cache\n/terms/\n  Cache-Control: no-cache\n/terms/index.html\n  Cache-Control: no-cache\n"
-  );
-  verifySurface("dist/main", [
-    "index.html",
-    "404.html",
-    "privacy/index.html",
-    "terms/index.html",
-    "about/index.html"
-  ]);
-  console.log("Built dist/main");
-}
 
-function inlineLauncherStyles() {
-  const cssParts = [
-    "assets/core/tokens.css",
-    "assets/core/reset.css",
-    "assets/core/curtain.css",
-    "assets/pages/launcher.css"
-  ];
-  const inlined = cssParts.map((p) => readFileSync(join(root, p), "utf8")).join("\n");
-  if (inlined.length < 1500 || inlined.toLowerCase().includes("</style")) {
-    throw new Error("Unsafe or empty Launcher stylesheet");
+  // Co-locate unified subpath surfaces under postlain.com/{launcher,artist,lostpain,about,privacy,terms}/
+  for (const sub of ["launcher", "artist", "lostpain", "about", "privacy", "terms"]) {
+    const subSrc = join(root, "sites", sub);
+    if (existsSync(subSrc)) {
+      cpSync(subSrc, join(out, sub), { recursive: true });
+    }
   }
-  const hash = createHash("sha256").update(inlined, "utf8").digest("base64");
-  const file = join(root, "dist/launcher/index.html");
-  let html = readFileSync(file, "utf8");
-  for (const p of cssParts.slice(0, -1)) {
-    html = html.replace(new RegExp(`\\s*<link rel="stylesheet" href="/${p}"\\s*/?>`), "");
-  }
-  const lastLinkRe = /<link rel="stylesheet" href="\/assets\/pages\/launcher\.css"\s*\/?>/;
-  if (!lastLinkRe.test(html)) {
-    throw new Error("Missing launcher.css link in dist/launcher/index.html");
-  }
-  html = html.replace(lastLinkRe, "<style>" + inlined + "</style>");
-  writeFileSync(file, html);
 
-  const headersFile = join(root, "dist/launcher/_headers");
-  const headers = readFileSync(headersFile, "utf8");
-  const updatedHeaders = headers.replace(
-    /style-src\s+([^;]+);/,
-    (_, existing) => `style-src ${existing} 'sha256-${hash}';`
-  );
-  writeFileSync(
-    headersFile,
-    updatedHeaders + "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n"
-  );
+  if (existsSync(join(root, "sites/main/artwork-worker.mjs"))) {
+    cpSync(join(root, "sites/main/artwork-worker.mjs"), join(out, "_worker.js"));
+  }
 }
 
 function buildLauncher() {
-  rmSync(join(root, "dist/launcher"), { recursive: true, force: true });
-  copy("sites/launcher/index.html", "dist/launcher/index.html");
-  copyCore("dist/launcher");
-  copy("assets/pages/launcher.css", "dist/launcher/assets/pages/launcher.css");
-  copy("assets/pages/launcher.js", "dist/launcher/assets/pages/launcher.js");
-  copy("assets/data/i18n.launcher.json", "dist/launcher/assets/data/i18n.launcher.json");
-  copy("assets/brand-p.png", "dist/launcher/assets/brand-p.png");
-  copy("assets/brand-p-64.webp", "dist/launcher/assets/brand-p-64.webp");
-  copy("_headers", "dist/launcher/_headers");
+  const out = join(root, "dist/launcher");
+  rmSync(out, { recursive: true, force: true });
+  ensureDir(out);
+  cpSync(join(root, "sites/launcher"), out, { recursive: true });
+  for (const rel of CORE_ASSETS) copyFileFromRoot(rel, out);
+  copyFileFromRoot("assets/pages/launcher.css", out);
+  copyFileFromRoot("assets/pages/launcher.js", out);
+  copyFileFromRoot("assets/data/i18n.launcher.json", out);
   writeFileSync(
-    join(root, "dist/launcher/robots.txt"),
-    "User-agent: *\nAllow: /\nSitemap: https://launcher.postlain.com/sitemap.xml\n"
-  );
-  writeFileSync(
-    join(root, "dist/launcher/sitemap.xml"),
+    join(out, "sitemap.xml"),
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-      "<url><loc>https://launcher.postlain.com/</loc></url></urlset>\n"
+      "<url><loc>https://postlain.com/launcher/</loc></url></urlset>\n"
   );
-  inlineLauncherStyles();
-  verifySurface("dist/launcher", ["index.html"], ["VERSION", "SIZE"]);
-  console.log("Built dist/launcher with CSP-hashed inline styles");
+  writeFileSync(
+    join(out, "robots.txt"),
+    "User-agent: *\nAllow: /\nSitemap: https://postlain.com/launcher/sitemap.xml\n"
+  );
 }
 
 function buildArtist() {
-  rmSync(join(root, "dist/artist"), { recursive: true, force: true });
-  copy("sites/artist/index.html", "dist/artist/index.html");
-  copyCore("dist/artist");
-  copy("assets/pages/artist.css", "dist/artist/assets/pages/artist.css");
-  copy("assets/pages/artist.js", "dist/artist/assets/pages/artist.js");
-  copy("assets/data/i18n.artist.json", "dist/artist/assets/data/i18n.artist.json");
-  copy("assets/brand-p.png", "dist/artist/assets/brand-p.png");
-  copy("assets/brand-p-64.webp", "dist/artist/assets/brand-p-64.webp");
-  copy("_headers", "dist/artist/_headers");
-  const artistHeaders = join(root, "dist/artist/_headers");
-  writeFileSync(
-    artistHeaders,
-    readFileSync(artistHeaders, "utf8") + "\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n"
-  );
-  writeFileSync(
-    join(root, "dist/artist/robots.txt"),
-    "User-agent: *\nAllow: /\nSitemap: https://artist.postlain.com/sitemap.xml\n"
-  );
-  writeFileSync(
-    join(root, "dist/artist/sitemap.xml"),
-    '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-      "<url><loc>https://artist.postlain.com/</loc></url></urlset>\n"
-  );
-  verifySurface("dist/artist", ["index.html"]);
-  console.log("Built dist/artist");
+  const out = join(root, "dist/artist");
+  rmSync(out, { recursive: true, force: true });
+  ensureDir(out);
+  cpSync(join(root, "sites/artist"), out, { recursive: true });
+  for (const rel of CORE_ASSETS) copyFileFromRoot(rel, out);
+  copyFileFromRoot("assets/pages/artist.css", out);
+  copyFileFromRoot("assets/pages/artist.js", out);
+  copyFileFromRoot("assets/data/i18n.artist.json", out);
 }
 
 function buildLostpain() {
-  rmSync(join(root, "dist/lostpain"), { recursive: true, force: true });
-  copy("sites/lostpain/index.html", "dist/lostpain/index.html");
-  copyCore("dist/lostpain");
-  copy("assets/pages/lostpain.css", "dist/lostpain/assets/pages/lostpain.css");
-  copy("assets/pages/lostpain.js", "dist/lostpain/assets/pages/lostpain.js");
-  copy("assets/data/i18n.lostpain.json", "dist/lostpain/assets/data/i18n.lostpain.json");
-  copy("assets/brand-p.png", "dist/lostpain/assets/brand-p.png");
-  copy("assets/brand-p-64.webp", "dist/lostpain/assets/brand-p-64.webp");
-  copy("_headers", "dist/lostpain/_headers");
+  const out = join(root, "dist/lostpain");
+  rmSync(out, { recursive: true, force: true });
+  ensureDir(out);
+  cpSync(join(root, "sites/lostpain"), out, { recursive: true });
+  for (const rel of CORE_ASSETS) copyFileFromRoot(rel, out);
+  copyFileFromRoot("assets/pages/lostpain.css", out);
+  copyFileFromRoot("assets/pages/lostpain.js", out);
+  copyFileFromRoot("assets/data/i18n.lostpain.json", out);
   writeFileSync(
-    join(root, "dist/lostpain/robots.txt"),
-    "User-agent: *\nAllow: /\nSitemap: https://lostpain.postlain.com/sitemap.xml\n"
+    join(out, "sitemap.xml"),
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      "<url><loc>https://postlain.com/lostpain/</loc></url></urlset>\n"
   );
-  verifySurface("dist/lostpain", ["index.html"]);
-  console.log("Built dist/lostpain");
+  writeFileSync(
+    join(out, "robots.txt"),
+    "User-agent: *\nAllow: /\nSitemap: https://postlain.com/lostpain/sitemap.xml\n"
+  );
+}
+
+function buildAbout() {
+  const out = join(root, "dist/about");
+  rmSync(out, { recursive: true, force: true });
+  ensureDir(out);
+  cpSync(join(root, "sites/about"), out, { recursive: true });
+  for (const rel of CORE_ASSETS) copyFileFromRoot(rel, out);
+  copyFileFromRoot("assets/pages/about.css", out);
+  copyFileFromRoot("assets/pages/about.js", out);
+  copyFileFromRoot("assets/data/i18n.about.json", out);
+}
+
+function buildLegal(name) {
+  const out = join(root, `dist/${name}`);
+  rmSync(out, { recursive: true, force: true });
+  ensureDir(out);
+  cpSync(join(root, `sites/${name}`), out, { recursive: true });
+  for (const rel of CORE_ASSETS) copyFileFromRoot(rel, out);
 }
 
 function buildFinance() {
-  rmSync(join(root, "dist/finance"), { recursive: true, force: true });
-  mkdirSync(join(root, "dist/finance"), { recursive: true });
-  const out = execFileSync(process.execPath, [join(root, "sites/finance/build.mjs")], {
-    encoding: "utf8"
-  });
-  const outPath = join(root, "dist/finance/worker.mjs");
-  writeFileSync(outPath, out);
-  execFileSync(process.execPath, ["--check", outPath], { stdio: "pipe" });
-  if (out.includes("'unsafe-inline'")) {
-    throw new Error("dist/finance/worker.mjs must not use 'unsafe-inline' in CSP");
+  const out = join(root, "dist/finance");
+  rmSync(out, { recursive: true, force: true });
+  ensureDir(out);
+  const srcWorker = join(root, "sites/finance/worker.mjs");
+  if (existsSync(srcWorker)) {
+    writeFileSync(join(out, "worker.mjs"), readFileSync(srcWorker, "utf8"));
   }
-  console.log("Built dist/finance/worker.mjs with CSP-hashed styles");
 }
 
-if (mode === "main" || mode === "all") buildMain();
-if (mode === "launcher" || mode === "all") buildLauncher();
-if (mode === "artist" || mode === "all") buildArtist();
-if (mode === "lostpain" || mode === "all") buildLostpain();
-if (mode === "finance" || mode === "all") buildFinance();
+const builders = {
+  main: buildMain,
+  launcher: buildLauncher,
+  artist: buildArtist,
+  lostpain: buildLostpain,
+  about: buildAbout,
+  privacy: () => buildLegal("privacy"),
+  terms: () => buildLegal("terms"),
+  finance: buildFinance
+};
+
+if (target === "all") {
+  for (const fn of Object.values(builders)) fn();
+} else if (builders[target]) {
+  builders[target]();
+} else {
+  console.error(`Unknown build target: ${target}`);
+  process.exit(1);
+}

@@ -1,6 +1,7 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-40';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-40';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-40';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-41';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-41';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-41';
+import { initSoftRouter } from '/assets/core/router.js?v=20261225-41';
 
 /*
  * Persistent Vessel State Morph Engine (v9.7 — Hollywood Pure Dissolve Welcome + Laser Beam Trace Section 1)
@@ -330,13 +331,13 @@ function initUnifiedTickerEngine() {
     let nextHref = '';
     let nextLabel = 'POSTLAIN Portal';
     if (oMusic > 0.45) {
-      nextHref = 'https://artist.postlain.com/';
+      nextHref = '/artist/';
       nextLabel = 'PostLain Artist';
     } else if (oConsole > 0.45 || oPersonal > 0.45) {
-      nextHref = 'https://launcher.postlain.com/';
+      nextHref = '/launcher/';
       nextLabel = 'POSTLAIN Launcher';
     } else if (oLedger > 0.45) {
-      nextHref = 'https://lostpain.postlain.com/';
+      nextHref = '/lostpain/';
       nextLabel = 'LOSTPAIN';
     } else if (oArchive > 0.45) {
       nextHref = '/about/';
@@ -441,6 +442,7 @@ function initUnifiedTickerEngine() {
 initAmbient({ externalLoop: true });
 initHeroLaserReveal();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-40');
+initI18n('/assets/data/i18n.main.json?v=20261225-41');
 initPspInteraction();
 initUnifiedTickerEngine();
+initSoftRouter();
