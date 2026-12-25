@@ -1,40 +1,126 @@
-import { initCurtain } from '/assets/core/curtain.js?v=20261225-12';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-12';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-12';
+import { initCurtain } from '/assets/core/curtain.js?v=20261225-13';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-13';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-13';
 
 /*
- * Step 1: Guaranteed visible gradient + Welcome/Change sync.
- * Strictly non-overlapping visibility windows prevent text/element collision.
+ * Persistent Vessel State Morph Engine (v7.0)
+ * ONE physical object (#vessel) morphs smoothly through 6 states along scroll 0.00 -> 1.00:
+ *   0.00 - 0.14 : Origin (vertical glass hairline behind POSTLAIN)
+ *   0.20 - 0.34 : Music (1:1 square sleeve — Cũng Không Biết)
+ *   0.40 - 0.52 : Console (16:9 PSP-style handheld with interactive D-pad & △ ○ × □)
+ *   0.56 - 0.68 : Personal (9:16 portrait minimal Android frame)
+ *   0.74 - 0.84 : LOSTPAIN (horizontal 4px ratio bar filled to 96%)
+ *   0.90 - 1.00 : Archive (full-screen warm paper #dedad0 -> /about/)
  */
-const ARTIFACTS = [
-  { id: 'art-origin',  start: 0.00, peakIn: 0.00, peakOut: 0.12, end: 0.18, tint: [160, 182, 224] },
-  { id: 'art-music',   start: 0.20, peakIn: 0.26, peakOut: 0.35, end: 0.40, tint: [196, 102, 92]  },
-  { id: 'art-deck',    start: 0.42, peakIn: 0.48, peakOut: 0.56, end: 0.61, tint: [132, 168, 214] },
-  { id: 'art-ledger',  start: 0.63, peakIn: 0.69, peakOut: 0.77, end: 0.82, tint: [216, 210, 196] },
-  { id: 'art-archive', start: 0.84, peakIn: 0.90, peakOut: 1.00, end: 1.05, tint: [222, 218, 208] },
-];
-
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 
-function initSpatialCorridor() {
+function windowOpacity(p, s, pin, pout, e) {
+  if (p < s || p > e) return 0;
+  if (p < pin) return smooth(clamp((p - s) / Math.max(pin - s, 0.001), 0, 1));
+  if (p > pout) return 1 - smooth(clamp((p - pout) / Math.max(e - pout, 0.001), 0, 1));
+  return 1;
+}
+
+function getKeyframes() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const isMobile = vw <= 520;
+
+  return [
+    { p: 0.00, w: 2,                         h: 120,                       r: 2,  bg: [242, 239, 233, 0.18], bd: [242, 239, 233, 0.24], y: 0 },
+    { p: 0.14, w: 2,                         h: 120,                       r: 2,  bg: [242, 239, 233, 0.18], bd: [242, 239, 233, 0.24], y: 0 },
+    { p: 0.22, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.20], y: -24 },
+    { p: 0.34, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.20], y: -24 },
+    { p: 0.42, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18 },
+    { p: 0.52, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18 },
+    { p: 0.58, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24 },
+    { p: 0.67, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24 },
+    { p: 0.74, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0 },
+    { p: 0.84, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0 },
+    { p: 0.93, w: vw + 8,                    h: vh + 8,                    r: 0,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0 },
+    { p: 1.00, w: vw + 8,                    h: vh + 8,                    r: 0,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0 },
+  ];
+}
+
+function sampleVessel(frames, p) {
+  let a = frames[0];
+  let b = frames[frames.length - 1];
+  for (let i = 0; i < frames.length - 1; i++) {
+    if (p >= frames[i].p && p <= frames[i + 1].p) {
+      a = frames[i];
+      b = frames[i + 1];
+      break;
+    }
+  }
+  const span = Math.max(b.p - a.p, 0.0001);
+  const t = smooth(clamp((p - a.p) / span, 0, 1));
+  return {
+    w: lerp(a.w, b.w, t),
+    h: lerp(a.h, b.h, t),
+    r: lerp(a.r, b.r, t),
+    y: lerp(a.y, b.y, t),
+    bg: a.bg.map((v, i) => lerp(v, b.bg[i], t)),
+    bd: a.bd.map((v, i) => lerp(v, b.bd[i], t)),
+  };
+}
+
+function initPspInteraction() {
+  const readout = document.getElementById('psp-readout');
+  const buttons = document.querySelectorAll('[data-psp-btn]');
+  if (!buttons.length) return;
+
+  buttons.forEach((btn) => {
+    const label = btn.getAttribute('data-psp-btn');
+    const fire = () => {
+      if (readout) readout.textContent = `INPUT · ${label}`;
+      btn.classList.add('is-pressed');
+      setTimeout(() => btn.classList.remove('is-pressed'), 140);
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      fire();
+    });
+  });
+}
+
+function initPersistentVessel() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const runway = document.getElementById('space-runway');
-  const opticalFrame = document.getElementById('optical-frame');
-  const opticalLabel = document.getElementById('optical-label');
+  const runway = document.getElementById('vessel-runway');
+  const vessel = document.getElementById('vessel');
+  const art = document.getElementById('vessel-art');
+  const fill = document.getElementById('vessel-fill');
+  const pspControls = document.getElementById('psp-controls');
+  const shoulders = document.querySelectorAll('.psp-shoulder');
+  const screen = document.getElementById('vessel-screen');
+  const screenMode = document.getElementById('screen-mode');
   const root = document.documentElement;
-  if (!runway) return;
+  if (!runway || !vessel) return;
 
-  const items = ARTIFACTS.map((a) => ({
-    ...a,
-    el: document.getElementById(a.id),
-  })).filter((a) => a.el);
+  const captions = {
+    origin:   document.getElementById('cap-origin'),
+    music:    document.getElementById('cap-music'),
+    console:  document.getElementById('cap-console'),
+    personal: document.getElementById('cap-personal'),
+    ledger:   document.getElementById('cap-ledger'),
+    archive:  document.getElementById('cap-archive'),
+  };
 
+  let frames = getKeyframes();
   let targetP = 0;
   let currentP = 0;
-  let lastTintId = '';
+  let lastTintKey = '';
   let rafId = null;
+
+  const TINTS = {
+    origin:  [160, 182, 224],
+    music:   [196, 102, 92],
+    deck:    [132, 168, 214],
+    ledger:  [216, 210, 196],
+    archive: [222, 218, 208],
+  };
 
   function readScroll() {
     const rect = runway.getBoundingClientRect();
@@ -42,75 +128,81 @@ function initSpatialCorridor() {
     targetP = clamp(-rect.top / scrollable, 0, 1);
   }
 
+  function applyCaption(el, o) {
+    if (!el) return;
+    el.style.opacity = o.toFixed(3);
+    el.style.transform = `translate3d(0, ${((1 - o) * 14).toFixed(1)}px, 0)`;
+    el.classList.toggle('is-live', o > 0.45);
+  }
+
   function frame() {
-    currentP += (targetP - currentP) * 0.1;
+    currentP += (targetP - currentP) * 0.11;
     const p = currentP;
 
     root.style.setProperty('--scene-p', p.toFixed(4));
 
-    const paperGlow = smooth(clamp((p - 0.80) / 0.18, 0, 1));
-    root.style.setProperty('--paper-glow', paperGlow.toFixed(3));
+    // Morph the single persistent Vessel
+    const v = sampleVessel(frames, p);
+    vessel.style.width = `${v.w.toFixed(1)}px`;
+    vessel.style.height = `${v.h.toFixed(1)}px`;
+    vessel.style.borderRadius = `${v.r.toFixed(1)}px`;
+    vessel.style.transform = `translate3d(0, ${v.y.toFixed(1)}px, 0)`;
+    vessel.style.backgroundColor = `rgba(${Math.round(v.bg[0])}, ${Math.round(v.bg[1])}, ${Math.round(v.bg[2])}, ${v.bg[3].toFixed(3)})`;
+    vessel.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
 
-    if (opticalFrame) {
-      const deckT = smooth(clamp((p - 0.45) / 0.12, 0, 1));
-      const isNarrow = window.innerWidth <= 520;
-      const wStart = isNarrow ? 286 : 360;
-      const hStart = isNarrow ? 164 : 206;
-      const wEnd = isNarrow ? 176 : 210;
-      const hEnd = isNarrow ? 286 : 340;
-      const w = wStart + (wEnd - wStart) * deckT;
-      const h = hStart + (hEnd - hStart) * deckT;
-      opticalFrame.style.setProperty('--frame-w', `${w.toFixed(1)}px`);
-      opticalFrame.style.setProperty('--frame-h', `${h.toFixed(1)}px`);
-      if (opticalLabel) {
-        opticalLabel.textContent = deckT > 0.5 ? 'PERSONAL' : 'CONSOLE';
+    // Inside states
+    const oOrigin   = windowOpacity(p, 0.00, 0.00, 0.11, 0.16);
+    const oMusic    = windowOpacity(p, 0.20, 0.24, 0.33, 0.38);
+    const oConsole  = windowOpacity(p, 0.40, 0.44, 0.50, 0.54);
+    const oPersonal = windowOpacity(p, 0.56, 0.60, 0.65, 0.69);
+    const oLedger   = windowOpacity(p, 0.72, 0.76, 0.82, 0.86);
+    const oArchive  = windowOpacity(p, 0.90, 0.94, 1.00, 1.05);
+
+    if (art) {
+      art.style.opacity = oMusic.toFixed(3);
+      art.style.transform = `scale(${(1.06 - oMusic * 0.06).toFixed(4)})`;
+    }
+
+    if (pspControls) {
+      pspControls.style.opacity = oConsole.toFixed(3);
+      pspControls.classList.toggle('is-live', oConsole > 0.45);
+    }
+    shoulders.forEach((el) => {
+      el.style.opacity = oConsole.toFixed(3);
+    });
+
+    if (screen) {
+      const oScreen = Math.max(oConsole, oPersonal);
+      screen.style.opacity = oScreen.toFixed(3);
+      if (screenMode) {
+        screenMode.textContent = oPersonal >= oConsole ? 'PERSONAL' : 'CONSOLE';
       }
     }
 
-    const ledgerFill = smooth(clamp((p - 0.64) / 0.10, 0, 1));
-    root.style.setProperty('--ledger-fill', ledgerFill.toFixed(3));
-
-    let dominant = items[0];
-    let bestOpacity = -1;
-
-    for (const art of items) {
-      let o = 0;
-      let z = 0;
-      let scale = 1;
-
-      if (p < art.start || p > art.end) {
-        o = 0;
-        z = p < art.start ? -260 : 180;
-        scale = p < art.start ? 0.86 : 1.12;
-      } else if (p < art.peakIn) {
-        const t = smooth(clamp((p - art.start) / Math.max(art.peakIn - art.start, 0.001), 0, 1));
-        o = t;
-        z = (1 - t) * -220;
-        scale = 0.90 + t * 0.10;
-      } else if (p > art.peakOut) {
-        const t = smooth(clamp((p - art.peakOut) / Math.max(art.end - art.peakOut, 0.001), 0, 1));
-        o = 1 - t;
-        z = t * 180;
-        scale = 1 + t * 0.10;
-      } else {
-        o = 1;
-        z = 0;
-        scale = 1;
-      }
-
-      art.el.style.opacity = o.toFixed(3);
-      art.el.style.transform = `translate3d(0, 0, ${z.toFixed(1)}px) scale(${scale.toFixed(4)})`;
-      art.el.classList.toggle('is-live', o > 0.45);
-
-      if (o > bestOpacity) {
-        bestOpacity = o;
-        dominant = art;
-      }
+    if (fill) {
+      fill.style.opacity = oLedger.toFixed(3);
+      const fillT = smooth(clamp((p - 0.73) / 0.08, 0, 1));
+      fill.style.transform = `scaleX(${fillT.toFixed(4)})`;
     }
 
-    if (dominant && dominant.id !== lastTintId && bestOpacity > 0.25) {
-      lastTintId = dominant.id;
-      window.dispatchEvent(new CustomEvent('postlain:tint', { detail: { rgb: dominant.tint } }));
+    applyCaption(captions.origin, oOrigin);
+    applyCaption(captions.music, oMusic);
+    applyCaption(captions.console, oConsole);
+    applyCaption(captions.personal, oPersonal);
+    applyCaption(captions.ledger, oLedger);
+    applyCaption(captions.archive, oArchive);
+
+    root.classList.toggle('is-paper-mode', p > 0.89);
+
+    const tintKey =
+      p < 0.18 ? 'origin' :
+      p < 0.39 ? 'music' :
+      p < 0.70 ? 'deck' :
+      p < 0.88 ? 'ledger' : 'archive';
+
+    if (tintKey !== lastTintKey) {
+      lastTintKey = tintKey;
+      window.dispatchEvent(new CustomEvent('postlain:tint', { detail: { rgb: TINTS[tintKey] } }));
     }
 
     rafId = requestAnimationFrame(frame);
@@ -119,7 +211,11 @@ function initSpatialCorridor() {
   readScroll();
   currentP = targetP;
   window.addEventListener('scroll', readScroll, { passive: true });
-  window.addEventListener('resize', readScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    frames = getKeyframes();
+    readScroll();
+  }, { passive: true });
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && rafId) {
       cancelAnimationFrame(rafId);
@@ -134,5 +230,6 @@ function initSpatialCorridor() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-12');
-initSpatialCorridor();
+initI18n('/assets/data/i18n.main.json?v=20261225-13');
+initPspInteraction();
+initPersistentVessel();

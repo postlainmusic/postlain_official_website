@@ -22,10 +22,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/core/tokens.css?v=20261225-12" />
-  <link rel="stylesheet" href="/assets/core/reset.css?v=20261225-12" />
-  <link rel="stylesheet" href="/assets/core/curtain.css?v=20261225-12" />
-  <link rel="stylesheet" href="/assets/pages/main.css?v=20261225-12" />
+  <link rel="stylesheet" href="/assets/core/tokens.css?v=20261225-13" />
+  <link rel="stylesheet" href="/assets/core/reset.css?v=20261225-13" />
+  <link rel="stylesheet" href="/assets/core/curtain.css?v=20261225-13" />
+  <link rel="stylesheet" href="/assets/pages/main.css?v=20261225-13" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,9 +42,8 @@
   </script>
 </head>
 <body class="main-body">
-  <a class="skip" href="#art-origin">Bỏ qua tới nội dung chính</a>
+  <a class="skip" href="#vessel-runway">Bỏ qua tới nội dung chính</a>
   <span class="edge-progress" aria-hidden="true"></span>
-  <span class="paper-bloom" aria-hidden="true"></span>
 
   <header class="main-header" data-vec>
     <a class="header-brand tap-target" href="/" aria-label="POSTLAIN">
@@ -63,82 +62,105 @@
     </button>
   </header>
 
-  <main id="space-runway" class="space-runway">
-    <div class="space-viewport">
-      <!-- ARTIFACT 0: ORIGIN -->
-      <section id="art-origin" class="artifact is-live" aria-label="POSTLAIN">
-        <h1 class="origin-wordmark display" data-vec>POSTLAIN</h1>
-        <p class="origin-whisper" data-vec data-i18n="origin.line">Bắt đầu từ âm thanh.</p>
-      </section>
+  <main id="vessel-runway" class="vessel-runway">
+    <div class="vessel-stage">
+      <!-- ONE persistent physical object morphing through all 6 states -->
+      <div id="vessel" class="vessel" aria-hidden="false">
+        <div class="vessel-inner">
+          <img
+            id="vessel-art"
+            class="vessel-art"
+            src="https://cdn-images.dzcdn.net/images/cover/b5f329e8da595ea55d7b3b06ce3986b1/500x500-000000-80-0-0.jpg"
+            alt="Cũng Không Biết — PostLain feat. Dante"
+            width="500"
+            height="500"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+          />
+          <div id="vessel-fill" class="vessel-fill"></div>
+        </div>
 
-      <!-- ARTIFACT 1: MUSIC -->
-      <section id="art-music" class="artifact" aria-label="PostLain Artist">
-        <a class="sleeve-portal" href="https://artist.postlain.com/" data-curtain-link>
-          <div class="sleeve-frame">
-            <img
-              src="https://cdn-images.dzcdn.net/images/cover/b5f329e8da595ea55d7b3b06ce3986b1/500x500-000000-80-0-0.jpg"
-              alt="Cũng Không Biết — PostLain feat. Dante"
-              width="500"
-              height="500"
-              loading="lazy"
-              decoding="async"
-              referrerpolicy="no-referrer"
-            />
+        <!-- PSP Shoulder Triggers (appear in Console state) -->
+        <button type="button" class="psp-shoulder psp-shoulder--l" data-psp-btn="L">L</button>
+        <button type="button" class="psp-shoulder psp-shoulder--r" data-psp-btn="R">R</button>
+
+        <!-- Inner Display (Console / Personal) -->
+        <div id="vessel-screen" class="vessel-screen" aria-hidden="true">
+          <span id="screen-mode" class="screen-mode">CONSOLE</span>
+          <span id="psp-readout" class="screen-readout">ARM64 · READY</span>
+        </div>
+
+        <!-- Interactive PSP Controls (appear in Console state) -->
+        <div id="psp-controls" class="psp-controls" aria-label="Điều khiển PSP giả lập">
+          <div class="psp-dpad">
+            <button type="button" class="psp-key psp-dpad__up" data-psp-btn="UP" aria-label="Up">▲</button>
+            <button type="button" class="psp-key psp-dpad__left" data-psp-btn="LEFT" aria-label="Left">◀</button>
+            <button type="button" class="psp-key psp-dpad__right" data-psp-btn="RIGHT" aria-label="Right">▶</button>
+            <button type="button" class="psp-key psp-dpad__down" data-psp-btn="DOWN" aria-label="Down">▼</button>
           </div>
-          <span class="sleeve-title">Cũng Không Biết</span>
-          <span class="sleeve-meta" data-i18n="music.meta">TEVR · LUCIINGO · POSTLAIN · 2026</span>
-          <span class="portal-mark">
-            <span data-i18n="music.cta">Phòng nghe</span>
-            <span aria-hidden="true">↗</span>
-          </span>
-        </a>
-      </section>
-
-      <!-- ARTIFACT 2: LAUNCHER -->
-      <section id="art-deck" class="artifact" aria-label="POSTLAIN Launcher">
-        <a class="deck-portal" href="https://launcher.postlain.com/" data-curtain-link>
-          <div id="optical-frame" class="optical-frame" aria-hidden="true">
-            <span id="optical-label" class="optical-frame__label">CONSOLE</span>
+          <div class="psp-face">
+            <button type="button" class="psp-btn psp-btn--tri" data-psp-btn="△" aria-label="Triangle">△</button>
+            <button type="button" class="psp-btn psp-btn--sq" data-psp-btn="□" aria-label="Square">□</button>
+            <button type="button" class="psp-btn psp-btn--cir" data-psp-btn="○" aria-label="Circle">○</button>
+            <button type="button" class="psp-btn psp-btn--x" data-psp-btn="×" aria-label="Cross">×</button>
           </div>
-          <p class="artifact-caption" data-i18n="deck.caption">
-            Hai chế độ độc lập trên Android. Ngang cho tay cầm, dọc cho nhịp sống mỗi ngày.
-          </p>
-          <span class="portal-mark">
-            <span data-i18n="deck.cta">Mở Launcher</span>
-            <span aria-hidden="true">↗</span>
-          </span>
-        </a>
-      </section>
-
-      <!-- ARTIFACT 3: LOSTPAIN -->
-      <section id="art-ledger" class="artifact" aria-label="LOSTPAIN">
-        <a class="ledger-portal" href="https://lostpain.postlain.com/" data-curtain-link>
-          <div class="monument-num">96%</div>
-          <div class="ledger-hairline" aria-hidden="true"></div>
-          <span class="sleeve-meta" data-i18n="ledger.s1">THIỆN NGUYỆN VIỆT NAM</span>
-          <div class="ledger-subnums">
-            <span data-i18n="ledger.s2">4% VẬN HÀNH</span>
-            <span data-i18n="ledger.s3">6% DỰ PHÒNG</span>
-          </div>
-          <span class="portal-mark">
-            <span data-i18n="ledger.cta">Xem sổ cái</span>
-            <span aria-hidden="true">↗</span>
-          </span>
-        </a>
-      </section>
-
-      <!-- ARTIFACT 4: ARCHIVE -->
-      <section id="art-archive" class="artifact" aria-label="Lưu trữ POSTLAIN">
-        <a class="archive-portal" href="/about/" data-curtain-link>
-          <h2 class="archive-word" data-i18n="archive.title">Lưu trữ.</h2>
-          <span class="portal-mark">
-            <span data-i18n="archive.cta">Đọc trên nền giấy</span>
-            <span aria-hidden="true">→</span>
-          </span>
-        </a>
-      </section>
+        </div>
+      </div>
     </div>
   </main>
+
+  <!-- Synchronized captions outside the Vessel -->
+  <div id="cap-origin" class="state-caption is-live">
+    <h1 class="origin-wordmark display" data-vec>POSTLAIN</h1>
+    <p class="origin-whisper" data-vec data-i18n="origin.line">Bắt đầu từ âm thanh.</p>
+  </div>
+
+  <div id="cap-music" class="state-caption state-caption--music">
+    <span class="caption-title">Cũng Không Biết</span>
+    <span class="caption-meta" data-i18n="music.meta">TEVR · LUCIINGO · POSTLAIN · 2026</span>
+    <a class="portal-mark tap-target" href="https://artist.postlain.com/" data-curtain-link>
+      <span data-i18n="music.cta">Phòng nghe</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <div id="cap-console" class="state-caption state-caption--console">
+    <span class="caption-meta" data-i18n="console.meta">Màn hình ngang · Chạm thử D-pad hoặc △ ○ × □</span>
+    <a class="portal-mark tap-target" href="https://launcher.postlain.com/" data-curtain-link>
+      <span data-i18n="console.cta">Mở Launcher</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <div id="cap-personal" class="state-caption state-caption--personal">
+    <span class="caption-meta" data-i18n="personal.meta">Màn hình dọc · Tối giản cho mỗi ngày</span>
+    <a class="portal-mark tap-target" href="https://launcher.postlain.com/" data-curtain-link>
+      <span data-i18n="personal.cta">Mở Launcher</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <div id="cap-ledger" class="state-caption state-caption--ledger">
+    <div class="ledger-big">96%</div>
+    <div class="ledger-row-inline">
+      <span data-i18n="ledger.s1">96% THIỆN NGUYỆN VIỆT NAM</span>
+      <span data-i18n="ledger.s2">4% VẬN HÀNH</span>
+      <span data-i18n="ledger.s3">6% DỰ PHÒNG</span>
+      <a class="portal-mark tap-target" href="https://lostpain.postlain.com/" data-curtain-link>
+        <span data-i18n="ledger.cta">Xem sổ cái</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <div id="cap-archive" class="state-caption state-caption--archive">
+    <h2 class="archive-word" data-i18n="archive.title">Lưu trữ.</h2>
+    <a class="portal-mark portal-mark--ink tap-target" href="/about/" data-curtain-link>
+      <span data-i18n="archive.cta">Đọc trên nền giấy</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
 
   <footer class="void-footer" data-vec>
     <span>© 2026 POSTLAIN</span>
@@ -148,6 +170,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/assets/pages/main.js?v=20261225-12"></script>
+  <script type="module" src="/assets/pages/main.js?v=20261225-13"></script>
 </body>
 </html>
