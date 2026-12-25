@@ -1,16 +1,15 @@
-import { initCurtain } from '/assets/core/curtain.js?v=20261225-13';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-13';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-13';
+import { initCurtain } from '/assets/core/curtain.js?v=20261225-14';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-14';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-14';
 
 /*
- * Persistent Vessel State Morph Engine (v7.0)
- * ONE physical object (#vessel) morphs smoothly through 6 states along scroll 0.00 -> 1.00:
- *   0.00 - 0.14 : Origin (vertical glass hairline behind POSTLAIN)
- *   0.20 - 0.34 : Music (1:1 square sleeve — Cũng Không Biết)
- *   0.40 - 0.52 : Console (16:9 PSP-style handheld with interactive D-pad & △ ○ × □)
- *   0.56 - 0.68 : Personal (9:16 portrait minimal Android frame)
- *   0.74 - 0.84 : LOSTPAIN (horizontal 4px ratio bar filled to 96%)
- *   0.90 - 1.00 : Archive (full-screen warm paper #dedad0 -> /about/)
+ * Persistent Vessel State Morph Engine (v7.1)
+ * - Origin (0.00 - 0.15): Vessel is hidden. POSTLAIN wordmark scales & widens into space.
+ * - Music  (0.20 - 0.34): Vessel emerges cleanly as 1:1 vinyl sleeve (Cũng Không Biết).
+ * - Console (0.40 - 0.52): Stretches to 16:9 PSP handheld with tactile buttons.
+ * - Personal (0.56 - 0.68): Folds into 9:16 portrait minimal Android frame.
+ * - LOSTPAIN (0.74 - 0.84): Flattens into 4px metal hairline filled to 96%.
+ * - Archive (0.90 - 1.00): Opens into a floating warm paper sheet (#dedad0) inside the dark void.
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -25,22 +24,21 @@ function windowOpacity(p, s, pin, pout, e) {
 
 function getKeyframes() {
   const vw = window.innerWidth;
-  const vh = window.innerHeight;
   const isMobile = vw <= 520;
 
   return [
-    { p: 0.00, w: 2,                         h: 120,                       r: 2,  bg: [242, 239, 233, 0.18], bd: [242, 239, 233, 0.24], y: 0 },
-    { p: 0.14, w: 2,                         h: 120,                       r: 2,  bg: [242, 239, 233, 0.18], bd: [242, 239, 233, 0.24], y: 0 },
-    { p: 0.22, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.20], y: -24 },
-    { p: 0.34, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.20], y: -24 },
-    { p: 0.42, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18 },
-    { p: 0.52, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18 },
-    { p: 0.58, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24 },
-    { p: 0.67, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24 },
-    { p: 0.74, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0 },
-    { p: 0.84, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0 },
-    { p: 0.93, w: vw + 8,                    h: vh + 8,                    r: 0,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0 },
-    { p: 1.00, w: vw + 8,                    h: vh + 8,                    r: 0,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0 },
+    { p: 0.00, w: isMobile ? 210 : 280,      h: isMobile ? 210 : 280,      r: 2,  bg: [20, 16, 15, 0.00],    bd: [242, 239, 233, 0.00], y: -24, o: 0.0 },
+    { p: 0.14, w: isMobile ? 210 : 280,      h: isMobile ? 210 : 280,      r: 2,  bg: [20, 16, 15, 0.00],    bd: [242, 239, 233, 0.00], y: -24, o: 0.0 },
+    { p: 0.22, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.20], y: -24, o: 1.0 },
+    { p: 0.34, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.20], y: -24, o: 1.0 },
+    { p: 0.42, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18, o: 1.0 },
+    { p: 0.52, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18, o: 1.0 },
+    { p: 0.58, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24, o: 1.0 },
+    { p: 0.67, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24, o: 1.0 },
+    { p: 0.74, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0,   o: 1.0 },
+    { p: 0.84, w: isMobile ? 304 : 520,      h: 4,                         r: 0,  bg: [242, 239, 233, 0.16], bd: [242, 239, 233, 0.00], y: 0,   o: 1.0 },
+    { p: 0.92, w: isMobile ? 268 : 340,      h: isMobile ? 348 : 420,      r: 4,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0,   o: 1.0 },
+    { p: 1.00, w: isMobile ? 268 : 340,      h: isMobile ? 348 : 420,      r: 4,  bg: [222, 218, 208, 1.00], bd: [222, 218, 208, 0.00], y: 0,   o: 1.0 },
   ];
 }
 
@@ -61,26 +59,20 @@ function sampleVessel(frames, p) {
     h: lerp(a.h, b.h, t),
     r: lerp(a.r, b.r, t),
     y: lerp(a.y, b.y, t),
+    o: lerp(a.o, b.o, t),
     bg: a.bg.map((v, i) => lerp(v, b.bg[i], t)),
     bd: a.bd.map((v, i) => lerp(v, b.bd[i], t)),
   };
 }
 
 function initPspInteraction() {
-  const readout = document.getElementById('psp-readout');
   const buttons = document.querySelectorAll('[data-psp-btn]');
   if (!buttons.length) return;
-
   buttons.forEach((btn) => {
-    const label = btn.getAttribute('data-psp-btn');
-    const fire = () => {
-      if (readout) readout.textContent = `INPUT · ${label}`;
-      btn.classList.add('is-pressed');
-      setTimeout(() => btn.classList.remove('is-pressed'), 140);
-    };
     btn.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      fire();
+      btn.classList.add('is-pressed');
+      setTimeout(() => btn.classList.remove('is-pressed'), 140);
     });
   });
 }
@@ -90,6 +82,7 @@ function initPersistentVessel() {
 
   const runway = document.getElementById('vessel-runway');
   const vessel = document.getElementById('vessel');
+  const wordmark = document.getElementById('origin-wordmark');
   const art = document.getElementById('vessel-art');
   const fill = document.getElementById('vessel-fill');
   const pspControls = document.getElementById('psp-controls');
@@ -119,7 +112,7 @@ function initPersistentVessel() {
     music:   [196, 102, 92],
     deck:    [132, 168, 214],
     ledger:  [216, 210, 196],
-    archive: [222, 218, 208],
+    archive: [214, 208, 196],
   };
 
   function readScroll() {
@@ -141,17 +134,25 @@ function initPersistentVessel() {
 
     root.style.setProperty('--scene-p', p.toFixed(4));
 
+    // Morph the POSTLAIN wordmark itself as the user begins scrolling
+    if (wordmark) {
+      const wt = smooth(clamp(p / 0.16, 0, 1));
+      wordmark.style.transform = `scale(${(1 + wt * 0.22).toFixed(4)})`;
+      wordmark.style.letterSpacing = `${(-0.05 + wt * 0.18).toFixed(4)}em`;
+    }
+
     // Morph the single persistent Vessel
     const v = sampleVessel(frames, p);
     vessel.style.width = `${v.w.toFixed(1)}px`;
     vessel.style.height = `${v.h.toFixed(1)}px`;
     vessel.style.borderRadius = `${v.r.toFixed(1)}px`;
+    vessel.style.opacity = v.o.toFixed(3);
     vessel.style.transform = `translate3d(0, ${v.y.toFixed(1)}px, 0)`;
     vessel.style.backgroundColor = `rgba(${Math.round(v.bg[0])}, ${Math.round(v.bg[1])}, ${Math.round(v.bg[2])}, ${v.bg[3].toFixed(3)})`;
     vessel.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
 
     // Inside states
-    const oOrigin   = windowOpacity(p, 0.00, 0.00, 0.11, 0.16);
+    const oOrigin   = windowOpacity(p, 0.00, 0.00, 0.11, 0.17);
     const oMusic    = windowOpacity(p, 0.20, 0.24, 0.33, 0.38);
     const oConsole  = windowOpacity(p, 0.40, 0.44, 0.50, 0.54);
     const oPersonal = windowOpacity(p, 0.56, 0.60, 0.65, 0.69);
@@ -192,8 +193,6 @@ function initPersistentVessel() {
     applyCaption(captions.ledger, oLedger);
     applyCaption(captions.archive, oArchive);
 
-    root.classList.toggle('is-paper-mode', p > 0.89);
-
     const tintKey =
       p < 0.18 ? 'origin' :
       p < 0.39 ? 'music' :
@@ -230,6 +229,6 @@ function initPersistentVessel() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-13');
+initI18n('/assets/data/i18n.main.json?v=20261225-14');
 initPspInteraction();
 initPersistentVessel();

@@ -22,10 +22,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/core/tokens.css?v=20261225-13" />
-  <link rel="stylesheet" href="/assets/core/reset.css?v=20261225-13" />
-  <link rel="stylesheet" href="/assets/core/curtain.css?v=20261225-13" />
-  <link rel="stylesheet" href="/assets/pages/main.css?v=20261225-13" />
+  <link rel="stylesheet" href="/assets/core/tokens.css?v=20261225-14" />
+  <link rel="stylesheet" href="/assets/core/reset.css?v=20261225-14" />
+  <link rel="stylesheet" href="/assets/core/curtain.css?v=20261225-14" />
+  <link rel="stylesheet" href="/assets/pages/main.css?v=20261225-14" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -64,7 +64,7 @@
 
   <main id="vessel-runway" class="vessel-runway">
     <div class="vessel-stage">
-      <!-- ONE persistent physical object morphing through all 6 states -->
+      <!-- ONE persistent physical object morphing through states -->
       <div id="vessel" class="vessel" aria-hidden="false">
         <div class="vessel-inner">
           <img
@@ -81,17 +81,13 @@
           <div id="vessel-fill" class="vessel-fill"></div>
         </div>
 
-        <!-- PSP Shoulder Triggers (appear in Console state) -->
         <button type="button" class="psp-shoulder psp-shoulder--l" data-psp-btn="L">L</button>
         <button type="button" class="psp-shoulder psp-shoulder--r" data-psp-btn="R">R</button>
 
-        <!-- Inner Display (Console / Personal) -->
         <div id="vessel-screen" class="vessel-screen" aria-hidden="true">
           <span id="screen-mode" class="screen-mode">CONSOLE</span>
-          <span id="psp-readout" class="screen-readout">ARM64 · READY</span>
         </div>
 
-        <!-- Interactive PSP Controls (appear in Console state) -->
         <div id="psp-controls" class="psp-controls" aria-label="Điều khiển PSP giả lập">
           <div class="psp-dpad">
             <button type="button" class="psp-key psp-dpad__up" data-psp-btn="UP" aria-label="Up">▲</button>
@@ -110,23 +106,23 @@
     </div>
   </main>
 
-  <!-- Synchronized captions outside the Vessel -->
+  <!-- Synchronized captions -->
   <div id="cap-origin" class="state-caption is-live">
-    <h1 class="origin-wordmark display" data-vec>POSTLAIN</h1>
+    <h1 id="origin-wordmark" class="origin-wordmark display" data-vec>POSTLAIN</h1>
     <p class="origin-whisper" data-vec data-i18n="origin.line">Bắt đầu từ âm thanh.</p>
   </div>
 
   <div id="cap-music" class="state-caption state-caption--music">
     <span class="caption-title">Cũng Không Biết</span>
-    <span class="caption-meta" data-i18n="music.meta">TEVR · LUCIINGO · POSTLAIN · 2026</span>
+    <span class="caption-meta" data-i18n="music.meta">TEVR → LUCIINGO → POSTLAIN · 2026</span>
     <a class="portal-mark tap-target" href="https://artist.postlain.com/" data-curtain-link>
-      <span data-i18n="music.cta">Phòng nghe</span>
+      <span data-i18n="music.cta">Vào phòng nghe</span>
       <span aria-hidden="true">↗</span>
     </a>
   </div>
 
   <div id="cap-console" class="state-caption state-caption--console">
-    <span class="caption-meta" data-i18n="console.meta">Màn hình ngang · Chạm thử D-pad hoặc △ ○ × □</span>
+    <span class="caption-meta" data-i18n="console.meta">Cầm ngang để chơi.</span>
     <a class="portal-mark tap-target" href="https://launcher.postlain.com/" data-curtain-link>
       <span data-i18n="console.cta">Mở Launcher</span>
       <span aria-hidden="true">↗</span>
@@ -134,7 +130,7 @@
   </div>
 
   <div id="cap-personal" class="state-caption state-caption--personal">
-    <span class="caption-meta" data-i18n="personal.meta">Màn hình dọc · Tối giản cho mỗi ngày</span>
+    <span class="caption-meta" data-i18n="personal.meta">Để dọc cho mỗi ngày.</span>
     <a class="portal-mark tap-target" href="https://launcher.postlain.com/" data-curtain-link>
       <span data-i18n="personal.cta">Mở Launcher</span>
       <span aria-hidden="true">↗</span>
@@ -143,10 +139,8 @@
 
   <div id="cap-ledger" class="state-caption state-caption--ledger">
     <div class="ledger-big">96%</div>
-    <div class="ledger-row-inline">
-      <span data-i18n="ledger.s1">96% THIỆN NGUYỆN VIỆT NAM</span>
-      <span data-i18n="ledger.s2">4% VẬN HÀNH</span>
-      <span data-i18n="ledger.s3">6% DỰ PHÒNG</span>
+    <div class="ledger-line-wrap">
+      <p class="ledger-summary" data-i18n="ledger.summary">96% thiện nguyện Việt Nam · 4% vận hành · 6% dự phòng năm</p>
       <a class="portal-mark tap-target" href="https://lostpain.postlain.com/" data-curtain-link>
         <span data-i18n="ledger.cta">Xem sổ cái</span>
         <span aria-hidden="true">↗</span>
@@ -157,7 +151,7 @@
   <div id="cap-archive" class="state-caption state-caption--archive">
     <h2 class="archive-word" data-i18n="archive.title">Lưu trữ.</h2>
     <a class="portal-mark portal-mark--ink tap-target" href="/about/" data-curtain-link>
-      <span data-i18n="archive.cta">Đọc trên nền giấy</span>
+      <span data-i18n="archive.cta">Mở trang giấy</span>
       <span aria-hidden="true">→</span>
     </a>
   </div>
@@ -170,6 +164,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/assets/pages/main.js?v=20261225-13"></script>
+  <script type="module" src="/assets/pages/main.js?v=20261225-14"></script>
 </body>
 </html>
