@@ -1,13 +1,13 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-24';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-24';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-24';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-25';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-25';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-25';
 
 /*
- * Persistent Vessel State Morph Engine (v8.1 — Zero-Compromise GPU Architecture)
+ * Persistent Vessel State Morph Engine (v8.2 — Single Unified rAF Ticker + Adaptive DPR)
+ * - ONE requestAnimationFrame loop drives BOTH #ambient-field canvas & #vessel clip-path morph
  * - Fixed Vessel Canvas (zero width/height layout reflows)
  * - Exact clip-path: inset(top right bottom left round radius) morphing for crisp corners & 1:1 undistorted content
- * - Reactive radial-gradient ambient glow behind Vessel (no 124px box-shadow rasterization cost)
- * - On-demand rAF: sleeps completely when idle, wakes immediately on scroll/resize
+ * - Reactive radial-gradient ambient glow behind Vessel
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -107,7 +107,7 @@ function applyStaggeredCaption(el, o) {
   }
 }
 
-function initPersistentVessel() {
+function initUnifiedTickerEngine() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const runway = document.getElementById('vessel-runway');
@@ -176,19 +176,12 @@ function initPersistentVessel() {
     }
   });
 
-  function wakeLoop() {
-    if (!rafId && !document.hidden) {
-      rafId = requestAnimationFrame(frame);
-    }
-  }
-
   function readScroll() {
     const rect = runway.getBoundingClientRect();
     targetP = clamp(-rect.top / getRunwaySpan(), 0, 1);
-    wakeLoop();
   }
 
-  function renderAt(p) {
+  function renderVesselAt(p) {
     root.style.setProperty('--scene-p', p.toFixed(4));
 
     if (wordmark) {
@@ -290,23 +283,26 @@ function initPersistentVessel() {
     }
   }
 
-  function frame() {
+  // Single unified ticker: drives BOTH ambient canvas and vessel morph in exact sync
+  function ticker(now) {
+    tickAmbient(now);
+
     const diff = targetP - currentP;
-    if (Math.abs(diff) < 0.0005) {
+    if (Math.abs(diff) >= 0.0005) {
+      currentP += diff * 0.18;
+      renderVesselAt(currentP);
+    } else if (currentP !== targetP) {
       currentP = targetP;
-      renderAt(currentP);
-      rafId = null;
-      return;
+      renderVesselAt(currentP);
     }
-    currentP += diff * 0.18;
-    renderAt(currentP);
-    rafId = requestAnimationFrame(frame);
+
+    rafId = requestAnimationFrame(ticker);
   }
 
   syncPspCssVars();
   readScroll();
   currentP = targetP;
-  renderAt(currentP);
+  renderVesselAt(currentP);
 
   window.addEventListener('scroll', readScroll, { passive: true });
   window.addEventListener('resize', () => {
@@ -320,14 +316,17 @@ function initPersistentVessel() {
     if (document.hidden && rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
-    } else if (!document.hidden && Math.abs(targetP - currentP) >= 0.0005) {
-      wakeLoop();
+    } else if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(ticker);
     }
   });
+
+  rafId = requestAnimationFrame(ticker);
 }
 
-initAmbient();
+// Start ambient in externalLoop mode so ONE single rAF ticker drives everything on Main
+initAmbient({ externalLoop: true });
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-24');
+initI18n('/assets/data/i18n.main.json?v=20261225-25');
 initPspInteraction();
-initPersistentVessel();
+initUnifiedTickerEngine();

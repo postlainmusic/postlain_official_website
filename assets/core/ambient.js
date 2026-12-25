@@ -1,139 +1,131 @@
-/**
- * POSTLAIN — Living Apple-style Fluid Gradient Mesh Background (Step 1 Fix)
- * Guaranteed visible:
- * - Always renders on canvas#ambient-field at z-index: 0 above body#080808.
- * - Starts invisible (opacity: 0) during Welcome pure black & wordmark phase.
- * - Fades in smoothly over 2.8s on 'postlain:gradient-in' (with a safety fallback timer so it can NEVER stay stuck black).
- * - Fades out slowly over 3.0s on 'postlain:gradient-out' when leaving for another page.
- * - Single rAF loop, GPU-friendly, auto-pauses when tab is hidden.
+/*
+ * POSTLAIN — Shared Ambient Field v8.2 (Adaptive DPR + Unified Single-Ticker Ready)
+ * - Low/mid mobile (<= 520px or <= 4 cores): caps DPR at 1 and throttles fill rate gently
+ * - Desktop / high-DPI: caps DPR at 1.5 for crisp gradients without wasting GPU bandwidth
+ * - Exposes tickAmbient(now) so main.js can drive BOTH ambient + vessel in ONE requestAnimationFrame loop
+ * - Standalone fallback keeps ambient animating cleanly on subwebs (artist, launcher, lostpain, about)
  */
-export function initAmbient() {
-  if (document.getElementById('ambient-field')) return;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEFAULT_TINT = [160, 182, 224];
 
-  const canvas = document.createElement('canvas');
-  canvas.id = 'ambient-field';
-  canvas.setAttribute('aria-hidden', 'true');
-  Object.assign(canvas.style, {
-    position: 'fixed',
-    inset: '0',
-    width: '100%',
-    height: '100%',
-    pointerEvents: 'none',
-    zIndex: '0',
-    opacity: '0',
-    transition: 'opacity 2800ms cubic-bezier(0.16, 1, 0.3, 1)',
-    willChange: 'opacity',
-  });
-  document.body.prepend(canvas);
+let ambientState = null;
 
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
+function isLowTierDevice() {
+  const isNarrow = window.innerWidth <= 520;
+  const lowCores = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
+  return isNarrow || lowCores;
+}
 
-  const ribbons = [
-    { x: 0.24, y: 0.30, r: 0.72, sx: 0.22, sy: 0.16, px: 0.0, py: 1.4, rgb: [160, 182, 224], a: 0.30 },
-    { x: 0.76, y: 0.40, r: 0.76, sx: 0.17, sy: 0.24, px: 2.3, py: 0.6, rgb: [192, 108, 102], a: 0.26 },
-    { x: 0.50, y: 0.76, r: 0.80, sx: 0.15, sy: 0.20, px: 4.1, py: 3.0, rgb: [128, 166, 162], a: 0.22 },
-    { x: 0.36, y: 0.54, r: 0.62, sx: 0.26, sy: 0.14, px: 1.1, py: 4.8, rgb: [218, 204, 182], a: 0.18 },
-  ];
+export function tickAmbient(now) {
+  if (!ambientState) return;
+  const { ctx, width, height, targetTint, currentTint, isLowTier } = ambientState;
 
-  const targetTint = [160, 182, 224];
-  let rafId = null;
-  let running = true;
-  let t = 0;
-  let isLeaving = false;
-  let gradientShown = false;
+  // Throttle ambient redraw slightly on low-tier mobile while keeping vessel at full 60fps
+  const minInterval = isLowTier ? 32 : 16;
+  if (now - ambientState.lastDraw < minInterval) return;
+  ambientState.lastDraw = now;
 
-  function showGradient() {
-    if (isLeaving) return;
-    gradientShown = true;
-    canvas.style.transition = 'opacity 2800ms cubic-bezier(0.16, 1, 0.3, 1)';
-    canvas.style.opacity = '1';
+  // Smooth tint interpolation
+  currentTint[0] += (targetTint[0] - currentTint[0]) * 0.04;
+  currentTint[1] += (targetTint[1] - currentTint[1]) * 0.04;
+  currentTint[2] += (targetTint[2] - currentTint[2]) * 0.04;
+
+  const r = Math.round(currentTint[0]);
+  const g = Math.round(currentTint[1]);
+  const b = Math.round(currentTint[2]);
+
+  const t = now * 0.00018;
+  const cx1 = width * (0.38 + Math.sin(t) * 0.14);
+  const cy1 = height * (0.34 + Math.cos(t * 0.8) * 0.12);
+  const rad1 = Math.max(width, height) * 0.68;
+
+  ctx.fillStyle = '#080808';
+  ctx.fillRect(0, 0, width, height);
+
+  const grad = ctx.createRadialGradient(cx1, cy1, 0, cx1, cy1, rad1);
+  grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.16)`);
+  grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.06)`);
+  grad.addColorStop(1, 'rgba(8, 8, 8, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+}
+
+export function initAmbient(options = {}) {
+  const { externalLoop = false } = options;
+
+  let canvas = document.getElementById('ambient-field');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'ambient-field';
+    canvas.setAttribute('aria-hidden', 'true');
+    Object.assign(canvas.style, {
+      position: 'fixed',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      zIndex: '0',
+      pointerEvents: 'none',
+      opacity: '1',
+      transition: 'opacity 900ms cubic-bezier(0.16, 1, 0.3, 1)',
+    });
+    document.body.prepend(canvas);
   }
 
-  function hideGradient() {
-    isLeaving = true;
-    canvas.style.transition = 'opacity 3000ms cubic-bezier(0.4, 0, 0.2, 1)';
-    canvas.style.opacity = '0';
-  }
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return { tick: () => {} };
+
+  const lowTier = isLowTierDevice();
+  const maxDpr = lowTier ? 1 : 1.5;
+
+  const state = {
+    canvas,
+    ctx,
+    width: window.innerWidth,
+    height: window.innerHeight,
+    isLowTier: lowTier,
+    targetTint: [...DEFAULT_TINT],
+    currentTint: [...DEFAULT_TINT],
+    lastDraw: 0,
+  };
+  ambientState = state;
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    state.width = window.innerWidth;
+    state.height = window.innerHeight;
+    canvas.width = Math.max(1, Math.round(state.width * dpr));
+    canvas.height = Math.max(1, Math.round(state.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    state.lastDraw = 0;
+    tickAmbient(performance.now());
   }
-
-  function renderFrame() {
-    if (!running) return;
-    t += reduced ? 0 : 0.006;
-
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const base = Math.max(w, h);
-
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'screen';
-
-    for (let c = 0; c < 3; c++) {
-      ribbons[0].rgb[c] += (targetTint[c] - ribbons[0].rgb[c]) * 0.032;
-    }
-
-    for (const o of ribbons) {
-      const cx = (o.x + Math.sin(t * o.sx * 5.6 + o.px) * 0.20) * w;
-      const cy = (o.y + Math.cos(t * o.sy * 5.6 + o.py) * 0.18) * h;
-      const rad = base * o.r;
-
-      const rr = Math.round(o.rgb[0]);
-      const gg = Math.round(o.rgb[1]);
-      const bb = Math.round(o.rgb[2]);
-
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-      grad.addColorStop(0, `rgba(${rr}, ${gg}, ${bb}, ${o.a})`);
-      grad.addColorStop(0.5, `rgba(${rr}, ${gg}, ${bb}, ${(o.a * 0.36).toFixed(3)})`);
-      grad.addColorStop(1, 'rgba(8, 8, 8, 0)');
-
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    ctx.globalCompositeOperation = 'source-over';
-    if (!reduced) {
-      rafId = requestAnimationFrame(renderFrame);
-    }
-  }
-
-  resize();
-  renderFrame();
-
-  window.addEventListener('postlain:gradient-in', showGradient);
-  window.addEventListener('postlain:gradient-out', hideGradient);
 
   window.addEventListener('postlain:tint', (e) => {
     const rgb = e.detail?.rgb;
     if (Array.isArray(rgb) && rgb.length === 3) {
-      targetTint[0] = rgb[0];
-      targetTint[1] = rgb[1];
-      targetTint[2] = rgb[2];
+      state.targetTint = [...rgb];
     }
   });
-
-  // Safety fallback: even if a browser drops the custom event or throttles timers,
-  // never leave the user stuck on a dead black screen past Welcome max (15s).
-  setTimeout(() => {
-    if (!gradientShown && !isLeaving) {
-      showGradient();
-    }
-  }, 15000);
 
   window.addEventListener('resize', resize, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    running = !document.hidden;
-    if (running && !reduced) {
-      renderFrame();
-    } else if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
+  resize();
+
+  // Standalone fallback for subwebs that don't pass { externalLoop: true }
+  if (!externalLoop) {
+    let rafId = null;
+    function standaloneLoop(now) {
+      tickAmbient(now);
+      rafId = requestAnimationFrame(standaloneLoop);
     }
-  });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden && !rafId) {
+        rafId = requestAnimationFrame(standaloneLoop);
+      }
+    });
+    rafId = requestAnimationFrame(standaloneLoop);
+  }
+
+  return { tick: tickAmbient };
 }
