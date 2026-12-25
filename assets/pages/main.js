@@ -75,7 +75,6 @@ function initHeroLaserReveal() {
   const fillPaths = Array.from(svg.querySelectorAll('path[data-letter]'));
   if (!fillPaths.length) return;
 
-  // Hide fill immediately (before SVG/script paint) so only the border/laser traces first
   svg.style.fillOpacity = '0';
   fillPaths.forEach((p) => {
     p.setAttribute('fill-opacity', '0');
@@ -109,9 +108,7 @@ function initHeroLaserReveal() {
     edgeProgress.style.transition = 'opacity 640ms ease';
   }
 
-  const trailGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   const beamGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  trailGroup.setAttribute('aria-hidden', 'true');
   beamGroup.setAttribute('aria-hidden', 'true');
 
   const STAGGER_MS = 78;
@@ -122,20 +119,6 @@ function initHeroLaserReveal() {
     const beamLen = Math.max(len * 0.18, 34);
 
     p.style.transition = 'fill-opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)';
-
-    const trail = p.cloneNode(false);
-    trail.removeAttribute('data-letter');
-    trail.removeAttribute('fill-opacity');
-    trail.style.fill = 'none';
-    trail.style.fillOpacity = '0';
-    trail.style.stroke = 'rgba(242, 239, 233, 0.34)';
-    trail.style.strokeWidth = '1.2';
-    trail.style.strokeLinecap = 'round';
-    trail.style.strokeLinejoin = 'round';
-    trail.style.strokeDasharray = `${len}`;
-    trail.style.strokeDashoffset = `${len}`;
-    trail.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 420ms ease`;
-    trailGroup.appendChild(trail);
 
     const beam = p.cloneNode(false);
     beam.removeAttribute('data-letter');
@@ -151,19 +134,16 @@ function initHeroLaserReveal() {
     beam.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 320ms ease`;
     beamGroup.appendChild(beam);
 
-    p.__trail = trail;
     p.__beam = beam;
     p.__len = len;
   });
 
-  svg.appendChild(trailGroup);
   svg.appendChild(beamGroup);
 
   function startSequence() {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         fillPaths.forEach((p) => {
-          p.__trail.style.strokeDashoffset = '0';
           p.__beam.style.strokeDashoffset = `${-p.__len}`;
         });
       });
@@ -177,7 +157,6 @@ function initHeroLaserReveal() {
       fillPaths.forEach((p) => {
         p.style.fill = '#f2efe9';
         p.style.fillOpacity = '1';
-        p.__trail.style.opacity = '0';
         p.__beam.style.opacity = '0';
       });
 
