@@ -1,5 +1,4 @@
 ---
-import MainStage from "@/components/MainStage";
 import { MAIN_COPY } from "@/content/main.vi";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
@@ -9,7 +8,6 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
   <a class="skip" href="#vessel-runway">{MAIN_COPY.skip}</a>
   <div class="acoustic-aperture" aria-hidden="true"></div>
   <span class="edge-progress" aria-hidden="true"></span>
-  <MainStage client:load />
 
   <header class="main-header">
     <a class="header-brand tap-target" href="/" aria-label="POSTLAIN">
