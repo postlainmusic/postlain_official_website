@@ -1,7 +1,7 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-46';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-46';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-46';
-import { initSoftRouter } from '/assets/core/router.js?v=20261225-46';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-45';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-45';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-45';
+import { initSoftRouter } from '/assets/core/router.js?v=20261225-45';
 
 /*
  * Persistent Vessel State Morph Engine (v9.7 — Hollywood Pure Dissolve Welcome + Laser Beam Trace Section 1)
@@ -86,15 +86,15 @@ function initHeroLaserReveal() {
   if (header) {
     header.style.opacity = '0';
     header.style.transform = 'translate3d(0, -8px, 0)';
-    header.style.transition = 'opacity 173ms cubic-bezier(0.16, 1, 0.3, 1), transform 173ms cubic-bezier(0.16, 1, 0.3, 1)';
+    header.style.transition = 'opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1)';
   }
   if (ambient) {
     ambient.style.opacity = '0';
-    ambient.style.transition = 'opacity 240ms cubic-bezier(0.16, 1, 0.3, 1)';
+    ambient.style.transition = 'opacity 720ms cubic-bezier(0.16, 1, 0.3, 1)';
   }
   if (edgeProgress) {
     edgeProgress.style.opacity = '0';
-    edgeProgress.style.transition = 'opacity 160ms ease';
+    edgeProgress.style.transition = 'opacity 480ms ease';
   }
 
   const trailGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -102,15 +102,15 @@ function initHeroLaserReveal() {
   trailGroup.setAttribute('aria-hidden', 'true');
   beamGroup.setAttribute('aria-hidden', 'true');
 
-  const STAGGER_MS = Math.round(55 / 3);
-  const TRACE_MS = Math.round(580 / 3);
+  const STAGGER_MS = 55;
+  const TRACE_MS = 580;
 
   fillPaths.forEach((p, idx) => {
     const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 420;
     const beamLen = Math.max(len * 0.16, 28);
 
     p.style.fillOpacity = '0';
-    p.style.transition = 'fill-opacity 127ms cubic-bezier(0.16, 1, 0.3, 1)';
+    p.style.transition = 'fill-opacity 380ms cubic-bezier(0.16, 1, 0.3, 1)';
 
     const trail = p.cloneNode(false);
     trail.removeAttribute('data-letter');
@@ -121,7 +121,7 @@ function initHeroLaserReveal() {
     trail.style.strokeLinejoin = 'round';
     trail.style.strokeDasharray = `${len}`;
     trail.style.strokeDashoffset = `${len}`;
-    trail.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) ${idx * STAGGER_MS}ms, opacity 107ms ease`;
+    trail.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) ${idx * STAGGER_MS}ms, opacity 320ms ease`;
     trailGroup.appendChild(trail);
 
     const beam = p.cloneNode(false);
@@ -133,7 +133,7 @@ function initHeroLaserReveal() {
     beam.style.strokeLinejoin = 'round';
     beam.style.strokeDasharray = `${beamLen} ${len}`;
     beam.style.strokeDashoffset = `${beamLen}`;
-    beam.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) ${idx * STAGGER_MS}ms, opacity 80ms ease`;
+    beam.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) ${idx * STAGGER_MS}ms, opacity 240ms ease`;
     beamGroup.appendChild(beam);
 
     p.__trail = trail;
@@ -171,8 +171,8 @@ function initHeroLaserReveal() {
             header.style.transform = 'translate3d(0, 0, 0)';
           }
           if (edgeProgress) edgeProgress.style.opacity = '1';
-        }, 47);
-      }, 73);
+        }, 140);
+      }, 220);
     }, totalTraceMs);
   }
 
@@ -186,7 +186,7 @@ function initPspInteraction() {
     btn.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       btn.classList.add('is-pressed');
-      setTimeout(() => btn.classList.remove('is-pressed'), 47);
+      setTimeout(() => btn.classList.remove('is-pressed'), 140);
     });
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -442,7 +442,7 @@ function initUnifiedTickerEngine() {
 initAmbient({ externalLoop: true });
 initHeroLaserReveal();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-46');
+initI18n('/assets/data/i18n.main.json?v=20261225-45');
 initPspInteraction();
 initUnifiedTickerEngine();
 initSoftRouter();

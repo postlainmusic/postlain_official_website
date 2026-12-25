@@ -1,4 +1,4 @@
-/* POSTLAIN — Global Curtain v9.7 (Effect durations scaled to 1/3; loading/fill untouched) */
+/* POSTLAIN — Global Curtain v9.7 (Hollywood Pure Dissolve: 2.0s Black -> 2.5s Locked-Center Neon Fade-In -> 2.8s Fill -> Physical Bulb Fault on Letter 'P' -> Hold -> 1.6s Pure Fade-Out -> 1.0s Black) */
 :root {
   --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --curtain-dissolve-ease: cubic-bezier(0.37, 0, 0.63, 1);
@@ -10,34 +10,49 @@
   z-index: 9999;
   display: grid;
   place-items: center;
-  background: #050608;
-  pointer-events: none;
+  background: #080808;
   opacity: 1;
-  transition: opacity 240ms var(--curtain-dissolve-ease);
+  visibility: visible;
+  pointer-events: auto;
+  overflow: hidden;
+  transition: opacity 720ms var(--curtain-ease), visibility 720ms var(--curtain-ease);
+  will-change: opacity;
 }
 
 #pl-curtain.is-done {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
+}
+
+#pl-curtain.is-exiting {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 420ms var(--curtain-ease);
 }
 
 .pl-curtain__svg {
-  width: min(86vw, 920px);
+  position: relative;
+  z-index: 1;
+  width: min(82vw, 560px);
   height: auto;
   overflow: visible;
   user-select: none;
   opacity: 0;
   transform: none;
-  transition: opacity 833ms var(--curtain-dissolve-ease);
+  transition: opacity 2500ms var(--curtain-dissolve-ease);
   will-change: opacity;
 }
 
+/* Pure locked-center opacity dissolve from darkness */
 #pl-curtain.is-shown .pl-curtain__svg {
   opacity: 1;
 }
 
+/* Physical tungsten/neon bulb dropout ONLY on letter P after full word completes */
 #pl-curtain.is-p-flicker path[data-letter="P"] {
-  animation: pl-bulb-p-fault 420ms steps(1, end) 1;
+  animation: pl-bulb-p-fault 1260ms linear 1 both;
 }
 
 @keyframes pl-bulb-p-fault {
@@ -55,34 +70,71 @@
   100% { opacity: 1; }
 }
 
+/* Dramatic pure fade-out into black beat */
 #pl-curtain.is-word-out .pl-curtain__svg {
   opacity: 0;
   transform: none;
-  transition: opacity 533ms var(--curtain-dissolve-ease);
+  transition: opacity 1600ms var(--curtain-dissolve-ease);
 }
 
-.pl-curtain__layer path {
+/* Multi-layer Vector Neon Tube following exact outline (GPU-only, 0% blur) */
+.pl-curtain__neon-outer path {
   fill: none;
+  stroke: rgba(242, 239, 233, 0.12);
+  stroke-width: 11;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
-.pl-curtain__layer--base path {
-  fill: rgba(242, 239, 233, 0.12);
-  stroke: rgba(242, 239, 233, 0.28);
-  stroke-width: 1.5;
-}
-
-.pl-curtain__layer--fill path {
-  fill: #f2efe9;
-  stroke: #f2efe9;
-  stroke-width: 1;
-}
-
-.pl-curtain__layer--tube path {
+.pl-curtain__neon-mid path {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.72);
-  stroke-width: 1.2;
+  stroke: rgba(242, 239, 233, 0.28);
+  stroke-width: 4.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pl-curtain__outline path {
+  fill: none;
+  stroke: rgba(242, 239, 233, 0.88);
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pl-curtain__neon-outer,
+.pl-curtain__neon-mid {
+  opacity: 0.55;
+  will-change: opacity;
+}
+
+#pl-curtain.is-shown .pl-curtain__neon-outer {
+  animation: pl-neon-breathe 3.2s ease-in-out infinite alternate;
+}
+
+#pl-curtain.is-shown .pl-curtain__neon-mid {
+  animation: pl-neon-breathe 3.2s ease-in-out 0.28s infinite alternate;
+}
+
+@keyframes pl-neon-breathe {
+  0%   { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+
+.pl-curtain__fill path {
+  fill: #f2efe9;
+  stroke: none;
+}
+
+/* Goodbye exit scatter across all subwebs */
+html.is-scattering header,
+html.is-scattering main,
+html.is-scattering footer,
+html.is-scattering .state-caption,
+html.is-scattering .vessel {
+  transition: opacity 380ms var(--curtain-ease), transform 460ms var(--curtain-ease);
+  opacity: 0 !important;
+  transform: translate3d(0, -12px, 0) scale(0.988) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -91,8 +143,9 @@
     transition: none;
   }
   #pl-curtain.is-p-flicker path[data-letter="P"],
-  #pl-curtain.is-word-out .pl-curtain__svg {
+  #pl-curtain.is-shown .pl-curtain__neon-outer,
+  #pl-curtain.is-shown .pl-curtain__neon-mid {
     animation: none;
-    transition: none;
+    opacity: 1;
   }
 }
