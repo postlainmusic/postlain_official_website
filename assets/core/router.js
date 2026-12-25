@@ -1,7 +1,7 @@
 /* POSTLAIN — Soft Crossfade Router v3 (4-route asset swap, style cleanup, body sync, postlain:route re-init, download-safe) */
 const FADE_OUT_MS = 200;
 const FADE_IN_MS = 340;
-const ASSET_VER = '20261225-45';
+const ASSET_VER = '20261225-46';
 const SKIP_EXT_RE = /\.(apk|zip|pdf|exe|dmg|iso|sha256|json)(\?.*)?$/i;
 
 const PAGE_BUNDLES = {
