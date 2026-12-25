@@ -97,15 +97,15 @@ function initHeroLaserReveal() {
   if (header) {
     header.style.opacity = '0';
     header.style.transform = 'translate3d(0, -10px, 0)';
-    header.style.transition = 'opacity 760ms cubic-bezier(0.16, 1, 0.3, 1), transform 760ms cubic-bezier(0.16, 1, 0.3, 1)';
+    header.style.transition = 'opacity 1180ms cubic-bezier(0.16, 1, 0.3, 1), transform 1180ms cubic-bezier(0.16, 1, 0.3, 1)';
   }
   if (ambient) {
     ambient.style.opacity = '0';
-    ambient.style.transition = 'opacity 920ms cubic-bezier(0.16, 1, 0.3, 1)';
+    ambient.style.transition = 'opacity 1380ms cubic-bezier(0.16, 1, 0.3, 1)';
   }
   if (edgeProgress) {
     edgeProgress.style.opacity = '0';
-    edgeProgress.style.transition = 'opacity 640ms ease';
+    edgeProgress.style.transition = 'opacity 960ms ease';
   }
 
   const beamGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -119,7 +119,7 @@ function initHeroLaserReveal() {
     const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 420;
     const beamLen = Math.max(len * 0.18, 34);
 
-    p.style.transition = 'fill-opacity 680ms cubic-bezier(0.16, 1, 0.3, 1)';
+    p.style.transition = 'fill-opacity 1060ms cubic-bezier(0.16, 1, 0.3, 1)';
 
     const beam = p.cloneNode(false);
     beam.removeAttribute('data-letter');
@@ -164,7 +164,7 @@ function initHeroLaserReveal() {
 
       setTimeout(() => {
         beamGroup.remove();
-        svg.style.transition = 'fill-opacity 680ms cubic-bezier(0.16, 1, 0.3, 1)';
+        svg.style.transition = 'fill-opacity 1060ms cubic-bezier(0.16, 1, 0.3, 1)';
         svg.style.fillOpacity = '1';
         fillPaths.forEach((p) => {
           p.style.fill = '#f2efe9';
@@ -179,8 +179,8 @@ function initHeroLaserReveal() {
               header.style.transform = 'translate3d(0, 0, 0)';
             }
             if (edgeProgress) edgeProgress.style.opacity = '1';
-          }, 260);
-        }, 320);
+          }, 420);
+        }, 560);
       }, BEAM_PAUSE_MS);
     }, totalTraceMs);
   }
