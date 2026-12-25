@@ -1,76 +1,78 @@
-/* POSTLAIN — Global Curtain Transition Engine (Welcome + Exit Sequences)
- * Pure black void -> POSTLAIN only -> pause -> elements assemble -> ambient ribbons.
- * Exit: random scatter -> 3s ambient fade to black -> 2s pure black -> navigate.
- */
-.curtain-overlay {
+/* POSTLAIN — Curtain v7.5 (Hollow POSTLAIN Real-Progress Fill, Pre-warmed GPU Reveal, Smooth Exit) */
+:root {
+  --load-p: 0;
+  --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#pl-curtain {
   position: fixed;
   inset: 0;
-  z-index: var(--z-curtain, 100);
-  background: #000000;
+  z-index: 9999;
   display: grid;
   place-items: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 700ms var(--ease-out-expo);
-}
-
-.curtain-overlay.is-active {
+  background: #080808;
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transition: opacity 760ms var(--curtain-ease), visibility 760ms var(--curtain-ease);
+  will-change: opacity;
 }
 
-.curtain-mark {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.1rem, 2.8vw, 1.55rem);
-  letter-spacing: 0.44em;
-  padding-left: 0.44em;
-  text-transform: uppercase;
-  color: #f2efe9;
+#pl-curtain.is-done {
   opacity: 0;
-  transform: translate3d(0, 6px, 0);
-  transition:
-    opacity 1100ms var(--ease-out-expo),
-    transform 1200ms var(--ease-out-expo),
-    letter-spacing 1400ms var(--ease-out-expo);
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.curtain-overlay.is-mark-visible .curtain-mark {
+#pl-curtain.is-exiting {
   opacity: 1;
-  letter-spacing: 0.36em;
-  padding-left: 0.36em;
-  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 520ms var(--curtain-ease);
 }
 
-/* Spatial Scatter & Assemble vectors */
-[data-vec] {
-  will-change: transform, opacity;
-  transition:
-    transform 920ms var(--ease-out-expo),
-    opacity 720ms var(--ease-out-expo);
-  transition-delay: var(--vec-delay, 0ms);
+.pl-curtain__word-wrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  user-select: none;
 }
 
-html.is-entering [data-vec] {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0);
+.pl-curtain__word {
+  font-family: var(--font-display, 'Montserrat', sans-serif);
+  font-size: clamp(2.6rem, 12vw, 7.6rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-html.is-scattering [data-vec] {
-  opacity: 0;
-  transform: translate3d(var(--rand-x, 0px), var(--rand-y, -48px), 0) rotate(var(--rand-r, 0deg)) scale(0.96);
-  transition:
-    transform 1150ms var(--ease-out-expo),
-    opacity 900ms var(--ease-out-expo);
-  transition-delay: var(--rand-d, 0ms);
+.pl-curtain__word--outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(242, 239, 233, 0.34);
+  text-stroke: 1px rgba(242, 239, 233, 0.34);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-vec] {
-    transform: none !important;
-    transition: opacity 220ms ease !important;
-  }
-  .curtain-overlay {
-    transition: opacity 220ms ease;
-  }
+.pl-curtain__word--fill {
+  position: absolute;
+  inset: 0;
+  color: #f2efe9;
+  clip-path: inset(0 calc((1 - var(--load-p, 0)) * 100%) 0 0);
+  transition: clip-path 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path;
+}
+
+#pl-curtain.is-exiting .pl-curtain__word--fill {
+  transition: clip-path 480ms var(--curtain-ease);
+}
+
+/* Staggered global scatter when leaving to another subweb */
+html.is-scattering .main-header,
+html.is-scattering .state-caption,
+html.is-scattering .vessel,
+html.is-scattering .void-footer {
+  transition: opacity 420ms var(--curtain-ease), transform 520ms var(--curtain-ease), filter 420ms ease;
+  opacity: 0 !important;
+  transform: translate3d(0, -14px, 0) scale(0.985) !important;
+  filter: blur(6px);
 }

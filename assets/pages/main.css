@@ -1,4 +1,4 @@
-/* POSTLAIN — Main v7.4 (Native CSS Scroll Snap Physics, One Swipe = One State, Accessible Footer) */
+/* POSTLAIN — Main v7.5 (Editorial Stagger Entrance, Smooth GPU Layering, Native Snap Physics) */
 :root {
   --bg-void: #080808;
   --ink-light: #f2efe9;
@@ -33,7 +33,7 @@ body.main-body::-webkit-scrollbar {
   height: 0;
 }
 
-/* Minimal floating header */
+/* Minimal floating header — fades in gently once real assets are ready */
 .main-header {
   position: fixed;
   top: 0;
@@ -47,6 +47,14 @@ body.main-body::-webkit-scrollbar {
   padding: 0 var(--gutter);
   background: transparent;
   pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+  transition: opacity 720ms var(--ease-out-expo) 120ms, transform 720ms var(--ease-out-expo) 120ms;
+}
+
+html.is-ready .main-header {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 .main-header > * {
@@ -373,7 +381,7 @@ body.main-body::-webkit-scrollbar {
 }
 
 /* =========================================================
-   CAPTION LAYERS — Pure non-interactive storytelling text
+   CAPTION LAYERS — Staggered Editorial Reveal (No abrupt pops)
    ========================================================= */
 .state-caption {
   position: fixed;
@@ -390,7 +398,15 @@ body.main-body::-webkit-scrollbar {
   will-change: opacity, transform;
 }
 
-/* Origin POSTLAIN wordmark — collapses into a single vertical axis before Vessel blooms */
+.state-caption .caption-title,
+.state-caption .ledger-big,
+.state-caption .archive-word,
+.state-caption .caption-body,
+.state-caption .archive-body {
+  will-change: transform, opacity, filter;
+}
+
+/* Origin POSTLAIN wordmark — soft arrival once curtain lifts */
 .origin-wordmark {
   font-family: var(--font-display);
   font-size: clamp(3.3rem, 13.5vw, 9.8rem);
@@ -401,6 +417,14 @@ body.main-body::-webkit-scrollbar {
   text-shadow: 0 24px 68px rgba(0, 0, 0, 0.72);
   transform-origin: center center;
   will-change: transform, opacity;
+  opacity: 0;
+  filter: blur(8px);
+  transition: opacity 820ms var(--ease-out-expo), filter 820ms var(--ease-out-expo);
+}
+
+html.is-ready .origin-wordmark {
+  opacity: 1;
+  filter: blur(0px);
 }
 
 /* Anchored captions sitting cleanly below Vessel */
@@ -409,7 +433,7 @@ body.main-body::-webkit-scrollbar {
 .state-caption--personal {
   justify-content: flex-end;
   padding-bottom: clamp(48px, 10svh, 96px);
-  gap: 8px;
+  gap: 10px;
 }
 
 .caption-title {
@@ -423,7 +447,7 @@ body.main-body::-webkit-scrollbar {
   max-width: 34ch;
   font-size: clamp(0.92rem, 1.55vw, 1.02rem);
   line-height: 1.62;
-  color: rgba(242, 239, 233, 0.74);
+  color: rgba(242, 239, 233, 0.76);
 }
 
 /* Ledger sits cleanly centered around the flattened 4px bar */

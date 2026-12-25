@@ -1,12 +1,12 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-20';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-20';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-20';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-21';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-21';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-21';
 
 /*
- * Persistent Vessel State Morph Engine (v7.4)
- * - Exact 6 native CSS scroll-snap stops: 0.00 (Origin), 0.20 (Music), 0.40 (Console), 0.60 (Personal), 0.80 (96%), 1.00 (Archive)
- * - Zero JS scrollTo hijacking: browser native scroll-snap-stop: always guarantees 1 swipe = 1 scene & footer is always reachable
- * - Tighter cross-fades eliminate empty grey rectangle between states
+ * Persistent Vessel State Morph Engine (v7.5)
+ * - Hollow POSTLAIN real-asset fill curtain + pre-decoded images before first scroll
+ * - Staggered editorial reveal (lead element arrives before body with soft blur-to-sharp)
+ * - Exact 6 native CSS scroll-snap stops: 0.0, 0.2, 0.4, 0.6, 0.8, 1.0 + reachable footer
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -23,7 +23,6 @@ function getKeyframes() {
   const vw = window.innerWidth;
   const isMobile = vw <= 520;
 
-  // Aligned exactly to the 6 native snap stops: 0.0, 0.2, 0.4, 0.6, 0.8, 1.0
   return [
     { p: 0.00, w: 2,                         h: 96,                        r: 1,  bg: [242, 239, 233, 0.90], bd: [242, 239, 233, 0.00], y: 0,   o: 0.0 },
     { p: 0.08, w: 2,                         h: isMobile ? 286 : 360,      r: 1,  bg: [242, 239, 233, 0.85], bd: [242, 239, 233, 0.00], y: -24, o: 1.0 },
@@ -73,6 +72,36 @@ function initPspInteraction() {
   });
 }
 
+function applyStaggeredCaption(el, o) {
+  if (!el) return;
+  el.style.opacity = o > 0.001 ? '1' : '0';
+
+  const lead = el.querySelector('.caption-title, .ledger-big, .archive-word');
+  const body = el.querySelector('.caption-body, .archive-body');
+
+  if (!lead && !body) {
+    el.style.opacity = o.toFixed(3);
+    el.style.transform = `translate3d(0, ${((1 - o) * 18).toFixed(1)}px, 0)`;
+    return;
+  }
+
+  // Lead arrives first with soft lift & blur-to-sharp
+  const oLead = smooth(clamp(o * 1.35, 0, 1));
+  if (lead) {
+    lead.style.opacity = oLead.toFixed(3);
+    lead.style.transform = `translate3d(0, ${((1 - oLead) * 20).toFixed(1)}px, 0) scale(${(0.97 + oLead * 0.03).toFixed(4)})`;
+    lead.style.filter = oLead < 0.99 ? `blur(${((1 - oLead) * 5).toFixed(2)}px)` : 'none';
+  }
+
+  // Body trails gracefully behind lead
+  const oBody = smooth(clamp((o - 0.16) / 0.84, 0, 1));
+  if (body) {
+    body.style.opacity = oBody.toFixed(3);
+    body.style.transform = `translate3d(0, ${((1 - oBody) * 16).toFixed(1)}px, 0)`;
+    body.style.filter = oBody < 0.99 ? `blur(${((1 - oBody) * 4).toFixed(2)}px)` : 'none';
+  }
+}
+
 function initPersistentVessel() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -114,7 +143,6 @@ function initPersistentVessel() {
   };
 
   function getRunwaySpan() {
-    // Distance from stop 0 (0svh) to stop 5 (500svh) — ignores footer below runway
     return Math.max(runway.offsetHeight - window.innerHeight, 1);
   }
 
@@ -143,26 +171,17 @@ function initPersistentVessel() {
     targetP = clamp(-rect.top / getRunwaySpan(), 0, 1);
   }
 
-  function applyCaption(el, o) {
-    if (!el) return;
-    el.style.opacity = o.toFixed(3);
-    el.style.transform = `translate3d(0, ${((1 - o) * 14).toFixed(1)}px, 0)`;
-  }
-
   function frame() {
-    // Responsive smoothing following native CSS scroll-snap position
-    currentP += (targetP - currentP) * 0.18;
+    currentP += (targetP - currentP) * 0.16;
     const p = currentP;
     root.style.setProperty('--scene-p', p.toFixed(4));
 
-    // POSTLAIN compresses horizontally into a single vertical axis before expanding into album sleeve
     if (wordmark) {
       const wt = smooth(clamp(p / 0.10, 0, 1));
       const sx = Math.max(1 - wt * 0.985, 0.015);
       wordmark.style.transform = `scaleX(${sx.toFixed(4)})`;
     }
 
-    // Morph the single persistent Vessel aligned exactly to 0.0, 0.2, 0.4, 0.6, 0.8, 1.0
     const v = sampleVessel(frames, p);
     vessel.style.setProperty('--vy', `${v.y.toFixed(1)}px`);
     vessel.style.width = `${v.w.toFixed(1)}px`;
@@ -173,7 +192,6 @@ function initPersistentVessel() {
     vessel.style.backgroundColor = `rgba(${Math.round(v.bg[0])}, ${Math.round(v.bg[1])}, ${Math.round(v.bg[2])}, ${v.bg[3].toFixed(3)})`;
     vessel.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
 
-    // Tight, overlapping windows aligned to 0.0, 0.2, 0.4, 0.6, 0.8, 1.0 so no empty grey box ever shows
     const oOrigin   = windowOpacity(p, 0.00, 0.00, 0.06, 0.11);
     const oMusic    = windowOpacity(p, 0.12, 0.17, 0.24, 0.30);
     const oConsole  = windowOpacity(p, 0.30, 0.36, 0.44, 0.50);
@@ -231,12 +249,12 @@ function initPersistentVessel() {
       fill.style.transform = `scaleX(${fillT.toFixed(4)})`;
     }
 
-    applyCaption(captions.origin, oOrigin);
-    applyCaption(captions.music, oMusic);
-    applyCaption(captions.console, oConsole);
-    applyCaption(captions.personal, oPersonal);
-    applyCaption(captions.ledger, oLedger);
-    applyCaption(captions.archive, oArchive);
+    applyStaggeredCaption(captions.origin, oOrigin);
+    applyStaggeredCaption(captions.music, oMusic);
+    applyStaggeredCaption(captions.console, oConsole);
+    applyStaggeredCaption(captions.personal, oPersonal);
+    applyStaggeredCaption(captions.ledger, oLedger);
+    applyStaggeredCaption(captions.archive, oArchive);
 
     const tintKey =
       p < 0.12 ? 'origin' :
@@ -274,6 +292,6 @@ function initPersistentVessel() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-20');
+initI18n('/assets/data/i18n.main.json?v=20261225-21');
 initPspInteraction();
 initPersistentVessel();
