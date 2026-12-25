@@ -22,10 +22,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/core/tokens.css?v=20261225-14" />
-  <link rel="stylesheet" href="/assets/core/reset.css?v=20261225-14" />
-  <link rel="stylesheet" href="/assets/core/curtain.css?v=20261225-14" />
-  <link rel="stylesheet" href="/assets/pages/main.css?v=20261225-14" />
+  <link rel="stylesheet" href="/assets/core/tokens.css?v=20261225-15" />
+  <link rel="stylesheet" href="/assets/core/reset.css?v=20261225-15" />
+  <link rel="stylesheet" href="/assets/core/curtain.css?v=20261225-15" />
+  <link rel="stylesheet" href="/assets/pages/main.css?v=20261225-15" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -64,8 +64,8 @@
 
   <main id="vessel-runway" class="vessel-runway">
     <div class="vessel-stage">
-      <!-- ONE persistent physical object morphing through states -->
-      <div id="vessel" class="vessel" aria-hidden="false">
+      <!-- ONE persistent physical object — IS the portal itself -->
+      <div id="vessel" class="vessel" role="button" tabindex="0" aria-label="POSTLAIN Portal">
         <div class="vessel-inner">
           <img
             id="vessel-art"
@@ -79,6 +79,7 @@
             referrerpolicy="no-referrer"
           />
           <div id="vessel-fill" class="vessel-fill"></div>
+          <div class="vessel-sheen" aria-hidden="true"></div>
         </div>
 
         <button type="button" class="psp-shoulder psp-shoulder--l" data-psp-btn="L">L</button>
@@ -106,54 +107,42 @@
     </div>
   </main>
 
-  <!-- Synchronized captions -->
-  <div id="cap-origin" class="state-caption is-live">
+  <!-- Pure storytelling captions — zero underlined links, zero arrows -->
+  <div id="cap-origin" class="state-caption">
     <h1 id="origin-wordmark" class="origin-wordmark display" data-vec>POSTLAIN</h1>
-    <p class="origin-whisper" data-vec data-i18n="origin.line">Bắt đầu từ âm thanh.</p>
   </div>
 
   <div id="cap-music" class="state-caption state-caption--music">
     <span class="caption-title">Cũng Không Biết</span>
-    <span class="caption-meta" data-i18n="music.meta">TEVR → LUCIINGO → POSTLAIN · 2026</span>
-    <a class="portal-mark tap-target" href="https://artist.postlain.com/" data-curtain-link>
-      <span data-i18n="music.cta">Vào phòng nghe</span>
-      <span aria-hidden="true">↗</span>
-    </a>
+    <p class="caption-body" data-i18n="music.body">
+      Một mạch nhạc giữ nguyên từ TEVR, qua LUCIINGO, đến POSTLAIN. Không bản thu cũ nào bị xóa đi.
+    </p>
   </div>
 
   <div id="cap-console" class="state-caption state-caption--console">
-    <span class="caption-meta" data-i18n="console.meta">Cầm ngang để chơi.</span>
-    <a class="portal-mark tap-target" href="https://launcher.postlain.com/" data-curtain-link>
-      <span data-i18n="console.cta">Mở Launcher</span>
-      <span aria-hidden="true">↗</span>
-    </a>
+    <p class="caption-body" data-i18n="console.body">
+      Giao diện ngang dành riêng cho lúc cầm tay cầm chơi game trên Android.
+    </p>
   </div>
 
   <div id="cap-personal" class="state-caption state-caption--personal">
-    <span class="caption-meta" data-i18n="personal.meta">Để dọc cho mỗi ngày.</span>
-    <a class="portal-mark tap-target" href="https://launcher.postlain.com/" data-curtain-link>
-      <span data-i18n="personal.cta">Mở Launcher</span>
-      <span aria-hidden="true">↗</span>
-    </a>
+    <p class="caption-body" data-i18n="personal.body">
+      Vẫn là app đó, nhưng khi xoay dọc sẽ gọn lại thành màn hình dùng hàng ngày.
+    </p>
   </div>
 
   <div id="cap-ledger" class="state-caption state-caption--ledger">
     <div class="ledger-big">96%</div>
-    <div class="ledger-line-wrap">
-      <p class="ledger-summary" data-i18n="ledger.summary">96% thiện nguyện Việt Nam · 4% vận hành · 6% dự phòng năm</p>
-      <a class="portal-mark tap-target" href="https://lostpain.postlain.com/" data-curtain-link>
-        <span data-i18n="ledger.cta">Xem sổ cái</span>
-        <span aria-hidden="true">↗</span>
-      </a>
-    </div>
+    <p class="caption-body" data-i18n="ledger.body">
+      96% tiền phân bổ dành cho thiện nguyện tại Việt Nam, 4% nuôi dự án, giữ 6% dự phòng và đối soát công khai mỗi năm.
+    </p>
   </div>
 
   <div id="cap-archive" class="state-caption state-caption--archive">
     <h2 class="archive-word" data-i18n="archive.title">Lưu trữ.</h2>
-    <a class="portal-mark portal-mark--ink tap-target" href="/about/" data-curtain-link>
-      <span data-i18n="archive.cta">Mở trang giấy</span>
-      <span aria-hidden="true">→</span>
-    </a>
+    <p class="archive-body" data-i18n="archive.body">
+      Nguồn gốc, nguyên tắc vận hành và những ghi chép đầy đủ trên nền giấy.
+    </p>
   </div>
 
   <footer class="void-footer" data-vec>
@@ -164,6 +153,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/assets/pages/main.js?v=20261225-14"></script>
+  <script type="module" src="/assets/pages/main.js?v=20261225-15"></script>
 </body>
 </html>

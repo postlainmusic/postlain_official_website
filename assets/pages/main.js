@@ -1,15 +1,17 @@
-import { initCurtain } from '/assets/core/curtain.js?v=20261225-14';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-14';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-14';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-15';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-15';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-15';
 
 /*
- * Persistent Vessel State Morph Engine (v7.1)
- * - Origin (0.00 - 0.15): Vessel is hidden. POSTLAIN wordmark scales & widens into space.
- * - Music  (0.20 - 0.34): Vessel emerges cleanly as 1:1 vinyl sleeve (Cũng Không Biết).
- * - Console (0.40 - 0.52): Stretches to 16:9 PSP handheld with tactile buttons.
+ * Persistent Vessel State Morph Engine (v7.2)
+ * - Origin (0.00 - 0.14): Only POSTLAIN is shown. On scroll it compresses horizontally into a single vertical column.
+ * - Music  (0.18 - 0.34): That vertical column expands outward into the 1:1 vinyl sleeve (Cũng Không Biết).
+ * - Console (0.40 - 0.52): Stretches into 16:9 PSP-style handheld with tactile buttons.
  * - Personal (0.56 - 0.68): Folds into 9:16 portrait minimal Android frame.
- * - LOSTPAIN (0.74 - 0.84): Flattens into 4px metal hairline filled to 96%.
- * - Archive (0.90 - 1.00): Opens into a floating warm paper sheet (#dedad0) inside the dark void.
+ * - LOSTPAIN (0.74 - 0.84): Flattens into 4px metal ratio bar filled to 96%.
+ * - Archive (0.90 - 1.00): Opens into a centered floating warm paper sheet (#dedad0).
+ *
+ * The Vessel itself IS the portal — zero underlined links, zero arrows, zero "tap to open" hints.
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -27,10 +29,11 @@ function getKeyframes() {
   const isMobile = vw <= 520;
 
   return [
-    { p: 0.00, w: isMobile ? 210 : 280,      h: isMobile ? 210 : 280,      r: 2,  bg: [20, 16, 15, 0.00],    bd: [242, 239, 233, 0.00], y: -24, o: 0.0 },
-    { p: 0.14, w: isMobile ? 210 : 280,      h: isMobile ? 210 : 280,      r: 2,  bg: [20, 16, 15, 0.00],    bd: [242, 239, 233, 0.00], y: -24, o: 0.0 },
-    { p: 0.22, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.20], y: -24, o: 1.0 },
-    { p: 0.34, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.20], y: -24, o: 1.0 },
+    { p: 0.00, w: 2,                         h: 96,                        r: 1,  bg: [242, 239, 233, 0.90], bd: [242, 239, 233, 0.00], y: 0,   o: 0.0 },
+    { p: 0.13, w: 2,                         h: 96,                        r: 1,  bg: [242, 239, 233, 0.90], bd: [242, 239, 233, 0.00], y: 0,   o: 0.0 },
+    { p: 0.16, w: 2,                         h: isMobile ? 286 : 360,      r: 1,  bg: [242, 239, 233, 0.85], bd: [242, 239, 233, 0.00], y: -24, o: 1.0 },
+    { p: 0.23, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.22], y: -24, o: 1.0 },
+    { p: 0.34, w: isMobile ? 286 : 360,      h: isMobile ? 286 : 360,      r: 2,  bg: [20, 16, 15, 0.92],    bd: [242, 239, 233, 0.22], y: -24, o: 1.0 },
     { p: 0.42, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18, o: 1.0 },
     { p: 0.52, w: isMobile ? 316 : 520,      h: isMobile ? 168 : 244,      r: 32, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.36], y: -18, o: 1.0 },
     { p: 0.58, w: isMobile ? 204 : 236,      h: isMobile ? 330 : 396,      r: 34, bg: [18, 20, 24, 0.86],    bd: [242, 239, 233, 0.34], y: -24, o: 1.0 },
@@ -74,6 +77,9 @@ function initPspInteraction() {
       btn.classList.add('is-pressed');
       setTimeout(() => btn.classList.remove('is-pressed'), 140);
     });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
   });
 }
 
@@ -105,6 +111,7 @@ function initPersistentVessel() {
   let targetP = 0;
   let currentP = 0;
   let lastTintKey = '';
+  let activeHref = '';
   let rafId = null;
 
   const TINTS = {
@@ -114,6 +121,19 @@ function initPersistentVessel() {
     ledger:  [216, 210, 196],
     archive: [214, 208, 196],
   };
+
+  // Tactile press & direct portal navigation when clicking the Vessel itself
+  vessel.addEventListener('pointerdown', () => {
+    if (activeHref) vessel.classList.add('is-pressing');
+  });
+  window.addEventListener('pointerup', () => {
+    vessel.classList.remove('is-pressing');
+  });
+  vessel.addEventListener('click', () => {
+    if (activeHref) {
+      navigateWithCurtain(activeHref);
+    }
+  });
 
   function readScroll() {
     const rect = runway.getBoundingClientRect();
@@ -125,7 +145,6 @@ function initPersistentVessel() {
     if (!el) return;
     el.style.opacity = o.toFixed(3);
     el.style.transform = `translate3d(0, ${((1 - o) * 14).toFixed(1)}px, 0)`;
-    el.classList.toggle('is-live', o > 0.45);
   }
 
   function frame() {
@@ -134,15 +153,16 @@ function initPersistentVessel() {
 
     root.style.setProperty('--scene-p', p.toFixed(4));
 
-    // Morph the POSTLAIN wordmark itself as the user begins scrolling
+    // POSTLAIN compresses horizontally into a single vertical axis before expanding into the album sleeve
     if (wordmark) {
-      const wt = smooth(clamp(p / 0.16, 0, 1));
-      wordmark.style.transform = `scale(${(1 + wt * 0.22).toFixed(4)})`;
-      wordmark.style.letterSpacing = `${(-0.05 + wt * 0.18).toFixed(4)}em`;
+      const wt = smooth(clamp(p / 0.15, 0, 1));
+      const sx = Math.max(1 - wt * 0.985, 0.015);
+      wordmark.style.transform = `scaleX(${sx.toFixed(4)})`;
     }
 
     // Morph the single persistent Vessel
     const v = sampleVessel(frames, p);
+    vessel.style.setProperty('--vy', `${v.y.toFixed(1)}px`);
     vessel.style.width = `${v.w.toFixed(1)}px`;
     vessel.style.height = `${v.h.toFixed(1)}px`;
     vessel.style.borderRadius = `${v.r.toFixed(1)}px`;
@@ -152,12 +172,26 @@ function initPersistentVessel() {
     vessel.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
 
     // Inside states
-    const oOrigin   = windowOpacity(p, 0.00, 0.00, 0.11, 0.17);
-    const oMusic    = windowOpacity(p, 0.20, 0.24, 0.33, 0.38);
+    const oOrigin   = windowOpacity(p, 0.00, 0.00, 0.11, 0.155);
+    const oMusic    = windowOpacity(p, 0.21, 0.25, 0.33, 0.38);
     const oConsole  = windowOpacity(p, 0.40, 0.44, 0.50, 0.54);
     const oPersonal = windowOpacity(p, 0.56, 0.60, 0.65, 0.69);
     const oLedger   = windowOpacity(p, 0.72, 0.76, 0.82, 0.86);
     const oArchive  = windowOpacity(p, 0.90, 0.94, 1.00, 1.05);
+
+    // Determine which portal the Vessel currently opens
+    if (oMusic > 0.45) {
+      activeHref = 'https://artist.postlain.com/';
+    } else if (oConsole > 0.45 || oPersonal > 0.45) {
+      activeHref = 'https://launcher.postlain.com/';
+    } else if (oLedger > 0.45) {
+      activeHref = 'https://lostpain.postlain.com/';
+    } else if (oArchive > 0.45) {
+      activeHref = '/about/';
+    } else {
+      activeHref = '';
+    }
+    vessel.classList.toggle('is-interactive', Boolean(activeHref));
 
     if (art) {
       art.style.opacity = oMusic.toFixed(3);
@@ -229,6 +263,6 @@ function initPersistentVessel() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-14');
+initI18n('/assets/data/i18n.main.json?v=20261225-15');
 initPspInteraction();
 initPersistentVessel();
