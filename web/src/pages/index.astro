@@ -33,18 +33,25 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
           <div class="vessel-sheen" aria-hidden="true"></div>
         </div>
 
+        <button type="button" class="psp-shoulder psp-shoulder--l" data-psp-btn="L">L</button>
+        <button type="button" class="psp-shoulder psp-shoulder--r" data-psp-btn="R">R</button>
+
+        <div id="vessel-screen" class="vessel-screen" aria-hidden="true">
+          <span id="screen-mode" class="screen-mode">CONSOLE</span>
+        </div>
+
         <div id="psp-controls" class="psp-controls" aria-label="Điều khiển hướng tay cầm">
           <div class="psp-dpad">
-            <button type="button" class="psp-key" data-psp-btn="UP" aria-label="Lên">▲</button>
-            <button type="button" class="psp-key" data-psp-btn="LEFT" aria-label="Trái">◀</button>
-            <button type="button" class="psp-key" data-psp-btn="RIGHT" aria-label="Phải">▶</button>
-            <button type="button" class="psp-key" data-psp-btn="DOWN" aria-label="Xuống">▼</button>
+            <button type="button" class="psp-key psp-dpad__up" data-psp-btn="UP" aria-label="Lên">▲</button>
+            <button type="button" class="psp-key psp-dpad__left" data-psp-btn="LEFT" aria-label="Trái">◀</button>
+            <button type="button" class="psp-key psp-dpad__right" data-psp-btn="RIGHT" aria-label="Phải">▶</button>
+            <button type="button" class="psp-key psp-dpad__down" data-psp-btn="DOWN" aria-label="Xuống">▼</button>
           </div>
           <div class="psp-face">
-            <button type="button" class="psp-btn" data-psp-btn="△" aria-label="Tam giác">△</button>
-            <button type="button" class="psp-btn" data-psp-btn="□" aria-label="Vuông">□</button>
-            <button type="button" class="psp-btn" data-psp-btn="○" aria-label="Tròn">○</button>
-            <button type="button" class="psp-btn" data-psp-btn="×" aria-label="Chéo">×</button>
+            <button type="button" class="psp-btn psp-btn--tri" data-psp-btn="△" aria-label="Tam giác">△</button>
+            <button type="button" class="psp-btn psp-btn--sq" data-psp-btn="□" aria-label="Vuông">□</button>
+            <button type="button" class="psp-btn psp-btn--cir" data-psp-btn="○" aria-label="Tròn">○</button>
+            <button type="button" class="psp-btn psp-btn--x" data-psp-btn="×" aria-label="Chéo">×</button>
           </div>
         </div>
       </div>
@@ -60,36 +67,36 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
     </div>
   </main>
 
-  <section id="cap-origin" class="origin-hero">
+  <div id="cap-origin" class="state-caption state-caption--origin">
     <h1 id="origin-wordmark" class="origin-wordmark" aria-label="POSTLAIN">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox={WORDMARK_VIEWBOX} width="554" height="97" aria-hidden="true">
         {WORDMARK_LETTERS.map((l) => <path data-letter={l.id} fill-rule="evenodd" d={l.d} />)}
       </svg>
     </h1>
-  </section>
+  </div>
 
-  <section id="cap-music" class="state-caption">
+  <div id="cap-music" class="state-caption state-caption--music">
     <span class="caption-title">{MAIN_COPY.music.title}</span>
     <p class="caption-body">{MAIN_COPY.music.body}</p>
-  </section>
+  </div>
 
-  <section id="cap-console" class="state-caption">
+  <div id="cap-console" class="state-caption state-caption--console">
     <p class="caption-body">{MAIN_COPY.console.body}</p>
-  </section>
+  </div>
 
-  <section id="cap-personal" class="state-caption">
+  <div id="cap-personal" class="state-caption state-caption--personal">
     <p class="caption-body">{MAIN_COPY.personal.body}</p>
-  </section>
+  </div>
 
-  <section id="cap-ledger" class="state-caption">
+  <div id="cap-ledger" class="state-caption state-caption--ledger">
     <div class="ledger-big">{MAIN_COPY.ledger.figure}</div>
     <p class="caption-body">{MAIN_COPY.ledger.body}</p>
-  </section>
+  </div>
 
-  <section id="cap-archive" class="state-caption">
+  <div id="cap-archive" class="state-caption state-caption--archive">
     <h2 class="archive-word">{MAIN_COPY.archive.title}</h2>
-    <p class="caption-body">{MAIN_COPY.archive.body}</p>
-  </section>
+    <p class="caption-body archive-body">{MAIN_COPY.archive.body}</p>
+  </div>
 
   <footer class="void-footer">
     <span>{MAIN_COPY.footer.copyright}</span>
@@ -104,8 +111,22 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
   import "@/scripts/main";
 </script>
 
-<style>
+<style is:global>
   @layer pages {
+    html {
+      scroll-snap-type: y mandatory;
+      overscroll-behavior-y: none;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
     .main-header {
       position: fixed;
       inset: 0 0 auto 0;
@@ -121,7 +142,7 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       transition: opacity 960ms var(--ease-out-expo) 260ms, transform 960ms var(--ease-out-expo) 260ms;
     }
 
-    :global(html.is-ready) .main-header {
+    html.is-ready .main-header {
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
@@ -159,9 +180,30 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       position: fixed;
       inset: 0;
       height: 100dvh;
+      width: 100%;
+      overflow: hidden;
       display: grid;
       place-items: center;
       pointer-events: none;
+    }
+
+    .vessel-stage::before {
+      content: "";
+      position: absolute;
+      width: min(76vw, 540px);
+      height: min(76vw, 540px);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(var(--glow-rgb, 160, 182, 224), 0.24) 0%,
+        rgba(var(--glow-rgb, 160, 182, 224), 0.08) 42%,
+        rgba(0, 0, 0, 0) 72%
+      );
+      transform: translate3d(0, var(--vy, 0px), 0) scale(var(--glow-s, 1));
+      opacity: var(--glow-o, 0);
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: background 600ms ease;
     }
 
     .snap-stops {
@@ -172,18 +214,240 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
 
     .snap-stop {
       height: 100svh;
+      width: 100%;
       scroll-snap-align: start;
       scroll-snap-stop: always;
     }
 
-    .origin-hero {
+    .vessel {
+      position: relative;
+      width: var(--vessel-base-w, 520px);
+      height: var(--vessel-base-h, 420px);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transform: translate3d(0, var(--vy, 0px), 0);
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: transform 180ms var(--ease-out-expo);
+    }
+
+    .vessel.is-pressing {
+      transform: translate3d(0, var(--vy, 0px), 0) scale(0.965);
+    }
+
+    .vessel-inner {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(20, 16, 15, 0.92);
+      border: 1px solid rgba(242, 239, 233, 0.2);
+      overflow: hidden;
+      pointer-events: none;
+      clip-path: inset(0px 0px 0px 0px round 2px);
+      will-change: clip-path, background-color, border-color;
+    }
+
+    .vessel-sheen {
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0) 38%,
+        rgba(255, 255, 255, 0.14) 50%,
+        rgba(255, 255, 255, 0) 62%
+      );
+      transform: translate3d(-100%, 0, 0);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .vessel.is-interactive .vessel-sheen {
+      opacity: 1;
+      animation: sheen-sweep 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes sheen-sweep {
+      0%, 62% { transform: translate3d(-100%, 0, 0); }
+      100% { transform: translate3d(100%, 0, 0); }
+    }
+
+    .vessel-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      background: var(--bg-void);
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    .vessel-fill {
+      position: absolute;
+      inset: auto 0 0 0;
+      width: 96%;
+      background: var(--ink-light);
+      opacity: 0;
+      transform-origin: left;
+      transform: scaleX(0);
+      will-change: opacity, transform;
+    }
+
+    .psp-shoulder {
+      position: absolute;
+      top: 50%;
+      margin-top: calc(var(--psp-h, 168px) / -2 - 12px);
+      width: 56px;
+      height: 12px;
+      border: 1px solid rgba(242, 239, 233, 0.34);
+      border-bottom: 0;
+      border-radius: 8px 8px 0 0;
+      background: rgba(255, 255, 255, 0.05);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      color: rgba(242, 239, 233, 0.72);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .psp-shoulder--l { left: calc(50% - var(--psp-w, 316px) / 2 + 26px); }
+    .psp-shoulder--r { right: calc(50% - var(--psp-w, 316px) / 2 + 26px); }
+
+    .psp-controls {
+      position: absolute;
+      width: var(--psp-w, 316px);
+      height: var(--psp-h, 168px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .psp-controls.is-live {
+      pointer-events: auto;
+    }
+
+    .psp-dpad,
+    .psp-face {
+      display: grid;
+      grid-template-columns: repeat(3, 24px);
+      grid-template-rows: repeat(3, 24px);
+      gap: 2px;
+    }
+
+    .psp-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid rgba(242, 239, 233, 0.28);
+      background: rgba(14, 14, 14, 0.72);
+      color: rgba(242, 239, 233, 0.85);
+      font-size: 10px;
+      display: grid;
+      place-items: center;
+      transition: transform 110ms ease, background-color 110ms ease, border-color 110ms ease;
+    }
+
+    .psp-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(242, 239, 233, 0.34);
+      background: rgba(14, 14, 14, 0.72);
+      color: rgba(242, 239, 233, 0.9);
+      font-size: 11px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      transition: transform 110ms ease, background-color 110ms ease, border-color 110ms ease;
+    }
+
+    .psp-key:active,
+    .psp-key.is-pressed,
+    .psp-btn:active,
+    .psp-btn.is-pressed {
+      transform: scale(0.84);
+      background: rgba(242, 239, 233, 0.28);
+      border-color: var(--ink-light);
+    }
+
+    .psp-dpad__up { grid-column: 2; grid-row: 1; }
+    .psp-dpad__left { grid-column: 1; grid-row: 2; }
+    .psp-dpad__right { grid-column: 3; grid-row: 2; }
+    .psp-dpad__down { grid-column: 2; grid-row: 3; }
+
+    .psp-btn--tri { grid-column: 2; grid-row: 1; }
+    .psp-btn--sq { grid-column: 1; grid-row: 2; }
+    .psp-btn--cir { grid-column: 3; grid-row: 2; }
+    .psp-btn--x { grid-column: 2; grid-row: 3; }
+
+    .vessel-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .screen-mode {
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      padding-left: 0.3em;
+      color: var(--ink-light);
+    }
+
+    .state-caption {
       position: fixed;
       inset: 0;
+      height: 100dvh;
+      z-index: var(--z-caption);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px var(--gutter) 56px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .state-caption--origin {
+      opacity: 1;
+    }
+
+    .origin-wordmark {
+      margin: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: var(--z-caption);
-      pointer-events: none;
+      width: 100%;
+      line-height: 0;
+      opacity: 0;
+      transition: opacity 1180ms var(--ease-out-expo) 180ms;
+    }
+
+    html.is-ready .origin-wordmark {
+      opacity: 1;
     }
 
     .origin-wordmark svg {
@@ -193,113 +457,141 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       overflow: visible;
     }
 
+    .state-caption--music,
+    .state-caption--console,
+    .state-caption--personal {
+      justify-content: flex-end;
+      padding-bottom: clamp(48px, 10svh, 96px);
+      gap: 10px;
+    }
+
+    .caption-title {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: clamp(1.6rem, 3.8vw, 2.3rem);
+      color: var(--ink-light);
+    }
+
+    .caption-body {
+      max-width: 34ch;
+      font-size: clamp(0.92rem, 1.55vw, 1.02rem);
+      line-height: 1.62;
+      color: rgba(242, 239, 233, 0.76);
+    }
+
+    .state-caption--ledger {
+      justify-content: center;
+      gap: 54px;
+    }
+
+    .ledger-big {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(4.2rem, 20vw, 11rem);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      color: var(--ink-light);
+    }
+
+    .state-caption--archive {
+      padding: 0 var(--gutter);
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink-paper);
+    }
+
+    .archive-word {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(2.4rem, 7.2vw, 3.4rem);
+      line-height: 1.06;
+      color: var(--ink-paper);
+    }
+
+    .state-caption--archive .caption-body,
+    .archive-body {
+      max-width: min(21ch, 62vw);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: rgba(26, 25, 23, 0.82);
+    }
+
     .void-footer {
       position: fixed;
       inset: auto 0 0 0;
-      z-index: var(--z-header);
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 var(--gutter);
-      font-size: 0.68rem;
-      letter-spacing: 0.14em;
-      color: var(--ink-muted);
+      padding: 16px var(--gutter) calc(18px + env(safe-area-inset-bottom, 0px));
+      background: rgba(8, 8, 8, 0.86);
+      border-top: 1px solid rgba(242, 239, 233, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      color: rgba(242, 239, 233, 0.48);
+      opacity: clamp(0, calc((var(--scene-p, 0) - 0.92) * 14), 1);
+      pointer-events: auto;
     }
 
     .void-footer__links {
       display: flex;
-      gap: 16px;
+      gap: 20px;
     }
 
-    .vessel {
-      position: relative;
-      width: min(86vw, 520px);
-      height: min(62svh, 420px);
-      display: grid;
-      place-items: center;
-      opacity: 0;
-      transform: translate3d(0, var(--vy, 0px), 0);
-      will-change: transform, opacity;
-      pointer-events: auto;
+    @media (max-width: 520px) {
+      :root {
+        --vessel-base-w: 320px;
+        --vessel-base-h: 360px;
+      }
+      .psp-controls {
+        padding: 0 12px;
+      }
+      .psp-dpad,
+      .psp-face {
+        grid-template-columns: repeat(3, 21px);
+        grid-template-rows: repeat(3, 21px);
+      }
+      .psp-key,
+      .psp-btn {
+        width: 21px;
+        height: 21px;
+        font-size: 9px;
+      }
+      .psp-shoulder {
+        width: 44px;
+      }
     }
 
-    .vessel-inner {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(20, 16, 15, 0.92);
-      border: 1px solid rgba(242, 239, 233, 0.2);
-      overflow: hidden;
-      will-change: clip-path, background-color, border-color;
-    }
-
-    .vessel-art {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      opacity: 0;
-      will-change: opacity;
-    }
-
-    .psp-controls {
-      position: relative;
-      z-index: 2;
-      width: 82%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      opacity: 0;
-      will-change: opacity;
-    }
-
-    .psp-dpad,
-    .psp-face {
-      display: grid;
-      grid-template-columns: repeat(3, 28px);
-      gap: 4px;
-    }
-
-    .psp-key,
-    .psp-btn {
-      width: 28px;
-      height: 28px;
-      font-size: 0.7rem;
-      border: 1px solid rgba(242, 239, 233, 0.25);
-      border-radius: 50%;
-    }
-
-    .state-caption {
-      position: fixed;
-      inset: auto 0 10svh 0;
-      z-index: var(--z-caption);
-      display: grid;
-      justify-items: center;
-      gap: 10px;
-      padding: 0 var(--gutter);
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      will-change: opacity;
-    }
-
-    .caption-title,
-    .archive-word {
-      font-family: var(--font-editorial);
-      font-style: italic;
-      font-size: clamp(1.8rem, 4vw, 2.8rem);
-      font-weight: 400;
-    }
-
-    .ledger-big {
-      font-size: clamp(3rem, 9vw, 6rem);
-      font-weight: 500;
-      letter-spacing: -0.03em;
-    }
-
-    .caption-body {
-      max-width: 46ch;
-      font-size: 0.9rem;
-      line-height: 1.65;
-      color: var(--ink-muted);
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-snap-type: none;
+      }
+      .vessel-runway {
+        height: auto;
+      }
+      .vessel-stage {
+        position: relative;
+        height: auto;
+      }
+      .snap-stops,
+      .vessel,
+      .vessel-stage::before {
+        display: none;
+      }
+      .state-caption {
+        position: relative;
+        height: auto;
+        opacity: 1;
+        padding-block: 56px;
+      }
+      .void-footer {
+        position: relative;
+        opacity: 1;
+      }
     }
   }
 </style>

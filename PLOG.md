@@ -108,3 +108,9 @@ The website and Android use the same invitation codes and contact relationships 
 - Ported full real content into Astro pages: `/about/` (sticky timeline + native `<details>` margin notes), `/artist/` (3 eras + `postlain:tint` bleed + official streaming links), `/launcher/` (`Console`/`Personal` mode switch + 4 capability slots + verified Android download link), and `/lostpain/` (96/4/6 ratio grid + 5-column reconciliation table with OCR typos fixed).
 - Added `web/public/robots.txt` and `web/public/sitemap.xml` covering all 7 canonical routes.
 - Verified `npm --prefix web run build` (**7/7 pages in 3.56s, exit 0**), `node --test tests/*.test.mjs` (**34/34 pass, 0 fail**), `ZERO_OCR_OK`, and presence of `_headers`, `robots.txt`, `sitemap.xml`, and `brand-p-512.webp` in `web/dist/`.
+
+## 2026-12-25 | 1:1 Main visual/motion port & legacy frontend cleanup
+- Ported exact original Main visual & motion details into `web/src/pages/index.astro` and `web/src/scripts/main.ts`: reactive ambient glow (`.vessel-stage::before`), sweeping `.vessel-sheen`, PSP shoulder buttons (`L`/`R`), exact D-pad/face grid, `.vessel-screen` (`CONSOLE`/`PERSONAL`), `.vessel.is-pressing`, staggered caption reveals, scroll-snap, and full SVG laser stroke trace.
+- Removed legacy root frontend files (`index.html`, `assets/`, `sites/about`, `sites/artist`, `sites/lostpain`, `sites/privacy`, `sites/terms`, `prototypes/`). Backend (`functions/`, `lib/`, `migrations/`, `sandbox/`) remains intact.
+- Cloudflare Pages `postlain-official-website` builds directly from `web/dist` (`npm ci --prefix web && npm --prefix web run build`).
+- Verified `npm --prefix web run build` (**7/7 pages built in 3.43s, exit 0**).
