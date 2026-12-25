@@ -1,7 +1,7 @@
-/* POSTLAIN — Global Curtain v9.0 (True Borderless Ambient Glow + Crisp Rim Glow + Strict 1.5s Black Pause) */
+/* POSTLAIN — Global Curtain v9.0 (True Vector SVG Stroke-Draw Reveal — 0ms FOUT, 60fps GPU) */
 :root {
-  --load-p: 0;
   --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --trace-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 #pl-curtain {
@@ -29,109 +29,51 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 480ms var(--curtain-ease);
+  transition: opacity 460ms var(--curtain-ease);
 }
 
-/* Full-screen borderless atmospheric glow (never clips into a pill edge) */
-#pl-curtain::before {
-  content: '';
-  position: fixed;
-  inset: -40%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(242, 239, 233, 0.14) 0%,
-    rgba(138, 168, 224, 0.07) 22%,
-    rgba(8, 8, 8, 0) 52%
-  );
-  opacity: 0;
-  pointer-events: none;
-  transform: scale(0.92);
-  will-change: opacity, transform;
-  transition: opacity 600ms ease;
-}
-
-#pl-curtain.is-font-ready::before {
-  opacity: 1;
-  animation: pl-atmosphere-breathe 2.8s ease-in-out infinite;
-}
-
-@keyframes pl-atmosphere-breathe {
-  0%, 100% {
-    opacity: 0.45;
-    transform: scale(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-}
-
-.pl-curtain__word-wrap {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
+.pl-curtain__svg {
+  width: min(82vw, 560px);
+  height: auto;
+  overflow: visible;
   user-select: none;
-  opacity: 0;
-  transition: opacity 320ms var(--curtain-ease);
-}
-
-#pl-curtain.is-font-ready .pl-curtain__word-wrap,
-#pl-curtain.is-exiting .pl-curtain__word-wrap {
   opacity: 1;
+  transform: scale(1);
+  transition: opacity 460ms var(--curtain-ease), transform 520ms var(--curtain-ease);
+  will-change: opacity, transform;
 }
 
-.pl-curtain__word {
-  position: relative;
-  font-family: 'Montserrat', sans-serif;
-  font-size: clamp(2.6rem, 12vw, 7.6rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  white-space: nowrap;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+.pl-curtain__svg path {
+  fill: #f2efe9;
+  fill-opacity: 0;
+  stroke: rgba(242, 239, 233, 0.92);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke-dashoffset 520ms var(--trace-ease),
+    fill-opacity 340ms ease,
+    stroke-opacity 340ms ease;
 }
 
-/* Soft edge-hugging rim glow tracing the exact letters */
-.pl-curtain__word--glow {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  color: rgba(242, 239, 233, 0.01);
-  text-shadow:
-    0 0 18px rgba(242, 239, 233, 0.52),
-    0 0 42px rgba(154, 184, 238, 0.28);
-  opacity: 0.25;
-  will-change: opacity;
-  animation: pl-rim-pulse 2.6s ease-in-out infinite;
+/* Phase 2: Fast sequential stroke trace */
+#pl-curtain.is-tracing .pl-curtain__svg path {
+  stroke-dashoffset: 0 !important;
 }
 
-@keyframes pl-rim-pulse {
-  0%, 100% { opacity: 0.22; }
-  50% { opacity: 0.85; }
+/* Phase 3: Lock solid ink & fade stroke cleanly */
+#pl-curtain.is-filled .pl-curtain__svg path {
+  fill-opacity: 1;
+  stroke-opacity: 0;
 }
 
-.pl-curtain__word--outline {
-  z-index: 2;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(242, 239, 233, 0.42);
+/* Phase 4: Fade wordmark gently before revealing page */
+#pl-curtain.is-word-out .pl-curtain__svg {
+  opacity: 0;
+  transform: scale(0.97);
 }
 
-.pl-curtain__word--fill {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  color: #f2efe9;
-  clip-path: inset(0 calc((1 - var(--load-p, 0)) * 100%) 0 0);
-  transition: clip-path 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: clip-path;
-}
-
-#pl-curtain.is-exiting .pl-curtain__word--fill {
-  transition: clip-path 440ms var(--curtain-ease);
-}
-
-/* Global GPU-only exit scatter across Main, Artist, Launcher, LostPain, About, 404 */
+/* Goodbye exit scatter across all subwebs */
 html.is-scattering header,
 html.is-scattering main,
 html.is-scattering footer,
@@ -142,10 +84,17 @@ html.is-scattering .vessel {
   transform: translate3d(0, -12px, 0) scale(0.988) !important;
 }
 
+#pl-curtain.is-exiting .pl-curtain__svg path {
+  fill-opacity: 1;
+  stroke-opacity: 0;
+  transition: fill-opacity 380ms var(--curtain-ease);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  #pl-curtain::before,
-  .pl-curtain__word--glow {
-    animation: none;
-    opacity: 0.45;
+  .pl-curtain__svg path {
+    stroke-dashoffset: 0 !important;
+    fill-opacity: 1;
+    stroke-opacity: 0;
+    transition: none;
   }
 }
