@@ -3,14 +3,56 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="POSTLAIN — Quyền riêng tư"
-  description="Chính sách quyền riêng tư của hệ sinh thái POSTLAIN."
+  title="Quyền riêng tư · POSTLAIN Launcher"
+  description="Chính sách quyền riêng tư cho POSTLAIN Launcher trên Android."
   canonical="https://postlain.com/privacy/"
 >
   <main class="legal-page">
-    <a class="tap-target legal-back" href="/">POSTLAIN</a>
+    <header class="legal-header">
+      <a class="tap-target legal-back" href="/">← POSTLAIN</a>
+      <a class="tap-target legal-switch" href="/terms/">Điều khoản</a>
+    </header>
+    <p class="legal-eyebrow">LAUNCHER / ANDROID</p>
     <h1>Quyền riêng tư</h1>
-    <p>Nội dung chính sách quyền riêng tư đang được đồng bộ từ bản chuẩn hiện hành.</p>
+
+    <section>
+      <h2>Nguyên tắc thu thập tối thiểu</h2>
+      <p>
+        POSTLAIN Launcher ưu tiên xử lý cục bộ trên thiết bị Android của bạn. Chúng tôi không bán dữ
+        liệu cá nhân, không chạy quảng cáo và không tự động tải game, video hay bộ nhớ đệm của bạn
+        lên máy chủ.
+      </p>
+    </section>
+
+    <section>
+      <h2>Tài khoản POSTLAIN ID</h2>
+      <p>
+        Khi đăng nhập bằng Google để kích hoạt POSTLAIN ID, hệ thống chỉ lưu định danh tài khoản,
+        tên người dùng và thông tin thiết bị đã ẩn danh cần thiết để xác minh quyền sử dụng và giới
+        hạn một thiết bị trên mỗi nền tảng.
+      </p>
+    </section>
+
+    <section>
+      <h2>Quyền truy cập cục bộ</h2>
+      <p>
+        Các quyền đọc danh sách ứng dụng hoặc thư mục bạn tự chọn chỉ phục vụ hiển thị thư viện và
+        khởi chạy trực tiếp trên máy. Bạn có thể thu hồi bất kỳ lúc nào trong Cài đặt Android.
+      </p>
+    </section>
+
+    <section>
+      <h2>Liên hệ &amp; yêu cầu dữ liệu</h2>
+      <p>
+        Nếu có câu hỏi về dữ liệu hoặc muốn yêu cầu xóa tài khoản POSTLAIN ID, vui lòng liên hệ qua
+        <a href="mailto:contact@postlain.com">contact@postlain.com</a>.
+      </p>
+    </section>
+
+    <footer class="legal-footer">
+      <p>© 2026 POSTLAIN</p>
+      <a href="/launcher/">POSTLAIN Launcher</a>
+    </footer>
   </main>
 </BaseLayout>
 
@@ -22,19 +64,53 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
       z-index: var(--z-content);
       padding: var(--gutter);
       max-width: var(--measure);
+      margin-inline: auto;
+      display: grid;
+      gap: 24px;
+    }
+    .legal-header {
       display: flex;
-      flex-direction: column;
-      gap: 20px;
+      justify-content: space-between;
+      align-items: center;
     }
     .legal-back {
-      width: fit-content;
       font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.2em;
+    }
+    .legal-switch {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .legal-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+    }
+    section {
+      display: grid;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-dark);
+    }
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 500;
     }
     p {
       color: var(--ink-muted);
       line-height: 1.7;
+    }
+    .legal-footer {
+      padding-top: 24px;
+      border-top: 1px solid var(--line-dark);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
     }
   }
 </style>

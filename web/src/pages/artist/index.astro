@@ -44,6 +44,11 @@ const eras = [
         </p>
       </section>
 
+      <div id="wave-rail" class="wave-rail" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
       <section class="era-list" aria-label="Các chặng phát hành">
         {eras.map((era, idx) => (
           <button
@@ -94,15 +99,25 @@ const eras = [
 <script>
   document.addEventListener("astro:page-load", () => {
     const items = Array.from(document.querySelectorAll<HTMLButtonElement>(".era-item"));
+    const wave = document.getElementById("wave-rail") as (HTMLElement & { _t?: number }) | null;
+    const activate = (btn: HTMLButtonElement) => {
+      for (const el of items) {
+        el.classList.toggle("is-active", el === btn);
+        el.classList.toggle("is-receded", el !== btn);
+      }
+      const rgb = btn.dataset.rgb?.split(",").map(Number);
+      if (rgb && rgb.length === 3) {
+        window.dispatchEvent(new CustomEvent("postlain:tint", { detail: { rgb } }));
+      }
+      if (wave && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        wave.classList.add("is-resonant");
+        window.clearTimeout(wave._t);
+        wave._t = window.setTimeout(() => wave.classList.remove("is-resonant"), 520);
+      }
+    };
     for (const btn of items) {
-      btn.addEventListener("click", () => {
-        for (const el of items) el.classList.remove("is-active");
-        btn.classList.add("is-active");
-        const rgb = btn.dataset.rgb?.split(",").map(Number);
-        if (rgb && rgb.length === 3) {
-          window.dispatchEvent(new CustomEvent("postlain:tint", { detail: { rgb } }));
-        }
-      });
+      btn.addEventListener("click", () => activate(btn));
+      btn.addEventListener("pointerenter", () => activate(btn));
     }
   });
 </script>

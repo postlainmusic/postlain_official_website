@@ -116,6 +116,16 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
     .pl-curtain__fill path {
       fill: var(--ink-light);
     }
+
+    html.is-scattering header,
+    html.is-scattering main,
+    html.is-scattering footer,
+    html.is-scattering .state-caption,
+    html.is-scattering .vessel {
+      transition: opacity 380ms var(--ease-out-expo), transform 460ms var(--ease-out-expo);
+      opacity: 0;
+      transform: translate3d(0, -12px, 0) scale(0.988);
+    }
   }
 
   @layer motion {
@@ -165,7 +175,7 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
   const POST_FLICKER_HOLD_MS = 320;
   const WORD_OUT_MS = 1420;
   const FINAL_BLACK_BEAT_MS = 760;
-  const SESSION_KEY = "pl_welcomed_v10";
+  const SESSION_KEY = "pl_welcomed_v99";
 
   function easeInOutCubic(t: number): number {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -307,6 +317,17 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
     };
 
     requestAnimationFrame(tick);
+
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) {
+        finished = true;
+        document.documentElement.classList.remove("is-scattering");
+        curtainEl.classList.remove("is-exiting", "is-word-out", "is-p-flicker");
+        curtainEl.classList.add("is-shown", "is-done");
+        setProgress(1);
+        markReady();
+      }
+    });
   }
 
   initCurtain();

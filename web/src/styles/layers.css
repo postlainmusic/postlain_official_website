@@ -109,4 +109,36 @@
     align-items: center;
     justify-content: center;
   }
+
+  h1,
+  h2,
+  h3,
+  .display {
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    overflow: visible;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 1px solid rgba(242, 239, 233, 0.55);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+      transition-duration: 0.01ms;
+    }
+  }
 }
