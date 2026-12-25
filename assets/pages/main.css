@@ -1,4 +1,4 @@
-/* POSTLAIN Main v8.3 (Zero-Compromise GPU Architecture: Fixed 100dvh Canvas + Measured Section 1 Reveal) */
+/* POSTLAIN — Main v8.3 (Zero-Compromise GPU Architecture: Fixed 100dvh Canvas + Measured Section 1 Reveal) */
 :root {
   --bg-void: #080808;
   --ink-light: #f2efe9;
@@ -88,20 +88,6 @@ html.is-ready .main-header {
   object-fit: contain;
 }
 
-/* Frameless language switch — motion & tap lock live in reset.css */
-.main-body .lang-switch {
-  border: 0;
-  padding: 0 6px;
-  min-height: 44px;
-  gap: 0;
-  background: transparent;
-}
-
-.main-body .lang-switch__thumb,
-.main-body .lang-switch__label {
-  display: none;
-}
-
 /* Top depth progress hairline */
 .edge-progress {
   position: fixed;
@@ -116,9 +102,9 @@ html.is-ready .main-header {
   pointer-events: none;
 }
 
-/* ==============================================================
+/* ============================================================
    CONTINUOUS RUNWAY + 6 NATIVE SNAP STOPS
-   ============================================================== */
+   ============================================================ */
 .vessel-runway {
   position: relative;
   height: 600svh;
@@ -175,10 +161,10 @@ html.is-ready .main-header {
   scroll-snap-stop: always;
 }
 
-/* ==============================================================
+/* ============================================================
    THE PERSISTENT VESSEL — Fixed GPU Canvas + clip-path: inset()
    Zero width/height reflows, zero distorted border-radius
-   ============================================================== */
+   ============================================================ */
 .vessel {
   position: relative;
   width: var(--vessel-base-w);
@@ -252,7 +238,7 @@ html.is-ready .main-header {
 .vessel-fill {
   position: absolute;
   inset: auto 0 0 0;
-  width: 96%;
+  height: 96%;
   background: var(--ink-light);
   opacity: 0;
   transform-origin: left;
@@ -384,9 +370,9 @@ html.is-ready .main-header {
   color: var(--ink-light);
 }
 
-/* ==============================================================
+/* ============================================================
    CAPTION LAYERS — Staggered Editorial Reveal (GPU only)
-   ============================================================== */
+   ============================================================ */
 .state-caption {
   position: fixed;
   inset: 0;
@@ -517,49 +503,30 @@ html.is-ready .origin-wordmark {
 }
 
 @media (max-width: 520px) {
-  .psp-controls {
-    padding: 0 12px;
-  }
-  .psp-dpad,
-  .psp-face {
+  .psp-controls { padding: 0 12px; }
+  .psp-dpad, .psp-face {
     grid-template-columns: repeat(3, 21px);
     grid-template-rows: repeat(3, 21px);
   }
-  .psp-key,
-  .psp-btn {
+  .psp-key, .psp-btn {
     width: 21px;
     height: 21px;
     font-size: 9px;
   }
-  .psp-shoulder {
-    width: 44px;
-  }
+  .psp-shoulder { width: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-snap-type: none;
-  }
-  .vessel-runway {
-    height: auto;
-  }
-  .vessel-stage {
-    position: relative;
-    height: auto;
-  }
-  .snap-stops,
-  .vessel,
-  .vessel-stage::before {
-    display: none;
-  }
+  html { scroll-snap-type: none; }
+  .vessel-runway { height: auto; }
+  .vessel-stage { position: relative; height: auto; }
+  .snap-stops, .vessel, .vessel-stage::before { display: none; }
   .state-caption {
     position: relative;
     height: auto;
-    opacity: 1;
+    opacity: 1 !important;
+    transform: none !important;
     padding-block: 56px;
   }
-  .void-footer {
-    position: relative;
-    opacity: 1;
-  }
+  .void-footer { position: relative; opacity: 1; }
 }
