@@ -51,23 +51,23 @@
 }
 
 /* Physical tungsten/neon bulb dropout ONLY on letter P after full word completes */
-#pl-curtain.is-p-flicker Path[data-letter="P"] {
-  animation: pl-bulb-p-fault 1080rms linear 1 both;
+#pl-curtain.is-p-flicker path[data-letter="P"] {
+  animation: pl-bulb-p-fault 1080ms linear 1 both;
 }
 
-#keyframes pl-bulb-p-fault {
+@keyframes pl-bulb-p-fault {
   0%   { opacity: 1; }
   4%   { opacity: 0.14; }
   26%  { opacity: 0.08; }
   31%  { opacity: 0.62; }
-  36%   { opacity: 0.18; }
-  49%   { opacity: 0.12; }
-  54%   { opacity: 0.92; }
-  59%   { opacity: 0.34; }
-  66%   { opacity: 0.86; }
-  71%   { opacity: 0.58; }
-  80%   { opacity: 1; }
-  100%  { opacity: 1; }
+  36%  { opacity: 0.18; }
+  49%  { opacity: 0.12; }
+  54%  { opacity: 0.92; }
+  59%  { opacity: 0.34; }
+  66%  { opacity: 0.86; }
+  71%  { opacity: 0.58; }
+  80%  { opacity: 1; }
+  100% { opacity: 1; }
 }
 
 /* Dramatic pure fade-out into black beat */
@@ -93,7 +93,8 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-. pl-curtain__outline path {
+
+.pl-curtain__outline path {
   fill: none;
   stroke: rgba(242, 239, 233, 0.88);
   stroke-width: 1.35;
