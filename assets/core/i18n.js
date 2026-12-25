@@ -51,9 +51,10 @@ function runScrambleOnElement(el, nextText, isHtml, reduced) {
     if (elapsed < collapseMs) {
       // Phase 1: collapse right-to-left with continuous glyph scramble
       const p = elapsed / collapseMs;
-      const keepLen = Math.max(0, Math.ceil(prevText.length * (1 - p)));
+      const activeLen = Math.max(0, Math.ceil(prevText.length * (1 - p)));
+      const dropFrom = prevText.length - activeLen;
       let out = '';
-      for (let i = 0; i < keepLen; i++) {
+      for (let i = dropFrom; i < prevText.length; i++) {
         const ch = prevText[i];
         out += /\s/.test(ch) ? ch : GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
       }
@@ -65,14 +66,14 @@ function runScrambleOnElement(el, nextText, isHtml, reduced) {
     if (elapsed < totalMs) {
       // Phase 2: expand left-to-right with scramble locking into target text
       const p = (elapsed - collapseMs) / expandMs;
-      const revealCount = Math.floor(nextText.length * p);
-      const scrambleTail = Math.min(nextText.length, revealCount + 4);
+      const visibleLen = Math.max(1, Math.ceil(nextText.length * p));
+      const lockedLen = Math.floor(nextText.length * p);
       let out = '';
-      for (let i = 0; i < nextText.length; i++) {
+      for (let i = 0; i < visibleLen; i++) {
         const ch = nextText[i];
-        if (i < revealCount || /\s/.test(ch)) {
+        if (i < lockedLen || /\s/.test(ch)) {
           out += ch;
-        } else if (i < scrambleTail) {
+        } else {
           out += GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
         }
       }
@@ -156,37 +157,48 @@ function animateGlyphSplitMorph(btn, targetLang) {
     right.textContent = c1;
     btn.dataset.glyphReady = '1';
     btn.classList.remove('is-morphing');
+    delete btn.dataset.morphPhase;
     return;
   }
 
   btn.classList.add('is-morphing');
   const start = performance.now();
-  const duration = 380;
+  const splitMs = 130;
+  const morphMs = 220;
+  const mergeMs = 150;
+  const totalMs = splitMs + morphMs + mergeMs;
 
   const tick = () => {
-    const t = Math.min((performance.now() - start) / duration, 1);
-    if (t < 0.72) {
+    const elapsed = performance.now() - start;
+    if (elapsed < splitMs) {
+      btn.dataset.morphPhase = 'split';
+      return;
+    }
+    if (elapsed < splitMs + morphMs) {
+      btn.dataset.morphPhase = 'morph';
       left.textContent = GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
       right.textContent = GLYPH_POOL[Math.floor(Math.random() * GLYPH_POOL.length)];
-    } else {
-      left.textContent = c0;
-      right.textContent = c1;
+      return;
     }
-    if (t >= 1 && btn.__morphTimer) {
+    btn.dataset.morphPhase = 'merge';
+    left.textContent = c0;
+    right.textContent = c1;
+    if (elapsed >= totalMs && btn.__morphTimer) {
       clearInterval(btn.__morphTimer);
       btn.__morphTimer = null;
     }
   };
 
   tick();
-  btn.__morphTimer = setInterval(tick, 40);
+  btn.__morphTimer = setInterval(tick, 45);
 
   btn.__morphEndTimer = setTimeout(() => {
     left.textContent = c0;
     right.textContent = c1;
     btn.classList.remove('is-morphing');
+    delete btn.dataset.morphPhase;
     btn.__morphEndTimer = null;
-  }, duration + 45);
+  }, totalMs + 30);
 }
 
 function syncToggleUI(lang, animate = false) {
@@ -248,7 +260,7 @@ export async function initI18n(dictUrl) {
     window.dispatchEvent(new CustomEvent('postlain:lang', { detail: { lang } }));
     setTimeout(() => {
       isSwitching = false;
-    }, 440);
+    }, 540);
   };
 
   if (data && data[lang]) applyDict(data[lang], false);
