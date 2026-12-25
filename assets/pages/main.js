@@ -3,7 +3,7 @@ import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-37'
 import { initI18n } from '/assets/core/i18n.js?v=20261225-37';
 
 /*
- * Persistent Vessel State Morph Engine (v9.4 — Sequential Reveal after Black Beat)
+ * Persistent Vessel State Morph Engine (v9.4 — Laser Beam Trace in Section 1 -> Solid Fill -> Background & Header Reveal)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -60,6 +60,130 @@ function sampleVessel(frames, p) {
     bg: a.bg.map((v, i) => lerp(v, b.bg[i], t)),
     bd: a.bd.map((v, i) => lerp(v, b.bd[i], t)),
   };
+}
+
+function initHeroLaserReveal() {
+  const hero = document.getElementById('origin-wordmark');
+  const svg = hero ? hero.querySelector('svg') : null;
+  if (!hero || !svg) return;
+
+  const header = document.querySelector('.main-header');
+  const ambient = document.getElementById('ambient-field');
+  const edgeProgress = document.querySelector('.edge-progress');
+
+  const fillPaths = Array.from(svg.querySelectorAll('path'));
+  if (!fillPaths.length) return;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    fillPaths.forEach((p) => { p.style.fillOpacity = '1'; });
+    if (header) header.style.opacity = '1';
+    if (ambient) ambient.style.opacity = '1';
+    if (edgeProgress) edgeProgress.style.opacity = '1';
+    return;
+  }
+
+  // Hide background & header until laser beam finishes drawing POSTLAIN
+  if (header) {
+    header.style.opacity = '0';
+    header.style.transform = 'translate3d(0, -8px, 0)';
+    header.style.transition = 'opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1)';
+  }
+  if (ambient) {
+    ambient.style.opacity = '0';
+    ambient.style.transition = 'opacity 720ms cubic-bezier(0.16, 1, 0.3, 1)';
+  }
+  if (edgeProgress) {
+    edgeProgress.style.opacity = '0';
+    edgeProgress.style.transition = 'opacity 480ms ease';
+  }
+
+  // Prepare SVG groups: solid fill (hidden initially) + laser beam head + thin trail
+  const trailGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const beamGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  trailGroup.setAttribute('aria-hidden', 'true');
+  beamGroup.setAttribute('aria-hidden', 'true');
+
+  const STAGGER_MS = 55;
+  const TRACE_MS = 580;
+
+  fillPaths.forEach((p, idx) => {
+    const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 420;
+    const beamLen = Math.max(len * 0.16, 28);
+
+    // Base solid fill starts hidden
+    p.style.fillOpacity = '0';
+    p.style.transition = 'fill-opacity 380ms cubic-bezier(0.16, 1, 0.3, 1)';
+
+    // Trail path (soft thin edge following laser head)
+    const trail = p.cloneNode(false);
+    trail.removeAttribute('data-letter');
+    trail.style.fill = 'none';
+    trail.style.stroke = 'rgba(242, 239, 233, 0.32)';
+    trail.style.strokeWidth = '1.15';
+    trail.style.strokeLinecap = 'round';
+    trail.style.strokeLinejoin = 'round';
+    trail.style.strokeDasharray = `${len}`;
+    trail.style.strokeDashoffset = `${len}`;
+    trail.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) ${idx * STAGGER_MS}ms, opacity 320ms ease`;
+    trailGroup.appendChild(trail);
+
+    // Laser beam head (bright fast-moving spark segment)
+    const beam = p.cloneNode(false);
+    beam.removeAttribute('data-letter');
+    beam.style.fill = 'none';
+    beam.style.stroke = '#ffffff';
+    beam.style.strokeWidth = '2.4';
+    beam.style.strokeLinecap = 'round';
+    beam.style.strokeLinejoin = 'round';
+    beam.style.strokeDasharray = `${beamLen} ${len}`;
+    beam.style.strokeDashoffset = `${beamLen}`;
+    beam.style.transition = `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) ${idx * STAGGER_MS}ms, opacity 240ms ease`;
+    beamGroup.appendChild(beam);
+
+    p.__trail = trail;
+    p.__beam = beam;
+    p.__len = len;
+  });
+
+  svg.appendChild(trailGroup);
+  svg.appendChild(beamGroup);
+
+  function startSequence() {
+    // 1. Fire laser beam + trail across all 8 letters
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        fillPaths.forEach((p) => {
+          p.__trail.style.strokeDashoffset = '0';
+          p.__beam.style.strokeDashoffset = `${-p.__len}`;
+        });
+      });
+    });
+
+    const totalTraceMs = (fillPaths.length - 1) * STAGGER_MS + TRACE_MS;
+
+    // 2. Lock solid POSTLAIN ink & fade out beam/trail
+    setTimeout(() => {
+      fillPaths.forEach((p) => {
+        p.style.fillOpacity = '1';
+        p.__trail.style.opacity = '0';
+        p.__beam.style.opacity = '0';
+      });
+
+      // 3. Reveal background, header, and edge progress
+      setTimeout(() => {
+        if (ambient) ambient.style.opacity = '1';
+        setTimeout(() => {
+          if (header) {
+            header.style.opacity = '1';
+            header.style.transform = 'translate3d(0, 0, 0)';
+          }
+          if (edgeProgress) edgeProgress.style.opacity = '1';
+        }, 140);
+      }, 220);
+    }, totalTraceMs);
+  }
+
+  window.addEventListener('postlain:ready', startSequence, { once: true });
 }
 
 function initPspInteraction() {
@@ -323,6 +447,7 @@ function initUnifiedTickerEngine() {
 }
 
 initAmbient({ externalLoop: true });
+initHeroLaserReveal();
 initCurtain();
 initI18n('/assets/data/i18n.main.json?v=20261225-37');
 initPspInteraction();

@@ -1,4 +1,4 @@
-/* POSTLAIN — Global Curtain v9.4 (1.5s Black Pause -> Clean Unioned SVG Hollow Outline -> Horizontal Fill -> Fade Out -> Black Beat -> 3-Beat Sequential Reveal) */
+/* POSTLAIN — Global Curtain v9.4 (Ambient Breathing Halo + Clean Unioned SVG Hollow Outline -> Horizontal Fill -> Fade Out -> Black Beat) */
 :root {
   --curtain-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -18,6 +18,48 @@
   will-change: opacity;
 }
 
+/* GPU-only breathing radial gradient halo behind POSTLAIN during welcome */
+#pl-curtain::before {
+  content: "";
+  position: absolute;
+  width: min(110vw, 820px);
+  height: min(62vh, 420px);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(242, 239, 233, 0.16) 0%,
+    rgba(160, 182, 224, 0.09) 34%,
+    rgba(8, 8, 8, 0) 70%
+  );
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 520ms var(--curtain-ease);
+  will-change: opacity, transform;
+}
+
+#pl-curtain.is-shown::before {
+  opacity: 1;
+  animation: pl-halo-pulse 2.6s ease-in-out infinite alternate;
+}
+
+#pl-curtain.is-word-out::before {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes pl-halo-pulse {
+  0% {
+    opacity: 0.48;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
 #pl-curtain.is-done {
   opacity: 0;
   visibility: hidden;
@@ -32,6 +74,8 @@
 }
 
 .pl-curtain__svg {
+  position: relative;
+  z-index: 1;
   width: min(82vw, 560px);
   height: auto;
   overflow: visible;
@@ -42,12 +86,10 @@
   will-change: opacity, transform;
 }
 
-/* Show hollow outline after 1.5s black pause */
 #pl-curtain.is-shown .pl-curtain__svg {
   opacity: 1;
 }
 
-/* Fade wordmark out before black beat */
 #pl-curtain.is-word-out .pl-curtain__svg {
   opacity: 0;
   transform: scale(0.985);
@@ -55,7 +97,7 @@
 
 .pl-curtain__outline path {
   fill: none;
-  stroke: rgba(242, 239, 233, 0.42);
+  stroke: rgba(242, 239, 233, 0.44);
   stroke-width: 1.25;
   stroke-linejoin: round;
 }
@@ -63,60 +105,6 @@
 .pl-curtain__fill path {
   fill: #f2efe9;
   stroke: none;
-}
-
-/* =========================================================
-   3-Beat Sequential Reveal after Curtain lifts (html.is-ready)
-   1. 0ms:   #ambient-field fades in (scale 1.06 -> 1.0)
-   2. +120ms: #origin-wordmark SVG opens from center via clip-path
-   3. +320ms: .main-header & .edge-progress slide in subtly
-   ========================================================= */
-#ambient-field {
-  transition: opacity 900ms var(--curtain-ease), transform 1100ms var(--curtain-ease);
-  will-change: opacity, transform;
-}
-
-html:not(.is-ready) #ambient-field {
-  opacity: 0;
-  transform: scale(1.06);
-}
-
-html.is-ready #ambient-field {
-  opacity: 1;
-  transform: scale(1);
-}
-
-#origin-wordmark svg {
-  transition: clip-path 750ms var(--curtain-ease) 120ms, opacity 650ms var(--curtain-ease) 120ms;
-  will-change: clip-path, opacity;
-}
-
-html:not(.is-ready) #origin-wordmark svg {
-  clip-path: inset(0 50% 0 50%);
-  opacity: 0;
-}
-
-html.is-ready #origin-wordmark svg {
-  clip-path: inset(0 0 0 0);
-  opacity: 1;
-}
-
-.main-header,
-.edge-progress {
-  transition: opacity 600ms var(--curtain-ease) 320ms, transform 640ms var(--curtain-ease) 320ms;
-  will-change: opacity, transform;
-}
-
-html:not(.is-ready) .main-header,
-html:not(.is-ready) .edge-progress {
-  opacity: 0;
-  transform: translate3d(0, -8px, 0);
-}
-
-html.is-ready .main-header,
-html.is-ready .edge-progress {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
 }
 
 /* Goodbye exit scatter across all subwebs */
@@ -131,14 +119,11 @@ html.is-scattering .vessel {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pl-curtain__svg,
-  #ambient-field,
-  #origin-wordmark svg,
-  .main-header,
-  .edge-progress {
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
-    transition: none !important;
+  #pl-curtain::before {
+    animation: none;
+  }
+  .pl-curtain__svg {
+    opacity: 1;
+    transition: none;
   }
 }
