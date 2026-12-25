@@ -1,4 +1,4 @@
-/* POSTLAIN — Main v7.2 (Persistent Vessel — Column Collapse Morph, Physical Affordances, Zero Underlined Links, Centered Paper Sheet) */
+/* POSTLAIN — Main v7.3 (Persistent Vessel — Hidden Scrollbar, Magnetic Snap Physics, Column Collapse Morph) */
 :root {
   --bg-void: #080808;
   --ink-light: #f2efe9;
@@ -14,6 +14,16 @@ body.main-body {
   background: #080808 !important;
   color: var(--ink-light);
   overflow-x: clip;
+  overscroll-behavior-y: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body.main-body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Minimal floating header */
@@ -135,25 +145,35 @@ body.main-body {
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  will-change: width, height, border-radius, background-color, border-color, transform, opacity;
-  transition: box-shadow 260ms var(--ease-out-expo);
+  will-change: transform, opacity;
+  transition: transform 180ms var(--ease-out-expo);
 }
 
-.vessel.is-interactive {
-  animation: vessel-breathe 4.6s ease-in-out infinite;
+.vessel::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 46px 124px rgba(0, 0, 0, 0.58), 0 0 28px rgba(242, 239, 233, 0.09);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+
+.vessel.is-interactive::after {
+  animation: vessel-breathe-opacity 4.6s ease-in-out infinite;
 }
 
 .vessel.is-pressing {
   transform: translate3d(0, var(--vy, 0px), 0) scale(0.965) !important;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(242, 239, 233, 0.28) inset;
 }
 
-@keyframes vessel-breathe {
+@keyframes vessel-breathe-opacity {
   0%, 100% {
-    box-shadow: 0 38px 104px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    opacity: 0;
   }
   50% {
-    box-shadow: 0 46px 124px rgba(0, 0, 0, 0.60), 0 0 28px rgba(242, 239, 233, 0.08), 0 0 0 1px rgba(242, 239, 233, 0.14) inset;
+    opacity: 1;
   }
 }
 

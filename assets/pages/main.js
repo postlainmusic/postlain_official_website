@@ -1,21 +1,18 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-15';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-15';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-15';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-19';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-19';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-19';
 
 /*
- * Persistent Vessel State Morph Engine (v7.2)
- * - Origin (0.00 - 0.14): Only POSTLAIN is shown. On scroll it compresses horizontally into a single vertical column.
- * - Music  (0.18 - 0.34): That vertical column expands outward into the 1:1 vinyl sleeve (Cũng Không Biết).
- * - Console (0.40 - 0.52): Stretches into 16:9 PSP-style handheld with tactile buttons.
- * - Personal (0.56 - 0.68): Folds into 9:16 portrait minimal Android frame.
- * - LOSTPAIN (0.74 - 0.84): Flattens into 4px metal ratio bar filled to 96%.
- * - Archive (0.90 - 1.00): Opens into a centered floating warm paper sheet (#dedad0).
- *
- * The Vessel itself IS the portal — zero underlined links, zero arrows, zero "tap to open" hints.
+ * Persistent Vessel State Morph Engine (v7.3)
+ * - Hidden scrollbar + overscroll-behavior-y: none
+ * - Spring-damped physics + 6 magnetic snap detents so scrolling has real weight and stops cleanly on each state
+ * - Keyboard accessibility (Enter / Space) & dynamic aria-label on #vessel
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
+
+const ANCHORS = [0.00, 0.27, 0.46, 0.62, 0.78, 0.96];
 
 function windowOpacity(p, s, pin, pout, e) {
   if (p < s || p > e) return 0;
@@ -110,9 +107,14 @@ function initPersistentVessel() {
   let frames = getKeyframes();
   let targetP = 0;
   let currentP = 0;
+  let velocityP = 0;
   let lastTintKey = '';
   let activeHref = '';
+  let activeLabel = 'POSTLAIN Portal';
+  let snapTimer = null;
+  let isSnapping = false;
   let rafId = null;
+  let lastTime = performance.now();
 
   const TINTS = {
     origin:  [160, 182, 224],
@@ -122,23 +124,54 @@ function initPersistentVessel() {
     archive: [214, 208, 196],
   };
 
-  // Tactile press & direct portal navigation when clicking the Vessel itself
+  function getScrollable() {
+    return Math.max(runway.offsetHeight - window.innerHeight, 1);
+  }
+
+  function scheduleMagneticSnap() {
+    clearTimeout(snapTimer);
+    if (isSnapping) return;
+    snapTimer = setTimeout(() => {
+      const scrollable = getScrollable();
+      const nearest = ANCHORS.reduce((best, a) =>
+        Math.abs(a - targetP) < Math.abs(best - targetP) ? a : best
+      , ANCHORS[0]);
+      if (Math.abs(nearest - targetP) > 0.008 && Math.abs(nearest - targetP) < 0.14) {
+        isSnapping = true;
+        window.scrollTo({
+          top: Math.round(nearest * scrollable),
+          behavior: 'smooth',
+        });
+        setTimeout(() => { isSnapping = false; }, 420);
+      }
+    }, 120);
+  }
+
+  function triggerPortal() {
+    if (activeHref) {
+      navigateWithCurtain(activeHref);
+    }
+  }
+
+  // Tactile press, click & keyboard portal navigation
   vessel.addEventListener('pointerdown', () => {
     if (activeHref) vessel.classList.add('is-pressing');
   });
   window.addEventListener('pointerup', () => {
     vessel.classList.remove('is-pressing');
   });
-  vessel.addEventListener('click', () => {
-    if (activeHref) {
-      navigateWithCurtain(activeHref);
+  vessel.addEventListener('click', triggerPortal);
+  vessel.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      triggerPortal();
     }
   });
 
   function readScroll() {
     const rect = runway.getBoundingClientRect();
-    const scrollable = Math.max(runway.offsetHeight - window.innerHeight, 1);
-    targetP = clamp(-rect.top / scrollable, 0, 1);
+    targetP = clamp(-rect.top / getScrollable(), 0, 1);
+    scheduleMagneticSnap();
   }
 
   function applyCaption(el, o) {
@@ -147,10 +180,18 @@ function initPersistentVessel() {
     el.style.transform = `translate3d(0, ${((1 - o) * 14).toFixed(1)}px, 0)`;
   }
 
-  function frame() {
-    currentP += (targetP - currentP) * 0.11;
-    const p = currentP;
+  function frame(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
 
+    // Spring-damped physics (stiffness + damping) for weighted, grounded feel
+    const stiffness = 110;
+    const damping = 18;
+    const force = (targetP - currentP) * stiffness;
+    velocityP = (velocityP + force * dt) * Math.max(0, 1 - damping * dt);
+    currentP = clamp(currentP + velocityP * dt, 0, 1);
+
+    const p = currentP;
     root.style.setProperty('--scene-p', p.toFixed(4));
 
     // POSTLAIN compresses horizontally into a single vertical axis before expanding into the album sleeve
@@ -180,16 +221,26 @@ function initPersistentVessel() {
     const oArchive  = windowOpacity(p, 0.90, 0.94, 1.00, 1.05);
 
     // Determine which portal the Vessel currently opens
+    let nextHref = '';
+    let nextLabel = 'POSTLAIN Portal';
     if (oMusic > 0.45) {
-      activeHref = 'https://artist.postlain.com/';
+      nextHref = 'https://artist.postlain.com/';
+      nextLabel = 'PostLain Artist';
     } else if (oConsole > 0.45 || oPersonal > 0.45) {
-      activeHref = 'https://launcher.postlain.com/';
+      nextHref = 'https://launcher.postlain.com/';
+      nextLabel = 'POSTLAIN Launcher';
     } else if (oLedger > 0.45) {
-      activeHref = 'https://lostpain.postlain.com/';
+      nextHref = 'https://lostpain.postlain.com/';
+      nextLabel = 'LOSTPAIN';
     } else if (oArchive > 0.45) {
-      activeHref = '/about/';
-    } else {
-      activeHref = '';
+      nextHref = '/about/';
+      nextLabel = 'Archive';
+    }
+
+    if (nextHref !== activeHref) {
+      activeHref = nextHref;
+      activeLabel = nextLabel;
+      vessel.setAttribute('aria-label', activeLabel);
     }
     vessel.classList.toggle('is-interactive', Boolean(activeHref));
 
@@ -254,6 +305,7 @@ function initPersistentVessel() {
       cancelAnimationFrame(rafId);
       rafId = null;
     } else if (!document.hidden && !rafId) {
+      lastTime = performance.now();
       rafId = requestAnimationFrame(frame);
     }
   });
@@ -263,6 +315,6 @@ function initPersistentVessel() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-15');
+initI18n('/assets/data/i18n.main.json?v=20261225-19');
 initPspInteraction();
 initPersistentVessel();
