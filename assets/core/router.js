@@ -1,7 +1,49 @@
-/* POSTLAIN — Soft Crossfade Router (Awwwards WOTY style, zero Goodbye curtain, download-safe) */
+/* POSTLAIN — Soft Crossfade Router (Awwwards WOTY style, page asset loader, download-safe) */
 const FADE_OUT_MS = 200;
 const FADE_IN_MS = 340;
+const ASSET_VER = '20261225-42';
 const SKIP_EXT_RE = /\.(apk|zip|pdf|exe|dmg|iso|sha256|json)(\?.*)?$/i;
+
+const PAGE_BUNDLES = {
+  '/launcher': { css: '/assets/pages/launcher.css', js: '/assets/pages/launcher.js' },
+  '/artist':   { css: '/assets/pages/artist.css',   js: '/assets/pages/artist.js' },
+  '/lostpain': { css: '/assets/pages/lostpain.css', js: '/assets/pages/lostpain.js' },
+  '/about':    { css: '/assets/pages/about.css',    js: '/assets/pages/about.js' },
+  '/':         { css: '/assets/pages/main.css',     js: null },
+};
+
+function resolveBundle(pathname) {
+  const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  return PAGE_BUNDLES[clean] || null;
+}
+
+function ensurePageStylesheet(cssHref) {
+  if (!cssHref) return Promise.resolve();
+  const fullHref = `${cssHref}?v=${ASSET_VER}`;
+  const existing = document.querySelector(`link[data-page-style="${cssHref}"]`);
+  if (existing) return Promise.resolve();
+
+  return new Promise((resolve) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = fullHref;
+    link.setAttribute('data-page-style', cssHref);
+    link.onload = () => resolve();
+    link.onerror = () => resolve();
+    document.head.appendChild(link);
+  });
+}
+
+async function runPageScript(jsHref) {
+  if (!jsHref) return;
+  try {
+    const mod = await import(`${jsHref}?v=${ASSET_VER}`);
+    if (typeof mod.initPage === 'function') mod.initPage();
+    else if (typeof mod.default === 'function') mod.default();
+  } catch {
+    // Keep non-fatal fallback if a page module is side-effect only
+  }
+}
 
 function isInternalSubpathLink(a) {
   if (!a || !a.href) return false;
@@ -19,7 +61,8 @@ function isInternalSubpathLink(a) {
 
 async function swapToUrl(url, push = true) {
   const mainEl = document.querySelector('main');
-  if (!mainEl) {
+  const bundle = resolveBundle(url.pathname);
+  if (!mainEl || !bundle) {
     window.location.href = url.toString();
     return;
   }
@@ -29,7 +72,10 @@ async function swapToUrl(url, push = true) {
   mainEl.style.transform = 'translate3d(0, 6px, 0)';
 
   try {
-    const res = await fetch(url.toString(), { headers: { 'X-Requested-With': 'postlain-router' } });
+    const [res] = await Promise.all([
+      fetch(url.toString(), { headers: { 'X-Requested-With': 'postlain-router' } }),
+      ensurePageStylesheet(bundle.css),
+    ]);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
     const html = await res.text();
@@ -46,6 +92,8 @@ async function swapToUrl(url, push = true) {
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' });
+
+    await runPageScript(bundle.js);
 
     mainEl.style.transition = 'none';
     mainEl.style.opacity = '0';
