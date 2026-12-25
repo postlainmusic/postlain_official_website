@@ -1,71 +1,205 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const slots = [
+  { tag: "GAME", title: "Thư viện chính", desc: "Tầng ưu tiên cho tay cầm, hiển thị ngang rõ từ xa." },
+  { tag: "MEDIA", title: "Âm thanh & Video", desc: "Chuyển nhanh giữa các nguồn phát cục bộ." },
+  { tag: "EMULATOR", title: "Giả lập", desc: "Gom các profile tay cầm theo từng hệ máy." },
+  { tag: "SYSTEM", title: "Cấu hình máy", desc: "Không quảng cáo, không đè rác." },
+];
 ---
 
 <BaseLayout
   title="POSTLAIN Launcher"
-  description="Trình khởi chạy hướng tay cầm dành cho Android. Tải bản phát hành đã xác thực."
+  description="Hai chế độ độc lập trên Android. Ngang cho tay cầm, dọc cho thao tác chạm."
   canonical="https://postlain.com/launcher/"
 >
-  <main class="sub-page sub-page--deck">
-    <header class="sub-header">
-      <a class="sub-brand tap-target" href="/">POSTLAIN</a>
-      <a class="tap-target sub-link" href="/about/">Giới thiệu</a>
+  <div class="deck-shell">
+    <a class="skip" href="#main-content">Bỏ qua tới nội dung chính</a>
+
+    <header class="deck-header">
+      <a class="deck-back tap-target" href="/">← POSTLAIN</a>
     </header>
-    <section class="sub-hero">
-      <h1>Launcher</h1>
-      <p>Giao diện ngang tối ưu cho tay cầm chơi game trên Android và chế độ cá nhân khi xoay dọc.</p>
-      <a class="sub-cta tap-target" href="https://launcher.postlain.com/download">Tải bản Android</a>
-    </section>
-  </main>
+
+    <main id="main-content" class="launcher-main">
+      <section class="deck-hero">
+        <p class="deck-hero__code">01 / DECK</p>
+        <h1 class="deck-hero__title">POSTLAIN Launcher</h1>
+        <p class="deck-hero__lead">
+          Hai chế độ độc lập trên Android. Console cho tay cầm, Personal cho thao tác chạm.
+        </p>
+      </section>
+
+      <div class="mode-switch" role="tablist" aria-label="Chế độ hiển thị">
+        <button type="button" class="mode-btn is-active" data-mode="console">Console</button>
+        <button type="button" class="mode-btn" data-mode="personal">Personal</button>
+      </div>
+
+      <section id="deck-stage" class="deck-stage" data-mode="console">
+        {slots.map((slot, i) => (
+          <div class:list={["deck-slot", { "is-selected": i === 0 }]}>
+            <span class="deck-slot__tag">{slot.tag}</span>
+            <h2 class="deck-slot__title">{slot.title}</h2>
+            <p class="deck-slot__desc">{slot.desc}</p>
+          </div>
+        ))}
+      </section>
+
+      <section class="download-box" aria-label="Tải bản Android">
+        <a class="cartridge tap-target" href="https://launcher.postlain.com/download">
+          <span class="cartridge__arch">ANDROID / ARM64</span>
+          <span class="cartridge__status">Kiểm tra bản phát hành &amp; tải ↗</span>
+        </a>
+        <p class="cartridge-note">
+          Bản preview đang phát triển. Hash SHA-256 được khóa theo từng release trên R2.
+        </p>
+      </section>
+    </main>
+
+    <footer class="deck-footer">
+      <span>POSTLAIN LAUNCHER / ANDROID</span>
+      <div class="deck-footer__links">
+        <a class="tap-target" href="/privacy/">Quyền riêng tư</a>
+        <a class="tap-target" href="/terms/">Điều khoản</a>
+      </div>
+    </footer>
+  </div>
 </BaseLayout>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const stage = document.getElementById("deck-stage");
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".mode-btn"));
+    for (const btn of buttons) {
+      btn.addEventListener("click", () => {
+        for (const b of buttons) b.classList.remove("is-active");
+        btn.classList.add("is-active");
+        if (stage && btn.dataset.mode) stage.dataset.mode = btn.dataset.mode;
+      });
+    }
+  });
+</script>
 
 <style>
   @layer pages {
-    .sub-page {
-      min-height: 100svh;
+    .deck-shell {
       position: relative;
       z-index: var(--z-content);
+      min-height: 100svh;
       padding: var(--gutter);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: clamp(28px, 5vw, 56px);
     }
-    .sub-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .sub-brand {
+    .deck-back {
       font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.2em;
     }
-    .sub-link {
-      font-size: 0.75rem;
+    .launcher-main {
+      max-width: 980px;
+      width: 100%;
+      margin-inline: auto;
+      display: grid;
+      gap: clamp(24px, 4vw, 40px);
+    }
+    .deck-hero__code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
       color: var(--ink-muted);
     }
-    .sub-hero {
-      max-width: var(--measure);
-      margin-block: auto;
-      display: grid;
-      gap: 16px;
-    }
-    .sub-hero h1 {
-      font-size: clamp(2.2rem, 6vw, 4.5rem);
+    .deck-hero__title {
+      margin-top: 8px;
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
       font-weight: 500;
       letter-spacing: -0.02em;
     }
-    .sub-hero p {
+    .deck-hero__lead {
+      margin-top: 10px;
       color: var(--ink-muted);
+      max-width: 48ch;
       line-height: 1.65;
     }
-    .sub-cta {
-      width: fit-content;
-      padding: 0 20px;
+    .mode-switch {
+      display: inline-flex;
       border: 1px solid var(--line-dark);
+      width: fit-content;
+    }
+    .mode-btn {
+      padding: 10px 20px;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+    .mode-btn.is-active {
+      background: var(--ink-light);
+      color: var(--bg-void);
+    }
+    .deck-stage {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .deck-stage[data-mode="personal"] {
+      grid-template-columns: 1fr;
+      max-width: 460px;
+    }
+    .deck-slot {
+      border: 1px solid var(--line-dark);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+    .deck-slot__tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+    }
+    .deck-slot__title {
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+    .deck-slot__desc {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .cartridge {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 20px;
+      border: 1px solid var(--ink-light);
       font-size: 0.8rem;
       letter-spacing: 0.08em;
+    }
+    .cartridge__arch {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+    .cartridge-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+    .deck-footer {
+      margin-top: auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+    }
+    .deck-footer__links {
+      display: flex;
+      gap: 16px;
     }
   }
 </style>

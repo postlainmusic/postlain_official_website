@@ -1,61 +1,217 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const chapters = [
+  {
+    id: "tevr",
+    year: "2018 — 2023",
+    title: "TEVR",
+    body: "Mọi thứ bắt đầu từ việc tự viết, tự thu âm và học cách giữ trọn ý định ban đầu. Giai đoạn này khép lại vào ngày 03/04/2023.",
+    note: "Bản phát hành cuối cùng: Lời Tạm Biệt Cuối Của Tevr (03/04/2023).",
+  },
+  {
+    id: "luciingo",
+    year: "2023",
+    title: "LUCIINGO",
+    body: "Một khoảng lặng ngắn để thử lại cấu trúc âm thanh, cách kể chuyện và nhịp phát hành trước khi bước sang tên gọi hiện tại.",
+    note: "Đánh dấu bước chuyển từ thử nghiệm cá nhân sang quy trình gọn hơn.",
+  },
+  {
+    id: "postlain",
+    year: "HIỆN TẠI",
+    title: "POSTLAIN",
+    body: "Nơi gom toàn bộ âm nhạc, phần mềm phục vụ nhu cầu thực tế và những dự án dài hạn dưới một hệ thống thống nhất, không chạy theo tiếng ồn.",
+    note: "Các sản phẩm công khai giữ tách biệt khỏi những ghi chép cá nhân.",
+  },
+];
 ---
 
 <BaseLayout
-  title="POSTLAIN — Lưu trữ & Giới thiệu"
-  description="Nguồn gốc, nguyên tắc vận hành và những ghi chép giữ lại trên nền giấy."
+  title="POSTLAIN — Lưu trữ"
+  description="Nguồn gốc, dòng thời gian và những ghi chép giữ nguyên bản chất."
   canonical="https://postlain.com/about/"
 >
-  <main class="sub-page sub-page--paper">
-    <header class="sub-header">
-      <a class="sub-brand tap-target" href="/">POSTLAIN</a>
+  <div class="paper-shell">
+    <a class="skip" href="#main-content">Bỏ qua tới nội dung chính</a>
+
+    <header class="paper-header">
+      <a class="paper-back tap-target" href="/">← POSTLAIN</a>
     </header>
-    <section class="sub-hero">
-      <h1>Lưu trữ.</h1>
-      <p>Nguồn gốc, nguyên tắc vận hành và những ghi chép đầy đủ trên nền giấy.</p>
-    </section>
-  </main>
+
+    <main id="main-content" class="about-layout">
+      <aside class="archive-index" aria-label="Mục lục dòng thời gian">
+        {chapters.map((c, i) => (
+          <a class:list={["archive-index__link", { "is-active": i === 0 }]} href={`#${c.id}`}>
+            {c.year}
+          </a>
+        ))}
+      </aside>
+
+      <article class="archive-content">
+        <header class="archive-hero">
+          <h1 class="archive-hero__title">Lưu trữ</h1>
+          <p class="archive-hero__lead">
+            Một hành trình đi từ âm thanh độc lập đến công cụ phần mềm tự xây.
+          </p>
+        </header>
+
+        {chapters.map((c, idx) => (
+          <section id={c.id} class="archive-chapter">
+            <p class="archive-chapter__year">{c.year}</p>
+            <h2 class="archive-chapter__title">{c.title}</h2>
+            <p class="archive-chapter__body">{c.body}</p>
+            <details class="margin-details">
+              <summary class="margin-toggle tap-target">+ Ghi chú</summary>
+              <p id={`note-${idx}`} class="margin-note">{c.note}</p>
+            </details>
+          </section>
+        ))}
+      </article>
+    </main>
+
+    <footer class="paper-footer">
+      <span>© 2026 POSTLAIN</span>
+      <div class="paper-footer__links">
+        <a class="tap-target" href="/privacy/">Quyền riêng tư</a>
+        <a class="tap-target" href="/terms/">Điều khoản</a>
+      </div>
+    </footer>
+  </div>
 </BaseLayout>
 
 <style>
   @layer pages {
-    .sub-page--paper {
-      min-height: 100svh;
+    .paper-shell {
       position: relative;
       z-index: var(--z-content);
-      padding: var(--gutter);
+      min-height: 100svh;
       background: var(--bg-paper);
       color: var(--ink-paper);
+      padding: var(--gutter);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: clamp(32px, 6vw, 72px);
     }
-    .sub-header {
+    .paper-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    .sub-brand {
+    .paper-back {
       font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.2em;
     }
-    .sub-hero {
-      max-width: var(--measure);
-      margin-block: auto;
+    .about-layout {
       display: grid;
-      gap: 16px;
+      grid-template-columns: minmax(140px, 200px) 1fr;
+      gap: clamp(24px, 5vw, 64px);
+      max-width: 980px;
+      width: 100%;
+      margin-inline: auto;
     }
-    .sub-hero h1 {
+    .archive-index {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 40px;
+      align-self: start;
+      border-left: 1px solid var(--line-paper);
+      padding-left: 14px;
+    }
+    .archive-index__link {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-paper-muted);
+      padding-block: 4px;
+    }
+    .archive-index__link.is-active {
+      color: var(--ink-paper);
+      font-weight: 500;
+    }
+    .archive-content {
+      display: grid;
+      gap: clamp(40px, 7vw, 80px);
+    }
+    .archive-hero__title {
       font-family: var(--font-editorial);
       font-style: italic;
-      font-size: clamp(2.6rem, 7vw, 5.2rem);
+      font-size: clamp(2.8rem, 7vw, 5.2rem);
       font-weight: 400;
+      line-height: 1.05;
     }
-    .sub-hero p {
+    .archive-hero__lead {
+      margin-top: 12px;
       color: var(--ink-paper-muted);
+      max-width: 48ch;
+      line-height: 1.65;
+    }
+    .archive-chapter {
+      border-top: 1px solid var(--line-paper);
+      padding-top: 24px;
+      display: grid;
+      gap: 10px;
+    }
+    .archive-chapter__year {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-paper-muted);
+    }
+    .archive-chapter__title {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .archive-chapter__body {
+      max-width: var(--measure);
       line-height: 1.7;
+    }
+    .margin-toggle {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-paper-muted);
+      cursor: pointer;
+      list-style: none;
+      width: fit-content;
+    }
+    .margin-note {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--ink-paper-muted);
+      border-left: 2px solid var(--line-paper);
+      padding-left: 12px;
+      line-height: 1.6;
+    }
+    .paper-footer {
+      margin-top: auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-paper);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-paper-muted);
+    }
+    .paper-footer__links {
+      display: flex;
+      gap: 16px;
+    }
+    @media (max-width: 720px) {
+      .about-layout {
+        grid-template-columns: 1fr;
+      }
+      .archive-index {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-left: 0;
+        padding-left: 0;
+        border-bottom: 1px solid var(--line-paper);
+        padding-bottom: 12px;
+      }
     }
   }
 </style>

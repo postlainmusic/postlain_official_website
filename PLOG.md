@@ -103,3 +103,8 @@ The website and Android use the same invitation codes and contact relationships 
 - Ported Curtain v9.9 preloader (`Curtain.astro`) and offscreen-sprite Ambient Field (`AmbientField.astro`) as persisted components via Astro `<ClientRouter />` (`transition:persist`).
 - Ported lifecycle-safe Vessel 6-stop morph + Section 1 reveal (`web/src/scripts/main.ts`) with `astro:page-load` / `astro:before-swap` cleanup, plus all 7 routes (`/`, `/launcher/`, `/artist/`, `/lostpain/`, `/about/`, `/privacy/`, `/terms/`) and `web/public/_headers`.
 - Verified `npm run build` in `web/` (**7/7 pages built in 3.03s, exit 0**). Root legacy build and `34/34` tests remain intact until Cloudflare Pages cutover.
+
+## 2026-12-25 | Full Astro sub-surface port & SEO completion (`web/`)
+- Ported full real content into Astro pages: `/about/` (sticky timeline + native `<details>` margin notes), `/artist/` (3 eras + `postlain:tint` bleed + official streaming links), `/launcher/` (`Console`/`Personal` mode switch + 4 capability slots + verified Android download link), and `/lostpain/` (96/4/6 ratio grid + 5-column reconciliation table with OCR typos fixed).
+- Added `web/public/robots.txt` and `web/public/sitemap.xml` covering all 7 canonical routes.
+- Verified `npm --prefix web run build` (**7/7 pages in 3.56s, exit 0**), `node --test tests/*.test.mjs` (**34/34 pass, 0 fail**), `ZERO_OCR_OK`, and presence of `_headers`, `robots.txt`, `sitemap.xml`, and `brand-p-512.webp` in `web/dist/`.

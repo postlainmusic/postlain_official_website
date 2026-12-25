@@ -1,63 +1,181 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const ratios = [
+  { value: "96%", label: "Quỹ thiện nguyện tại Việt Nam" },
+  { value: "4%", label: "Vận hành dự án" },
+  { value: "6%", label: "Dự phòng mỗi giao dịch & hàng năm" },
+];
 ---
 
 <BaseLayout
-  title="LOSTPAIN — Minh bạch & Thiện nguyện"
-  description="Thông tin phân bổ và nguyên tắc đối soát công khai của POSTLAIN LOSTPAIN."
+  title="LOSTPAIN — Sổ cái mở"
+  description="Cấu trúc phân bổ 96/4 và dự phòng 6% đối soát hàng năm."
   canonical="https://postlain.com/lostpain/"
 >
-  <main class="sub-page">
-    <header class="sub-header">
-      <a class="sub-brand tap-target" href="/">POSTLAIN</a>
-      <a class="tap-target sub-link" href="/about/">Giới thiệu</a>
+  <div class="ledger-shell">
+    <a class="skip" href="#main-content">Bỏ qua tới nội dung chính</a>
+
+    <header class="ledger-header">
+      <a class="ledger-back tap-target" href="/">← POSTLAIN</a>
     </header>
-    <section class="sub-hero">
-      <h1>LOSTPAIN</h1>
-      <p>96% tiền phân bổ dành cho thiện nguyện tại Việt Nam, 4% nuôi dự án; các khoản đối soát được công khai riêng biệt theo nguồn.</p>
-    </section>
-  </main>
+
+    <main id="main-content" class="ledger-main">
+      <section class="ledger-hero">
+        <p class="ledger-hero__code">03 / OPEN LEDGER</p>
+        <h1 class="ledger-hero__title">LOSTPAIN</h1>
+        <p class="ledger-hero__lead">
+          Sổ cái ghi nhận trách nhiệm cá nhân. Số liệu đối soát theo kỳ năm.
+        </p>
+      </section>
+
+      <section class="ratio-grid" aria-label="Tỷ lệ phân bổ">
+        {ratios.map((item) => (
+          <div class="ratio-cell">
+            <span class="ratio-value">{item.value}</span>
+            <span class="ratio-label">{item.label}</span>
+          </div>
+        ))}
+      </section>
+
+      <section aria-label="Bảng đối soát">
+        <h2 class="table-heading">Bảng đối soát 5 cột</h2>
+        <div class="table-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Đã trích dự phòng</th>
+                <th>Phải trả</th>
+                <th>Đã chuyển</th>
+                <th>Người nhận</th>
+                <th>Bằng chứng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="5" class="ledger-empty">Chưa phát sinh đối soát mới.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ledger-footer">
+      <span>LOSTPAIN / VIETNAM</span>
+      <div class="ledger-footer__links">
+        <a class="tap-target" href="/privacy/">Quyền riêng tư</a>
+        <a class="tap-target" href="/terms/">Điều khoản</a>
+      </div>
+    </footer>
+  </div>
 </BaseLayout>
 
 <style>
   @layer pages {
-    .sub-page {
-      min-height: 100svh;
+    .ledger-shell {
       position: relative;
       z-index: var(--z-content);
+      min-height: 100svh;
       padding: var(--gutter);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: clamp(32px, 5vw, 56px);
     }
-    .sub-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .sub-brand {
+    .ledger-back {
       font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.2em;
     }
-    .sub-link {
-      font-size: 0.75rem;
+    .ledger-main {
+      max-width: 960px;
+      width: 100%;
+      margin-inline: auto;
+      display: grid;
+      gap: clamp(28px, 5vw, 48px);
+    }
+    .ledger-hero__code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
       color: var(--ink-muted);
     }
-    .sub-hero {
-      max-width: var(--measure);
-      margin-block: auto;
-      display: grid;
-      gap: 16px;
-    }
-    .sub-hero h1 {
-      font-size: clamp(2.2rem, 6vw, 4.5rem);
+    .ledger-hero__title {
+      margin-top: 8px;
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
       font-weight: 500;
       letter-spacing: -0.02em;
     }
-    .sub-hero p {
+    .ledger-hero__lead {
+      margin-top: 10px;
       color: var(--ink-muted);
+      max-width: 48ch;
       line-height: 1.65;
+    }
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      border-top: 1px solid var(--line-dark);
+      border-bottom: 1px solid var(--line-dark);
+    }
+    .ratio-cell {
+      padding: 24px 16px;
+      display: grid;
+      gap: 8px;
+    }
+    .ratio-value {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+    .ratio-label {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    .table-heading {
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .ledger-table th,
+    .ledger-table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line-dark);
+    }
+    .ledger-table th {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+    .ledger-empty {
+      color: var(--ink-muted);
+      padding-block: 24px;
+    }
+    .ledger-footer {
+      margin-top: auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+    }
+    .ledger-footer__links {
+      display: flex;
+      gap: 16px;
     }
   }
 </style>
