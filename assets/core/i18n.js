@@ -1,100 +1,197 @@
-/**
- * POSTLAIN — VI / EN Transcreation Engine (no reload)
- * Fixes flat dot-key lookup + persists lang across postlain.com subpaths via ?lang=
- */
-const STORAGE_KEY = 'postlain_lang';
-const SUPPORTED = ['vi', 'en'];
+/* POSTLAIN — Core Reset & Vietnamese Typography Safety */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
 
-function getInitialLang() {
-  const params = new URLSearchParams(window.location.search);
-  const q = params.get('lang');
-  if (q && SUPPORTED.includes(q.toLowerCase())) {
-    return q.toLowerCase();
+html {
+  background: var(--bg-void);
+  color: var(--ink-light);
+  font-family: var(--font-display);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--bg-dark);
+  color: var(--ink-light);
+}
+
+/* Skip link (Accessibility) */
+.skip,
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 16px;
+  background: var(--ink-light);
+  color: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  transition: top 180ms var(--ease-out-expo);
+}
+.skip:focus,
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Bảo vệ dấu tiếng Việt trên tiêu đề display */
+h1, h2, h3, .display {
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow: visible;
+}
+
+.mono, time, data, .tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial {
+  font-family: var(--font-editorial);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, svg, canvas, video {
+  display: block;
+  max-width: 100%;
+}
+
+/* Shared VI / EN Single-Glyph Split-Morph Switch */
+.lang-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  background: transparent;
+  border: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: rgba(242, 239, 233, 0.88);
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lang-switch__glyphs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.04em;
+  transition: gap 220ms var(--ease-out-expo);
+}
+
+.lang-switch__glyph {
+  display: inline-block;
+  min-width: 0.62em;
+  text-align: center;
+  transition: transform 280ms var(--ease-out-expo), opacity 220ms ease;
+  will-change: transform;
+}
+
+.lang-switch.is-morphing .lang-switch__glyphs {
+  gap: 0.56em;
+}
+
+.lang-switch.is-morphing .lang-switch__glyph[data-glyph="0"] {
+  transform: translate3d(-0.18em, -0.06em, 0);
+}
+
+.lang-switch.is-morphing .lang-switch__glyph[data-glyph="1"] {
+  transform: translate3d(0.18em, 0.06em, 0);
+}
+
+.lang-switch__thumb,
+.lang-switch__label {
+  display: none;
+}
+
+/* Paper-surface override (About) */
+.about-body .lang-switch {
+  color: var(--ink-paper);
+}
+
+/* Shared minimal footer */
+.site-footer {
+  position: relative;
+  z-index: var(--z-content);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px var(--gutter);
+  border-top: 1px solid var(--line-dark);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.site-footer__links {
+  display: flex;
+  gap: 20px;
+}
+
+.about-body .site-footer {
+  border-top-color: var(--line-paper);
+  color: var(--ink-paper-muted);
+}
+
+/* Vùng chạm mobile tối thiểu 44x44px */
+.tap-target {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tap-target:active {
+  transform: scale(0.985);
+}
+
+:focus-visible {
+  outline: 1px solid rgba(242, 239, 233, 0.55);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved && SUPPORTED.includes(saved)) return saved;
-  } catch {}
-  return 'vi';
-}
-
-function getByPath(obj, key) {
-  if (!obj || !key) return undefined;
-  if (Object.prototype.hasOwnProperty.call(obj, key)) return obj[key];
-  return key.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
-}
-
-function applyDict(dict) {
-  if (!dict) return;
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n');
-    const val = getByPath(dict, key);
-    if (typeof val === 'string') el.textContent = val;
-  });
-  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-html');
-    const val = getByPath(dict, key);
-    if (typeof val === 'string') el.innerHTML = val;
-  });
-}
-
-function syncToggleUI(lang) {
-  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
-    btn.setAttribute('data-lang', lang);
-    btn.setAttribute('aria-pressed', String(lang === 'en'));
-  });
-}
-
-function syncLinksLang(lang) {
-  document.querySelectorAll('a[href]').forEach((a) => {
-    const raw = a.getAttribute('href');
-    if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:')) return;
-    try {
-      const url = new URL(raw, window.location.origin);
-      if (url.origin !== window.location.origin) return;
-      url.searchParams.set('lang', lang);
-      const next = url.pathname + url.search + url.hash;
-      a.setAttribute('href', next);
-    } catch {}
-  });
-}
-
-export async function initI18n(dictUrl) {
-  let lang = getInitialLang();
-  document.documentElement.setAttribute('lang', lang);
-  syncToggleUI(lang);
-
-  let data = null;
-  if (dictUrl) {
-    try {
-      const res = await fetch(dictUrl, { cache: 'no-cache' });
-      if (res.ok) data = await res.json();
-    } catch {}
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.18ms !important;
   }
-
-  const setLang = (nextLang) => {
-    if (!SUPPORTED.includes(nextLang)) return;
-    lang = nextLang;
-    document.documentElement.setAttribute('lang', lang);
-    try { window.localStorage.setItem(STORAGE_KEY, lang); } catch {}
-    syncToggleUI(lang);
-    syncLinksLang(lang);
-    if (data && data[lang]) applyDict(data[lang]);
-    window.dispatchEvent(new CustomEvent('postlain:lang', { detail: { lang } }));
-  };
-
-  if (data && data[lang]) applyDict(data[lang]);
-  syncLinksLang(lang);
-
-  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      setLang(lang === 'vi' ? 'en' : 'vi');
-    });
-  });
-
-  window.addEventListener('postlain:route', () => {
-    if (data && data[lang]) applyDict(data[lang]);
-    syncLinksLang(lang);
-    syncToggleUI(lang);
-  });
 }
