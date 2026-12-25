@@ -1,14 +1,14 @@
-/* POSTLAIN — Global Curtain Transition Engine + Scroll Reveal Choreography */
+/* POSTLAIN — Global Curtain Transition Engine (Welcome & Change) */
 .curtain-overlay {
   position: fixed;
   inset: 0;
   z-index: var(--z-curtain);
-  background: var(--bg-void);
+  background: #080808;
   display: grid;
   place-items: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 480ms var(--ease-out-expo);
+  transition: opacity 720ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .curtain-overlay.is-active {
@@ -16,105 +16,55 @@
   pointer-events: auto;
 }
 
-.curtain-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
 .curtain-mark {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  font-size: clamp(1.05rem, 2.6vw, 1.45rem);
   letter-spacing: 0.42em;
   padding-left: 0.42em;
   text-transform: uppercase;
-  color: var(--ink-light);
+  color: #f2efe9;
   opacity: 0;
-  transform: translate3d(0, 10px, 0);
+  transform: translate3d(0, 6px, 0);
   transition:
-    opacity 540ms var(--ease-out-expo),
-    transform 640ms var(--ease-out-expo),
-    letter-spacing 720ms var(--ease-out-expo);
+    opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .curtain-overlay.is-mark-visible .curtain-mark {
   opacity: 1;
-  letter-spacing: 0.34em;
-  padding-left: 0.34em;
   transform: translate3d(0, 0, 0);
 }
 
-.curtain-bar {
-  width: 96px;
-  height: 1px;
-  background: rgba(242, 239, 233, 0.16);
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 320ms var(--ease-out-expo);
-}
-
-.curtain-overlay.is-mark-visible .curtain-bar {
-  opacity: 1;
-}
-
-.curtain-bar__fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--ink-light);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 920ms var(--ease-out-expo);
-}
-
-.curtain-overlay.is-mark-visible .curtain-bar__fill {
-  transform: scaleX(1);
-}
-
-/* Spatial Scatter & Assemble vectors */
+/* Random-vector Scatter & Assemble for page elements */
 [data-vec] {
   will-change: transform, opacity;
   transition:
-    transform 720ms var(--ease-out-expo),
-    opacity 540ms var(--ease-out-expo);
+    transform 820ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--vec-delay, 0ms);
 }
 
-html.is-entering [data-vec],
+html.is-entering [data-vec] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+}
+
 html.is-scattering [data-vec] {
   opacity: 0;
+  transform: translate3d(var(--rand-x, 0px), var(--rand-y, -48px), 0) rotate(var(--rand-r, 0deg));
+  transition:
+    transform 900ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 720ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-html.is-entering [data-vec="left"],
-html.is-scattering [data-vec="left"] {
-  transform: translate3d(-40px, 0, 0);
-}
-
-html.is-entering [data-vec="right"],
-html.is-scattering [data-vec="right"] {
-  transform: translate3d(40px, 0, 0);
-}
-
-html.is-entering [data-vec="up"],
-html.is-scattering [data-vec="up"] {
-  transform: translate3d(0, -32px, 0);
-}
-
-html.is-entering [data-vec="down"],
-html.is-scattering [data-vec="down"] {
-  transform: translate3d(0, 32px, 0);
-}
-
-/* Scroll-triggered reveal choreography */
+/* Scroll-triggered reveal fallback for non-runway pages */
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 24px, 0);
   transition:
-    opacity 760ms var(--ease-out-expo),
-    transform 840ms var(--ease-out-expo);
-  will-change: transform, opacity;
+    opacity 760ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 840ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-reveal].is-visible {
@@ -126,12 +76,10 @@ html.is-scattering [data-vec="down"] {
   [data-vec],
   [data-reveal] {
     transform: none !important;
-    transition: opacity 180ms ease !important;
+    transition: opacity 220ms ease !important;
   }
-  [data-reveal] {
-    opacity: 1;
-  }
-  .curtain-overlay {
-    transition: opacity 180ms ease;
+  .curtain-overlay,
+  .curtain-mark {
+    transition: opacity 220ms ease !important;
   }
 }

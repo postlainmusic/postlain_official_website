@@ -1,9 +1,12 @@
 /**
- * POSTLAIN — Living Ambient Field (Canvas 2D, single rAF, 60fps mobile-safe)
- * Breathing atmospheric light field + subtle kinetic orbital arcs + dynamic tint bleed.
+ * POSTLAIN — Living Apple-style Fluid Gradient Mesh Background
+ * - Shares the #080808 void with Welcome/Curtain.
+ * - Waits ~2s after page elements assemble (or fades in on 'postlain:gradient-in').
+ * - Fades out slowly over ~3s on 'postlain:gradient-out' when leaving for another page.
+ * - Single rAF loop, GPU-friendly canvas, auto-pauses when tab is hidden.
  */
 export function initAmbient() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const canvas = document.createElement('canvas');
   canvas.id = 'ambient-field';
@@ -15,113 +18,104 @@ export function initAmbient() {
     height: '100%',
     pointerEvents: 'none',
     zIndex: 'var(--z-ambient, 0)',
-    opacity: '0.85',
+    opacity: '0',
+    transition: 'opacity 3000ms cubic-bezier(0.16, 1, 0.3, 1)',
+    willChange: 'opacity',
   });
   document.body.prepend(canvas);
 
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
-  const target = { x: 0.58, y: 0.36 };
-  const current = { x: 0.58, y: 0.36 };
-  const targetRgb = { r: 224, g: 214, b: 198 };
-  const currentRgb = { r: 224, g: 214, b: 198 };
+  // 4 flowing Apple-style ribbon orbs
+  const orbs = [
+    { x: 0.22, y: 0.30, r: 0.62, sx: 0.23, sy: 0.17, px: 0.0, py: 1.2, rgb: [168, 186, 224], a: 0.28 },
+    { x: 0.78, y: 0.38, r: 0.66, sx: 0.19, sy: 0.25, px: 2.1, py: 0.4, rgb: [196, 118, 108], a: 0.24 },
+    { x: 0.50, y: 0.78, r: 0.70, sx: 0.16, sy: 0.21, px: 4.0, py: 3.1, rgb: [132, 168, 162], a: 0.20 },
+    { x: 0.35, y: 0.62, r: 0.55, sx: 0.27, sy: 0.15, px: 1.3, py: 4.6, rgb: [214, 198, 174], a: 0.16 },
+  ];
+
+  // Active scene tint shifts primary orb gently
+  const targetTint = [168, 186, 224];
   let rafId = null;
   let running = true;
   let t = 0;
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = Math.floor(window.innerWidth * dpr);
     canvas.height = Math.floor(window.innerHeight * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function draw() {
+  function renderFrame() {
     if (!running) return;
-    t += 0.008;
-
-    const breatheX = Math.sin(t * 0.7) * 0.06;
-    const breatheY = Math.cos(t * 0.5) * 0.05;
-
-    current.x += (target.x + breatheX - current.x) * 0.045;
-    current.y += (target.y + breatheY - current.y) * 0.045;
-
-    currentRgb.r += (targetRgb.r - currentRgb.r) * 0.05;
-    currentRgb.g += (targetRgb.g - currentRgb.g) * 0.05;
-    currentRgb.b += (targetRgb.b - currentRgb.b) * 0.05;
+    t += reduced ? 0 : 0.0065;
 
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const base = Math.max(w, h);
+
     ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'screen';
 
-    const cx = current.x * w;
-    const cy = current.y * h;
-    const r = Math.max(w, h) * 0.62;
+    // Blend first orb toward current scene tint
+    for (let c = 0; c < 3; c++) {
+      orbs[0].rgb[c] += (targetTint[c] - orbs[0].rgb[c]) * 0.03;
+    }
 
-    const rr = Math.round(currentRgb.r);
-    const gg = Math.round(currentRgb.g);
-    const bb = Math.round(currentRgb.b);
+    for (const o of orbs) {
+      const cx = (o.x + Math.sin(t * o.sx * 6 + o.px) * 0.18) * w;
+      const cy = (o.y + Math.cos(t * o.sy * 6 + o.py) * 0.16) * h;
+      const rad = base * o.r;
 
-    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    grad.addColorStop(0, `rgba(${rr}, ${gg}, ${bb}, 0.14)`);
-    grad.addColorStop(0.45, `rgba(${rr}, ${gg}, ${bb}, 0.045)`);
-    grad.addColorStop(1, 'rgba(16, 15, 14, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+      const rr = Math.round(o.rgb[0]);
+      const gg = Math.round(o.rgb[1]);
+      const bb = Math.round(o.rgb[2]);
 
-    // Secondary subtle counter-glow
-    const cx2 = (1 - current.x) * w;
-    const cy2 = (0.82 - current.y * 0.35) * h;
-    const grad2 = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, r * 0.55);
-    grad2.addColorStop(0, `rgba(${rr}, ${gg}, ${bb}, 0.06)`);
-    grad2.addColorStop(1, 'rgba(16, 15, 14, 0)');
-    ctx.fillStyle = grad2;
-    ctx.fillRect(0, 0, w, h);
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      grad.addColorStop(0, `rgba(${rr}, ${gg}, ${bb}, ${o.a})`);
+      grad.addColorStop(0.5, `rgba(${rr}, ${gg}, ${bb}, ${(o.a * 0.35).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(8, 8, 8, 0)');
 
-    rafId = requestAnimationFrame(draw);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    if (!reduced) {
+      rafId = requestAnimationFrame(renderFrame);
+    }
   }
 
   resize();
-  draw();
+  renderFrame();
 
-  window.addEventListener('resize', resize, { passive: true });
+  // Synchronized lifecycle with Curtain Engine
+  window.addEventListener('postlain:gradient-in', () => {
+    canvas.style.transition = 'opacity 2800ms cubic-bezier(0.16, 1, 0.3, 1)';
+    canvas.style.opacity = '1';
+  });
+
+  window.addEventListener('postlain:gradient-out', () => {
+    canvas.style.transition = 'opacity 3000ms cubic-bezier(0.4, 0, 0.2, 1)';
+    canvas.style.opacity = '0';
+  });
 
   window.addEventListener('postlain:tint', (e) => {
     const rgb = e.detail?.rgb;
     if (Array.isArray(rgb) && rgb.length === 3) {
-      targetRgb.r = rgb[0];
-      targetRgb.g = rgb[1];
-      targetRgb.b = rgb[2];
+      targetTint[0] = rgb[0];
+      targetTint[1] = rgb[1];
+      targetTint[2] = rgb[2];
     }
   });
 
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        target.x = e.clientX / Math.max(window.innerWidth, 1);
-        target.y = e.clientY / Math.max(window.innerHeight, 1);
-      },
-      { passive: true }
-    );
-  } else {
-    window.addEventListener(
-      'scroll',
-      () => {
-        const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-        const ratio = window.scrollY / max;
-        target.y = 0.24 + ratio * 0.52;
-        target.x = 0.5 + Math.sin(ratio * Math.PI * 2) * 0.16;
-      },
-      { passive: true }
-    );
-  }
-
+  window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('visibilitychange', () => {
     running = !document.hidden;
-    if (running) {
-      draw();
+    if (running && !reduced) {
+      renderFrame();
     } else if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;

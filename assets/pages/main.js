@@ -1,17 +1,16 @@
-import { initCurtain } from '/assets/core/curtain.js?v=20261225-7';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-7';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-7';
+import { initCurtain } from '/assets/core/curtain.js?v=20261225-8';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-8';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-8';
 
 /*
- * Continuous single-canvas scroll-scrubbed choreography.
- * Every element interpolates smoothly inside one shared #080808 viewport
- * as scroll progress moves from 0.00 -> 1.00.
+ * Continuous single-canvas scroll-scrubbed choreography (no P emblem).
+ * Background gradient ribbons live on #ambient-field and shift tint smoothly per scene.
  */
 const SCENES = [
-  { id: 'scene-opening', start: 0.0,  peakIn: 0.0,  peakOut: 0.14, end: 0.24, tint: [224, 214, 198] },
-  { id: 'scene-music',   start: 0.18, peakIn: 0.28, peakOut: 0.40, end: 0.50, tint: [196, 82, 68]   },
-  { id: 'scene-tools',   start: 0.44, peakIn: 0.54, peakOut: 0.64, end: 0.74, tint: [148, 182, 216] },
-  { id: 'scene-ledger',  start: 0.68, peakIn: 0.77, peakOut: 0.85, end: 0.92, tint: [226, 224, 214] },
+  { id: 'scene-opening', start: 0.0,  peakIn: 0.0,  peakOut: 0.14, end: 0.24, tint: [168, 186, 224] },
+  { id: 'scene-music',   start: 0.18, peakIn: 0.28, peakOut: 0.40, end: 0.50, tint: [196, 102, 92]  },
+  { id: 'scene-tools',   start: 0.44, peakIn: 0.54, peakOut: 0.64, end: 0.74, tint: [132, 168, 214] },
+  { id: 'scene-ledger',  start: 0.68, peakIn: 0.77, peakOut: 0.85, end: 0.92, tint: [214, 208, 194] },
   { id: 'scene-archive', start: 0.86, peakIn: 0.94, peakOut: 1.0,  end: 1.05, tint: [222, 218, 208] },
 ];
 
@@ -22,7 +21,6 @@ function initContinuousCinema() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const runway = document.getElementById('cinema-runway');
-  const emblem = document.getElementById('void-emblem');
   const sleeve = document.querySelector('.floating-sleeve');
   const root = document.documentElement;
   if (!runway) return;
@@ -48,18 +46,6 @@ function initContinuousCinema() {
     const p = currentP;
 
     root.style.setProperty('--scene-p', p.toFixed(4));
-
-    // Shared emblem continuously drifts, scales, and rotates across the entire story
-    if (emblem) {
-      const s = 1 + p * 0.42;
-      const y = (p - 0.5) * -90;
-      const r = p * 28;
-      const o = p < 0.2 ? 0.26 : p > 0.85 ? 0.1 : 0.14;
-      emblem.style.setProperty('--emblem-s', s.toFixed(4));
-      emblem.style.setProperty('--emblem-y', `${y.toFixed(1)}px`);
-      emblem.style.setProperty('--emblem-r', `${r.toFixed(2)}deg`);
-      emblem.style.setProperty('--emblem-o', o.toFixed(3));
-    }
 
     if (sleeve) {
       const sy = (0.34 - p) * 140;
@@ -130,7 +116,7 @@ function initContinuousCinema() {
   rafId = requestAnimationFrame(frame);
 }
 
-initCurtain();
 initAmbient();
-initI18n('/assets/data/i18n.main.json?v=20261225-7');
+initCurtain();
+initI18n('/assets/data/i18n.main.json?v=20261225-8');
 initContinuousCinema();
