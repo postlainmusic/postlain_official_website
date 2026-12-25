@@ -46,6 +46,14 @@ function buildMain() {
   for (const rel of [
     "assets/pages/main.css",
     "assets/pages/main.js",
+    "assets/pages/launcher.css",
+    "assets/pages/launcher.js",
+    "assets/pages/artist.css",
+    "assets/pages/artist.js",
+    "assets/pages/lostpain.css",
+    "assets/pages/lostpain.js",
+    "assets/pages/about.css",
+    "assets/pages/about.js",
     "assets/data/i18n.main.json",
     "assets/data/i18n.launcher.json",
     "assets/data/i18n.artist.json",
@@ -55,7 +63,6 @@ function buildMain() {
     copyFileFromRoot(rel, out);
   }
 
-  // Co-locate unified subpath surfaces under postlain.com/{launcher,artist,lostpain,about,privacy,terms}/
   for (const sub of ["launcher", "artist", "lostpain", "about", "privacy", "terms"]) {
     const subSrc = join(root, "sites", sub);
     if (existsSync(subSrc)) {
