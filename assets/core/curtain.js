@@ -1,5 +1,6 @@
-/* POSTLAIN — Global Curtain v8.5 (Strict Montserrat 600 Load + Rim Glow Layer) */
-const MIN_DURATION_MS = 1800;
+/* POSTLAIN — Global Curtain v8.6 (1.5s Black Pause -> Font-Locked Hollow POSTLAIN Fill -> 180ms Hold) */
+const INITIAL_BLACK_PAUSE_MS = 1500;
+const MIN_FILL_DURATION_MS = 1800;
 const HOLD_AT_FULL_MS = 180;
 let curtainEl = null;
 
@@ -97,11 +98,15 @@ export function initCurtain() {
   let targetProgress = 0;
   let displayProgress = 0;
   let assetsReady = false;
+  let fontReady = false;
+  let revealStarted = false;
+  let fillStartTime = 0;
   let finished = false;
-  let startTime = performance.now();
+  const pageStartTime = performance.now();
 
+  // Keep loading real assets silently during the 1.5s black pause
   waitForDisplayFont().then(() => {
-    if (curtainEl) curtainEl.classList.add('is-font-ready');
+    fontReady = true;
   });
 
   startRealAssetTracking((p) => {
@@ -114,8 +119,23 @@ export function initCurtain() {
   function tick(now) {
     if (finished) return;
 
-    const elapsed = now - startTime;
-    const timeCap = easeOutCubic(Math.min(elapsed / MIN_DURATION_MS, 1));
+    const totalElapsed = now - pageStartTime;
+
+    // 1. Strict 1.5s initial black pause (and wait for Montserrat 600)
+    if (!revealStarted) {
+      if (totalElapsed >= INITIAL_BLACK_PAUSE_MS && fontReady) {
+        revealStarted = true;
+        fillStartTime = now;
+        if (curtainEl) curtainEl.classList.add('is-font-ready');
+      } else {
+        requestAnimationFrame(tick);
+        return;
+      }
+    }
+
+    // 2. Begin smooth left-to-right fill synced to real asset progress
+    const fillElapsed = now - fillStartTime;
+    const timeCap = easeOutCubic(Math.min(fillElapsed / MIN_FILL_DURATION_MS, 1));
     const ceiling = Math.min(targetProgress, timeCap);
     displayProgress += (ceiling - displayProgress) * 0.14;
 
@@ -125,7 +145,7 @@ export function initCurtain() {
 
     setProgress(displayProgress);
 
-    if (assetsReady && elapsed >= MIN_DURATION_MS && displayProgress >= 0.996) {
+    if (assetsReady && fillElapsed >= MIN_FILL_DURATION_MS && displayProgress >= 0.996) {
       finished = true;
       setProgress(1);
 
