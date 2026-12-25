@@ -40,6 +40,7 @@ let finishedTimers = [];
 let rafId = null;
 let isFinishing = false;
 let fallbackTimer = null;
+let hasStarted = false;
 
 function clearCurtainTimers() {
   while (finishedTimers.length) {
@@ -64,6 +65,13 @@ function scheduleTimer(fn, delayMs) {
   return id;
 }
 
+function markReady() {
+  document.documentElement.classList.add('is-ready');
+  try {
+    window.dispatchEvent(new CustomEvent('postlain:ready'));
+  } catch {}
+}
+
 function finishCurtain() {
   if (isFinishing) return;
   isFinishing = true;
@@ -78,6 +86,7 @@ function finishCurtain() {
     curtainEl.style.visibility = 'hidden';
     curtainEl.style.pointerEvents = 'none';
   }
+  markReady();
 }
 
 function ensureCurtainElement() {
@@ -154,12 +163,36 @@ function runCurtain() {
   scheduleTimer(finishCurtain, doneAt);
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', runCurtain, { once: true });
-} else {
-  runCurtain();
+export function initCurtain() {
+  if (hasStarted) return;
+  hasStarted = true;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runCurtain, { once: true });
+  } else {
+    runCurtain();
+  }
 }
 
-window.addEventListener('pageshow', () => {
-  scheduleTimer(finishCurtain, 1200);
+export function navigateWithCurtain(href) {
+  if (!href) return;
+  document.documentElement.classList.add('is-scattering');
+  if (curtainEl) {
+    curtainEl.classList.remove('is-done');
+    curtainEl.classList.add('is-exiting');
+    curtainEl.style.opacity = '1';
+    curtainEl.style.visibility = 'visible';
+    curtainEl.style.pointerEvents = 'auto';
+  }
+  setTimeout(() => {
+    window.location.href = href;
+  }, 240);
+}
+
+window.addEventListener('pageshow', (e) => {
+  if (e && e.persisted) {
+    document.documentElement.classList.remove('is-scattering');
+    finishCurtain();
+  } else {
+    scheduleTimer(finishCurtain, 1200);
+  }
 });
