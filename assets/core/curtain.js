@@ -1,9 +1,12 @@
-/* POSTLAIN — Global Curtain v9.5 (1.5s Black Pause -> Slow Neon Outline Emerge + Sign Ignition -> 2.8s easeInOutCubic Fill -> Fade Out -> Black Beat) */
-const INITIAL_BLACK_PAUSE_MS = 1500;
+/* POSTLAIN — Global Curtain v9.6 (Dramatic Cinema Bumper: 2.0s Black -> Slow Neon Emerge -> 2.8s Fill -> Physical Bulb Fault on 'P' -> Hold -> Fade -> 1.0s Black) */
+const INITIAL_BLACK_PAUSE_MS = 2000;
+const FILL_START_DELAY_MS = 220;
 const MIN_FILL_DURATION_MS = 2800;
-const HOLD_AT_FULL_MS = 260;
-const WORD_OUT_MS = 420;
-const BLACK_BEAT_MS = 260;
+const PRE_FLICKER_HOLD_MS = 380;
+const FLICKER_DURATION_MS = 1260;
+const POST_FLICKER_HOLD_MS = 800;
+const WORD_OUT_MS = 900;
+const FINAL_BLACK_BEAT_MS = 1000;
 
 const WORDMARK_PATHS = `
   <path data-letter="P" fill-rule="nonzero" d="M 0 1.1191406 L 0 79.519531 L 14.560547 79.519531 L 14.560547 56.896484 L 32.255859 56.896484 C 39.199859 56.896484 45.136453 55.775156 50.064453 53.535156 C 55.067153 51.295156 58.911609 48.085597 61.599609 43.904297 C 64.287609 39.722997 65.632812 34.757113 65.632812 29.007812 C 65.632812 23.258513 64.287609 18.292628 61.599609 14.111328 C 58.911609 9.9299981 55.067153 6.7204687 50.064453 4.4804688 C 45.136453 2.2404688 39.199859 1.1191406 32.255859 1.1191406 L 0 1.1191406 z M 14.560547 13.439453 L 31.583984 13.439453 C 38.005284 13.439453 42.82055 14.784656 46.03125 17.472656 C 49.31655 20.160656 50.960938 24.005113 50.960938 29.007812 C 50.960938 33.935813 49.31655 37.782222 46.03125 40.544922 C 42.82055 43.232922 38.005284 44.576172 31.583984 44.576172 L 14.560547 44.576172 L 14.560547 13.439453 z "/>
@@ -143,10 +146,11 @@ export function initCurtain() {
 
     const totalElapsed = now - pageStartTime;
 
+    // 1. 2.0s pure black cinema opening
     if (!revealStarted) {
       if (totalElapsed >= INITIAL_BLACK_PAUSE_MS) {
         revealStarted = true;
-        fillStartTime = now;
+        fillStartTime = now + FILL_START_DELAY_MS;
         if (curtainEl) curtainEl.classList.add('is-shown');
       } else {
         requestAnimationFrame(tick);
@@ -154,7 +158,8 @@ export function initCurtain() {
       }
     }
 
-    const fillElapsed = now - fillStartTime;
+    // 2. Horizontal fill begins gently after neon outline starts emerging
+    const fillElapsed = Math.max(now - fillStartTime, 0);
     const timeCap = easeInOutCubic(Math.min(fillElapsed / MIN_FILL_DURATION_MS, 1));
     const ceiling = Math.min(targetProgress, timeCap);
     displayProgress += (ceiling - displayProgress) * 0.14;
@@ -165,24 +170,32 @@ export function initCurtain() {
 
     setProgress(displayProgress);
 
+    // 3. Complete fill -> short hold -> physical bulb dropout on letter 'P' -> hold -> fade out -> 1.0s black -> Section 1
     if (assetsReady && fillElapsed >= MIN_FILL_DURATION_MS && displayProgress >= 0.996) {
       finished = true;
       setProgress(1);
 
       setTimeout(() => {
-        if (curtainEl) curtainEl.classList.add('is-word-out');
+        if (curtainEl) curtainEl.classList.add('is-p-flicker');
+
         setTimeout(() => {
           setTimeout(() => {
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                document.documentElement.classList.add('is-ready');
-                window.dispatchEvent(new CustomEvent('postlain:ready'));
-                if (curtainEl) curtainEl.classList.add('is-done');
-              });
-            });
-          }, BLACK_BEAT_MS);
-        }, WORD_OUT_MS);
-      }, HOLD_AT_FULL_MS);
+            if (curtainEl) curtainEl.classList.add('is-word-out');
+
+            setTimeout(() => {
+              setTimeout(() => {
+                requestAnimationFrame(() => {
+                  requestAnimationFrame(() => {
+                    document.documentElement.classList.add('is-ready');
+                    window.dispatchEvent(new CustomEvent('postlain:ready'));
+                    if (curtainEl) curtainEl.classList.add('is-done');
+                  });
+                });
+              }, FINAL_BLACK_BEAT_MS);
+            }, WORD_OUT_MS);
+          }, POST_FLICKER_HOLD_MS);
+        }, FLICKER_DURATION_MS);
+      }, PRE_FLICKER_HOLD_MS);
       return;
     }
 
@@ -196,7 +209,7 @@ export function initCurtain() {
       finished = true;
       document.documentElement.classList.remove('is-scattering');
       if (curtainEl) {
-        curtainEl.classList.remove('is-exiting', 'is-word-out');
+        curtainEl.classList.remove('is-exiting', 'is-word-out', 'is-p-flicker');
         curtainEl.classList.add('is-shown', 'is-done');
       }
       setProgress(1);
@@ -220,7 +233,7 @@ export function navigateWithCurtain(href) {
 
   document.documentElement.classList.add('is-scattering');
   setProgress(1);
-  curtainEl.classList.remove('is-done', 'is-word-out');
+  curtainEl.classList.remove('is-done', 'is-word-out', 'is-p-flicker');
   curtainEl.classList.add('is-exiting', 'is-shown');
 
   setTimeout(() => {
