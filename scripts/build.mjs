@@ -1,5 +1,6 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, extname, join, resolve } from "node:path";
 
 const root = resolve(dirname(new URL(import.meta.url).pathname), "..");
 const target = process.argv[2] || "all";
@@ -19,6 +20,8 @@ const CORE_ASSETS = [
   "assets/wordmark-postlain.svg"
 ];
 
+const HASH_EXTS = new Set([".css", ".js", ".json"]);
+
 function ensureDir(path) {
   mkdirSync(path, { recursive: true });
 }
@@ -29,6 +32,71 @@ function copyFileFromRoot(rel, destDir) {
   const dst = join(destDir, rel);
   ensureDir(dirname(dst));
   cpSync(src, dst);
+}
+
+function shortHash(buf) {
+  return createHash("sha256").update(buf).digest("hex").slice(0, 8);
+}
+
+function walkFiles(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    const st = statSync(full);
+    if (st.isDirectory()) walkFiles(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+function escapeRe(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function applyContentHashes(distDir) {
+  const assetsDir = join(distDir, "assets");
+  if (!existsSync(assetsDir)) return;
+
+  const map = new Map();
+  const files = walkFiles(assetsDir);
+
+  for (const abs of files) {
+    const ext = extname(abs);
+    if (!HASH_EXTS.has(ext)) continue;
+    const rel = abs.slice(distDir.length).replace(/\\/g, "/");
+    if (!rel.startsWith("/assets/core/") && !rel.startsWith("/assets/pages/") && !rel.startsWith("/assets/data/")) {
+      continue;
+    }
+    const content = readFileSync(abs);
+    const hash = shortHash(content);
+    const hashedRel = rel.slice(0, -ext.length) + "." + hash + ext;
+    const hashedAbs = join(distDir, hashedRel.slice(1));
+    writeFileSync(hashedAbs, content);
+    rmSync(abs, { force: true });
+    map.set(rel, hashedRel);
+  }
+
+  if (!map.size) return;
+
+  const allTextFiles = walkFiles(distDir).filter((f) => {
+    const ext = extname(f);
+    return ext === ".html" || ext === ".js" || ext === ".css";
+  });
+
+  const sortedEntries = Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
+
+  for (const file of allTextFiles) {
+    let text = readFileSync(file, "utf8");
+    let changed = false;
+    for (const [origRel, hashedRel] of sortedEntries) {
+      const re = new RegExp(escapeRe(origRel) + "(\\?v=[^\"'\\s)`]+)?", "g");
+      if (re.test(text)) {
+        text = text.replace(re, hashedRel);
+        changed = true;
+      }
+    }
+    if (changed) writeFileSync(file, text, "utf8");
+  }
 }
 
 function buildMain() {
@@ -73,6 +141,8 @@ function buildMain() {
   if (existsSync(join(root, "sites/main/artwork-worker.mjs"))) {
     cpSync(join(root, "sites/main/artwork-worker.mjs"), join(out, "_worker.js"));
   }
+
+  applyContentHashes(out);
 }
 
 function buildLauncher() {
@@ -94,6 +164,7 @@ function buildLauncher() {
     join(out, "robots.txt"),
     "User-agent: *\nAllow: /\nSitemap: https://postlain.com/launcher/sitemap.xml\n"
   );
+  applyContentHashes(out);
 }
 
 function buildArtist() {
@@ -105,6 +176,7 @@ function buildArtist() {
   copyFileFromRoot("assets/pages/artist.css", out);
   copyFileFromRoot("assets/pages/artist.js", out);
   copyFileFromRoot("assets/data/i18n.artist.json", out);
+  applyContentHashes(out);
 }
 
 function buildLostpain() {
@@ -126,6 +198,7 @@ function buildLostpain() {
     join(out, "robots.txt"),
     "User-agent: *\nAllow: /\nSitemap: https://postlain.com/lostpain/sitemap.xml\n"
   );
+  applyContentHashes(out);
 }
 
 function buildAbout() {
@@ -137,6 +210,7 @@ function buildAbout() {
   copyFileFromRoot("assets/pages/about.css", out);
   copyFileFromRoot("assets/pages/about.js", out);
   copyFileFromRoot("assets/data/i18n.about.json", out);
+  applyContentHashes(out);
 }
 
 function buildLegal(name) {
@@ -145,6 +219,7 @@ function buildLegal(name) {
   ensureDir(out);
   cpSync(join(root, `sites/${name}`), out, { recursive: true });
   for (const rel of CORE_ASSETS) copyFileFromRoot(rel, out);
+  applyContentHashes(out);
 }
 
 function buildFinance() {
