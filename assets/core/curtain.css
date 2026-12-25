@@ -15,7 +15,7 @@
   visibility: visible;
   pointer-events: auto;
   overflow: hidden;
-  transition: opacity 720ms var(--curtain-ease), visibility 720ms var(--curtain-ease);
+  transition: opacity 240ms var(--curtain-ease), visibility 240ms var(--curtain-ease);
   will-change: opacity;
 }
 
@@ -29,7 +29,7 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 420ms var(--curtain-ease);
+  transition: opacity 140ms var(--curtain-ease);
 }
 
 .pl-curtain__svg {
@@ -41,7 +41,7 @@
   user-select: none;
   opacity: 0;
   transform: none;
-  transition: opacity 2500ms var(--curtain-dissolve-ease);
+  transition: opacity 833ms var(--curtain-dissolve-ease);
   will-change: opacity;
 }
 
@@ -52,7 +52,7 @@
 
 /* Physical tungsten/neon bulb dropout ONLY on letter P after full word completes */
 #pl-curtain.is-p-flicker path[data-letter="P"] {
-  animation: pl-bulb-p-fault 1260ms linear 1 both;
+  animation: pl-bulb-p-fault 420ms linear 1 both;
 }
 
 @keyframes pl-bulb-p-fault {
@@ -74,7 +74,7 @@
 #pl-curtain.is-word-out .pl-curtain__svg {
   opacity: 0;
   transform: none;
-  transition: opacity 1600ms var(--curtain-dissolve-ease);
+  transition: opacity 533ms var(--curtain-dissolve-ease);
 }
 
 /* Multi-layer Vector Neon Tube following exact outline (GPU-only, 0% blur) */
@@ -109,11 +109,11 @@
 }
 
 #pl-curtain.is-shown .pl-curtain__neon-outer {
-  animation: pl-neon-breathe 3.2s ease-in-out infinite alternate;
+  animation: pl-neon-breathe 1.07s ease-in-out infinite alternate;
 }
 
 #pl-curtain.is-shown .pl-curtain__neon-mid {
-  animation: pl-neon-breathe 3.2s ease-in-out 0.28s infinite alternate;
+  animation: pl-neon-breathe 1.07s ease-in-out 0.09s infinite alternate;
 }
 
 @keyframes pl-neon-breathe {
@@ -132,7 +132,7 @@ html.is-scattering main,
 html.is-scattering footer,
 html.is-scattering .state-caption,
 html.is-scattering .vessel {
-  transition: opacity 380ms var(--curtain-ease), transform 460ms var(--curtain-ease);
+  transition: opacity 127ms var(--curtain-ease), transform 153ms var(--curtain-ease);
   opacity: 0 !important;
   transform: translate3d(0, -12px, 0) scale(0.988) !important;
 }
