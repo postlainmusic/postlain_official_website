@@ -1,12 +1,12 @@
 /* POSTLAIN — Global Curtain v9.7 (sessionStorage once-per-session + Hollywood Pure Dissolve) */
-const INITIAL_BLACK_PAUSE_MS = 667;
-const FILL_START_DELAY_MS = 533;
+const INITIAL_BLACK_PAUSE_MS = 2000;
+const FILL_START_DELAY_MS = 1600;
 const MIN_FILL_DURATION_MS = 2800;
-const PRE_FLICKER_HOLD_MS = 127;
-const FLICKER_DURATION_MS = 420;
-const POST_FLICKER_HOLD_MS = 267;
-const WORD_OUT_MS = 533;
-const FINAL_BLACK_BEAT_MS = 333;
+const PRE_FLICKER_HOLD_MS = 380;
+const FLICKER_DURATION_MS = 1260;
+const POST_FLICKER_HOLD_MS = 800;
+const WORD_OUT_MS = 1600;
+const FINAL_BLACK_BEAT_MS = 1000;
 const SESSION_KEY = 'pl_welcomed_v97';
 
 const WORDMARK_PATHS = `
