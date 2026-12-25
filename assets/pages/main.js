@@ -1,6 +1,6 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-31';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-31';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-31';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-32';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-32';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-32';
 
 /*
  * Persistent Vessel State Morph Engine (v9.0 — True Vector SVG Stroke-Draw + Offscreen Ambient + Single Unified rAF Ticker)
@@ -321,6 +321,6 @@ function initUnifiedTickerEngine() {
 
 initAmbient({ externalLoop: true });
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-31');
+initI18n('/assets/data/i18n.main.json?v=20261225-32');
 initPspInteraction();
 initUnifiedTickerEngine();
