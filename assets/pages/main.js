@@ -75,8 +75,20 @@ function initHeroLaserReveal() {
   const fillPaths = Array.from(svg.querySelectorAll('path[data-letter]'));
   if (!fillPaths.length) return;
 
+  // Hide fill immediately (before SVG/script paint) so only the border/laser traces first
+  svg.style.fillOpacity = '0';
+  fillPaths.forEach((p) => {
+    p.setAttribute('fill-opacity', '0');
+    p.style.fill = 'none';
+    p.style.fillOpacity = '0';
+  });
+
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    fillPaths.forEach((p) => { p.style.fillOpacity = '1'; });
+    svg.style.fillOpacity = '1';
+    fillPaths.forEach((p) => {
+      p.style.fill = '';
+      p.style.fillOpacity = '1';
+    });
     if (header) header.style.opacity = '1';
     if (ambient) ambient.style.opacity = '1';
     if (edgeProgress) edgeProgress.style.opacity = '1';
@@ -109,12 +121,13 @@ function initHeroLaserReveal() {
     const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 420;
     const beamLen = Math.max(len * 0.18, 34);
 
-    p.style.fillOpacity = '0';
     p.style.transition = 'fill-opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)';
 
     const trail = p.cloneNode(false);
     trail.removeAttribute('data-letter');
+    trail.removeAttribute('fill-opacity');
     trail.style.fill = 'none';
+    trail.style.fillOpacity = '0';
     trail.style.stroke = 'rgba(242, 239, 233, 0.34)';
     trail.style.strokeWidth = '1.2';
     trail.style.strokeLinecap = 'round';
@@ -126,7 +139,9 @@ function initHeroLaserReveal() {
 
     const beam = p.cloneNode(false);
     beam.removeAttribute('data-letter');
+    beam.removeAttribute('fill-opacity');
     beam.style.fill = 'none';
+    beam.style.fillOpacity = '0';
     beam.style.stroke = '#f2efe9';
     beam.style.strokeWidth = '2.5';
     beam.style.strokeLinecap = 'round';
@@ -157,7 +172,10 @@ function initHeroLaserReveal() {
     const totalTraceMs = (fillPaths.length - 1) * STAGGER_MS + TRACE_MS;
 
     setTimeout(() => {
+      svg.style.transition = 'fill-opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)';
+      svg.style.fillOpacity = '1';
       fillPaths.forEach((p) => {
+        p.style.fill = '#f2efe9';
         p.style.fillOpacity = '1';
         p.__trail.style.opacity = '0';
         p.__beam.style.opacity = '0';
