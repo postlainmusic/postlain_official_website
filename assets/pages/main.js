@@ -1,10 +1,10 @@
-import { initCurtain } from '/assets/core/curtain.js?v=20261225-9';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-9';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-9';
+import { initCurtain } from '/assets/core/curtain.js?v=20261225-10';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-10';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-10';
 
 /*
- * Strictly non-overlapping scroll windows with a 0.02 black breathing gap
- * between every scene so text NEVER collides during transitions.
+ * Strictly non-overlapping scroll windows with a 0.02 breathing gap
+ * between every scene so text never collides during transitions.
  */
 const SCENES = [
   { id: 'scene-opening', start: 0.00, peakIn: 0.00, peakOut: 0.12, end: 0.18, tint: [168, 186, 224] },
@@ -118,5 +118,5 @@ function initContinuousCinema() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-9');
+initI18n('/assets/data/i18n.main.json?v=20261225-10');
 initContinuousCinema();

@@ -1,4 +1,4 @@
-/* POSTLAIN — Main v5.1 (Non-overlapping Continuous Cinema, Refined Typo & Distinct Act Rhythms) */
+/* POSTLAIN — Main v5.2 (Unified Void + Visible Flowing Gradient + Zero Raw Labels) */
 :root {
   --bg-void: #080808;
   --ink-light: #f2efe9;
@@ -95,12 +95,13 @@ body.main-body {
 }
 
 /* =========================================================
-   THE CONTINUOUS SCROLL RUNWAY (One unified #080808 canvas)
+   THE CONTINUOUS SCROLL RUNWAY — TRANSPARENT so #ambient-field shows cleanly
    ========================================================= */
 .cinema-runway {
   position: relative;
   height: 520svh;
-  background: #080808;
+  background: transparent;
+  z-index: 10;
 }
 
 .cinema-stage {
@@ -111,7 +112,7 @@ body.main-body {
   overflow: hidden;
   display: grid;
   place-items: center;
-  isolation: isolate;
+  background: transparent;
 }
 
 /* Shared scene layer — strictly non-overlapping fade windows */
@@ -149,7 +150,7 @@ body.main-body {
   letter-spacing: -0.05em;
   line-height: 1.04;
   color: var(--ink-light);
-  text-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 20px 60px rgba(0, 0, 0, 0.72);
 }
 
 .hero-line {
@@ -162,27 +163,7 @@ body.main-body {
   color: rgba(242, 239, 233, 0.84);
 }
 
-.hero-cue {
-  position: absolute;
-  bottom: 34px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.24em;
-  color: rgba(242, 239, 233, 0.44);
-}
-
 /* ---- SHARED TYPOGRAPHY & CLEAN LINKS ---- */
-.scene-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.24em;
-  color: rgba(242, 239, 233, 0.5);
-  margin-bottom: 16px;
-}
-
 .scene-heading {
   font-family: var(--font-display);
   font-size: clamp(1.95rem, 5.2vw, 4.4rem);
@@ -197,11 +178,10 @@ body.main-body {
   max-width: 38ch;
   font-size: clamp(0.98rem, 1.65vw, 1.14rem);
   line-height: 1.66;
-  color: rgba(242, 239, 233, 0.74);
+  color: rgba(242, 239, 233, 0.76);
   margin-bottom: 26px;
 }
 
-/* Crisp, tight-hugging portal link (no awkward stretched underline or forced italic) */
 .inline-portal {
   display: inline-flex;
   align-items: center;
@@ -259,7 +239,7 @@ body.main-body {
   text-align: right;
 }
 
-/* ---- SCENE 2: TOOLS (Centered symmetric Console / Personal pair, matched Montserrat) ---- */
+/* ---- SCENE 2: TOOLS (Centered symmetric Console / Personal pair) ---- */
 .scene-tools {
   align-items: center;
   text-align: center;
@@ -270,7 +250,7 @@ body.main-body {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin: 8px 0 24px;
+  margin: 0 0 24px;
 }
 
 .mode-word {
@@ -291,7 +271,7 @@ body.main-body {
   margin-inline: auto;
 }
 
-/* ---- SCENE 3: LOSTPAIN (Oversized bare tabular numerals, crisp hierarchy) ---- */
+/* ---- SCENE 3: LOSTPAIN (Oversized bare tabular numerals) ---- */
 .scene-ledger {
   align-items: center;
   text-align: center;
@@ -303,7 +283,7 @@ body.main-body {
   gap: clamp(20px, 5vw, 56px);
   width: 100%;
   max-width: 780px;
-  margin: 12px 0 32px;
+  margin: 0 0 32px;
 }
 
 .ratio-num {
@@ -353,7 +333,7 @@ body.main-body {
   margin-bottom: 28px;
 }
 
-/* Subtle bottom legal line */
+/* Subtle bottom legal line — transparent so void + gradient stay continuous */
 .void-footer {
   position: relative;
   z-index: 10;
@@ -361,7 +341,7 @@ body.main-body {
   align-items: center;
   justify-content: space-between;
   padding: 28px var(--gutter) 36px;
-  background: #080808;
+  background: transparent;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.16em;
