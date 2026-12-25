@@ -1,29 +1,26 @@
 /**
- * POSTLAIN — Global Curtain Engine (Continuous Welcome & Exit Choreography)
+ * POSTLAIN — Global Curtain Engine (Welcome & Change Choreography — Step 1 Fix)
  *
- * Welcome:
- *   1. Pure black screen for 2s
- *   2. Show ONLY "POSTLAIN" for 5–10s (minimum 5s, waits for page load up to 10s)
- *   3. Fade "POSTLAIN" out (~1.1s)
- *   4. Brief pause (~0.7s)
- *   5. Fade out black curtain & assemble page elements
- *   6. Dispatch 'postlain:ambient:start' (ambient waits 2s then fades in ribbons)
+ * WELCOME:
+ *   1. Pure black screen (#080808) for 2000ms.
+ *   2. Show ONLY "POSTLAIN" for 5000ms (or up to 10000ms while page loads).
+ *   3. Fade out "POSTLAIN", pause ~800ms in pure black.
+ *   4. Elements assemble onto the page; after 2000ms, flowing Apple-style gradient fades in (~2.8s).
  *
- * Exit (Change):
- *   1. Elements fly out in random vectors
- *   2. Dispatch 'postlain:ambient:fadeout' (ribbons slowly fade over 3s to pure black)
- *   3. Wait 2s on pure black screen
- *   4. Navigate to destination (where Welcome begins fresh)
+ * CHANGE (navigating to another page):
+ *   1. Elements scatter outward along random vectors (x/y/rotate).
+ *   2. Simultaneously, flowing gradient fades out slowly over ~3000ms.
+ *   3. Pure black screen (#080808) holds for 2000ms.
+ *   4. Navigate to destination URL -> destination page begins Welcome sequence again.
  */
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const BLACK_START_MS = 2000;
-const WELCOME_MIN_MS = 5000;
-const WELCOME_MAX_MS = 10000;
-const MARK_FADE_MS = 1100;
-const POST_MARK_PAUSE_MS = 700;
-const EXIT_SCATTER_AND_FADE_MS = 3000;
-const EXIT_BLACK_HOLD_MS = 2000;
-const SESSION_KEY = 'postlain_curtain';
+const BLACK_PAUSE_MS = REDUCED ? 200 : 2000;
+const WELCOME_MIN_MS = REDUCED ? 300 : 5000;
+const WELCOME_MAX_MS = REDUCED ? 600 : 10000;
+const POST_WORDMARK_GAP_MS = REDUCED ? 150 : 800;
+const GRADIENT_DELAY_MS = REDUCED ? 100 : 2000;
+const EXIT_SCATTER_MS = REDUCED ? 200 : 950;
+const EXIT_GRADIENT_FADE_MS = REDUCED ? 250 : 3000;
 
 let state = 'IDLE';
 let overlay = null;
@@ -38,33 +35,26 @@ function ensureOverlay() {
   return overlay;
 }
 
-function assignEnterDelays() {
-  document.querySelectorAll('[data-vec]').forEach((node, idx) => {
-    node.style.setProperty('--vec-delay', `${Math.min(idx * 55, 420)}ms`);
-  });
-}
-
-function assignRandomExitVectors() {
-  document.querySelectorAll('[data-vec]').forEach((node) => {
-    const rx = (Math.random() - 0.5) * 260;
-    const ry = (Math.random() - 0.5) * 220;
-    const rr = (Math.random() - 0.5) * 14;
-    const rd = Math.random() * 260;
-    node.style.setProperty('--rand-x', `${rx.toFixed(1)}px`);
-    node.style.setProperty('--rand-y', `${ry.toFixed(1)}px`);
-    node.style.setProperty('--rand-r', `${rr.toFixed(2)}deg`);
-    node.style.setProperty('--rand-d', `${rd.toFixed(0)}ms`);
-  });
-}
-
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function waitForLoad() {
+function waitForWindowLoad() {
   if (document.readyState === 'complete') return Promise.resolve();
-  return new Promise((resolve) => {
-    window.addEventListener('load', resolve, { once: true });
+  return new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+}
+
+function assignRandomVectors() {
+  document.querySelectorAll('[data-vec]').forEach((node, idx) => {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 56 + Math.random() * 88;
+    const rx = Math.cos(angle) * dist;
+    const ry = Math.sin(angle) * dist;
+    const rot = (Math.random() - 0.5) * 8;
+    node.style.setProperty('--rand-x', `${rx.toFixed(1)}px`);
+    node.style.setProperty('--rand-y', `${ry.toFixed(1)}px`);
+    node.style.setProperty('--rand-r', `${rot.toFixed(2)}deg`);
+    node.style.setProperty('--vec-delay', `${Math.min(idx * 45, 320)}ms`);
   });
 }
 
@@ -77,17 +67,9 @@ function isPostlainUrl(href) {
   }
 }
 
-export async function enterPage() {
+export async function runWelcome() {
   const el = ensureOverlay();
-  assignEnterDelays();
-
-  if (REDUCED) {
-    document.documentElement.classList.remove('is-entering');
-    el.classList.remove('is-active', 'is-mark-visible');
-    window.dispatchEvent(new CustomEvent('postlain:ambient:start'));
-    state = 'IDLE';
-    return;
-  }
+  assignRandomVectors();
 
   state = 'WELCOME';
   document.documentElement.classList.add('is-entering');
@@ -95,78 +77,63 @@ export async function enterPage() {
   el.classList.remove('is-mark-visible');
 
   // 1. Pure black screen for 2s
-  await wait(BLACK_START_MS);
+  await wait(BLACK_PAUSE_MS);
 
-  // 2. Show ONLY "POSTLAIN" for 5–10s (depending on load speed, never shorter than 5s)
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => el.classList.add('is-mark-visible'));
-  });
-
+  // 2. Show ONLY POSTLAIN wordmark for 5-10s
+  el.classList.add('is-mark-visible');
   await Promise.race([
-    Promise.all([waitForLoad(), wait(WELCOME_MIN_MS)]),
+    Promise.all([waitForWindowLoad(), wait(WELCOME_MIN_MS)]),
     wait(WELCOME_MAX_MS),
   ]);
 
-  // 3. Fade POSTLAIN out smoothly
+  // 3. Fade out POSTLAIN wordmark, pause in pure black
   el.classList.remove('is-mark-visible');
-  await wait(MARK_FADE_MS);
+  await wait(POST_WORDMARK_GAP_MS + 350);
 
-  // 4. Brief pause on pure black
-  await wait(POST_MARK_PAUSE_MS);
-
-  // 5. Reveal page elements
+  // 4. Reveal page elements
   el.classList.remove('is-active');
   requestAnimationFrame(() => {
     document.documentElement.classList.remove('is-entering');
   });
 
-  // 6. Trigger ambient ribbons (ambient.js waits 2s before fading in)
-  window.dispatchEvent(new CustomEvent('postlain:ambient:start'));
-
-  await wait(900);
   state = 'IDLE';
+
+  // 5. After 2s on the page, fade in the Apple-style flowing gradient background
+  await wait(GRADIENT_DELAY_MS);
+  if (state === 'IDLE') {
+    window.dispatchEvent(new CustomEvent('postlain:gradient-in'));
+  }
 }
 
 export async function navigateWithCurtain(href) {
   if (state !== 'IDLE' || !href) return;
-  state = 'EXIT';
-
   const el = ensureOverlay();
+  assignRandomVectors();
 
-  if (REDUCED) {
-    window.location.href = href;
-    return;
-  }
+  state = 'CHANGE';
 
-  // 1. Elements fly out randomly
-  assignRandomExitVectors();
+  // 1. Elements scatter along random vectors + flowing gradient fades out over 3s
   document.documentElement.classList.add('is-scattering');
+  window.dispatchEvent(new CustomEvent('postlain:gradient-out'));
 
-  // 2. Ambient gradient ribbons slowly fade out over 3s to pure black
-  window.dispatchEvent(new CustomEvent('postlain:ambient:fadeout'));
-  await wait(EXIT_SCATTER_AND_FADE_MS);
+  await wait(EXIT_SCATTER_MS);
 
-  // 3. Lock pure black curtain and wait 2s
-  el.classList.remove('is-mark-visible');
+  // 2. Return to pure black screen while finishing the 3s gradient fade
   el.classList.add('is-active');
-  try {
-    sessionStorage.setItem(SESSION_KEY, '1');
-  } catch (_) {}
+  el.classList.remove('is-mark-visible');
+  await wait(Math.max(EXIT_GRADIENT_FADE_MS - EXIT_SCATTER_MS, 0));
 
-  await wait(EXIT_BLACK_HOLD_MS);
+  // 3. Hold pure black screen for 2s
+  await wait(BLACK_PAUSE_MS);
 
-  // 4. Navigate (new page begins Welcome sequence fresh)
+  // 4. Navigate to new page (which will run Welcome again)
   window.location.href = href;
 }
 
 export function initCurtain() {
   ensureOverlay();
 
-  try {
-    sessionStorage.removeItem(SESSION_KEY);
-  } catch (_) {}
-
-  enterPage();
+  runWelcome();
 
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[data-curtain-link]');
@@ -184,7 +151,7 @@ export function initCurtain() {
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
       document.documentElement.classList.remove('is-scattering');
-      enterPage();
+      runWelcome();
     }
   });
 }

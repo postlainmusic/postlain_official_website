@@ -1,10 +1,9 @@
-import { initCurtain } from '/assets/core/curtain.js?v=20261225-11';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-11';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-11';
+import { initCurtain } from '/assets/core/curtain.js?v=20261225-12';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-12';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-12';
 
 /*
- * Spatial Z-Axis Corridor (v6.0)
- * Scrolling moves the camera forward along the Z-axis past 5 distinct artifacts.
+ * Step 1: Guaranteed visible gradient + Welcome/Change sync.
  * Strictly non-overlapping visibility windows prevent text/element collision.
  */
 const ARTIFACTS = [
@@ -48,13 +47,10 @@ function initSpatialCorridor() {
     const p = currentP;
 
     root.style.setProperty('--scene-p', p.toFixed(4));
-    window.dispatchEvent(new CustomEvent('postlain:depth', { detail: { p } }));
 
-    // Warm paper glow blooms softly as user enters Archive threshold
     const paperGlow = smooth(clamp((p - 0.80) / 0.18, 0, 1));
     root.style.setProperty('--paper-glow', paperGlow.toFixed(3));
 
-    // Mechanical morph of the Launcher optical glass frame: 16:9 CONSOLE -> 9:16 PERSONAL
     if (opticalFrame) {
       const deckT = smooth(clamp((p - 0.45) / 0.12, 0, 1));
       const isNarrow = window.innerWidth <= 520;
@@ -71,7 +67,6 @@ function initSpatialCorridor() {
       }
     }
 
-    // Mechanical fill for LOSTPAIN 96% hairline
     const ledgerFill = smooth(clamp((p - 0.64) / 0.10, 0, 1));
     root.style.setProperty('--ledger-fill', ledgerFill.toFixed(3));
 
@@ -139,5 +134,5 @@ function initSpatialCorridor() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-11');
+initI18n('/assets/data/i18n.main.json?v=20261225-12');
 initSpatialCorridor();

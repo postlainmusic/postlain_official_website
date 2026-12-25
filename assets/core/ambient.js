@@ -1,14 +1,14 @@
 /**
- * POSTLAIN — Living Spatial Atmosphere (v6.0)
- * Replaces flat radial orbs with a smooth, multi-layer Apple-style flowing silk gradient mesh
- * + subtle depth dust particles drifting along the Z-axis as the user travels deeper into the space.
- * Synchronized with Curtain Engine:
- *   - Starts completely dark (#080808)
- *   - Fades in gently on 'postlain:gradient-in' (~2.8s)
- *   - Fades out slowly on 'postlain:gradient-out' (~3.0s)
- *   - Shifts color palette smoothly via 'postlain:tint'
+ * POSTLAIN — Living Apple-style Fluid Gradient Mesh Background (Step 1 Fix)
+ * Guaranteed visible:
+ * - Always renders on canvas#ambient-field at z-index: 0 above body#080808.
+ * - Starts invisible (opacity: 0) during Welcome pure black & wordmark phase.
+ * - Fades in smoothly over 2.8s on 'postlain:gradient-in' (with a safety fallback timer so it can NEVER stay stuck black).
+ * - Fades out slowly over 3.0s on 'postlain:gradient-out' when leaving for another page.
+ * - Single rAF loop, GPU-friendly, auto-pauses when tab is hidden.
  */
 export function initAmbient() {
+  if (document.getElementById('ambient-field')) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const canvas = document.createElement('canvas');
@@ -22,7 +22,7 @@ export function initAmbient() {
     pointerEvents: 'none',
     zIndex: '0',
     opacity: '0',
-    transition: 'opacity 3000ms cubic-bezier(0.16, 1, 0.3, 1)',
+    transition: 'opacity 2800ms cubic-bezier(0.16, 1, 0.3, 1)',
     willChange: 'opacity',
   });
   document.body.prepend(canvas);
@@ -30,30 +30,32 @@ export function initAmbient() {
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
-  // Multi-layered flowing aurora ribbons
   const ribbons = [
-    { x: 0.25, y: 0.28, r: 0.72, sx: 0.22, sy: 0.16, px: 0.0, py: 1.4, rgb: [160, 182, 224], a: 0.26 },
-    { x: 0.76, y: 0.42, r: 0.76, sx: 0.17, sy: 0.24, px: 2.3, py: 0.6, rgb: [192, 108, 102], a: 0.22 },
-    { x: 0.48, y: 0.76, r: 0.80, sx: 0.15, sy: 0.20, px: 4.1, py: 3.0, rgb: [128, 166, 162], a: 0.19 },
-    { x: 0.36, y: 0.56, r: 0.62, sx: 0.26, sy: 0.14, px: 1.1, py: 4.8, rgb: [218, 204, 182], a: 0.15 },
+    { x: 0.24, y: 0.30, r: 0.72, sx: 0.22, sy: 0.16, px: 0.0, py: 1.4, rgb: [160, 182, 224], a: 0.30 },
+    { x: 0.76, y: 0.40, r: 0.76, sx: 0.17, sy: 0.24, px: 2.3, py: 0.6, rgb: [192, 108, 102], a: 0.26 },
+    { x: 0.50, y: 0.76, r: 0.80, sx: 0.15, sy: 0.20, px: 4.1, py: 3.0, rgb: [128, 166, 162], a: 0.22 },
+    { x: 0.36, y: 0.54, r: 0.62, sx: 0.26, sy: 0.14, px: 1.1, py: 4.8, rgb: [218, 204, 182], a: 0.18 },
   ];
 
-  // Subtle 3D starfield / dust motes drifting toward the viewer with scroll depth
-  const PARTICLE_COUNT = reduced ? 0 : 42;
-  const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
-    x: (Math.random() - 0.5) * 2.2,
-    y: (Math.random() - 0.5) * 2.2,
-    z: Math.random(),
-    s: 0.6 + Math.random() * 1.4,
-    a: 0.12 + Math.random() * 0.26,
-  }));
-
   const targetTint = [160, 182, 224];
-  let scrollDepth = 0;
-  let lastDepth = 0;
   let rafId = null;
   let running = true;
   let t = 0;
+  let isLeaving = false;
+  let gradientShown = false;
+
+  function showGradient() {
+    if (isLeaving) return;
+    gradientShown = true;
+    canvas.style.transition = 'opacity 2800ms cubic-bezier(0.16, 1, 0.3, 1)';
+    canvas.style.opacity = '1';
+  }
+
+  function hideGradient() {
+    isLeaving = true;
+    canvas.style.transition = 'opacity 3000ms cubic-bezier(0.4, 0, 0.2, 1)';
+    canvas.style.opacity = '0';
+  }
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
@@ -66,17 +68,13 @@ export function initAmbient() {
     if (!running) return;
     t += reduced ? 0 : 0.006;
 
-    const deltaZ = (scrollDepth - lastDepth) * 1.8;
-    lastDepth += (scrollDepth - lastDepth) * 0.08;
-
     const w = window.innerWidth;
     const h = window.innerHeight;
     const base = Math.max(w, h);
 
     ctx.clearRect(0, 0, w, h);
-
-    // 1. Flowing silk gradient field
     ctx.globalCompositeOperation = 'screen';
+
     for (let c = 0; c < 3; c++) {
       ribbons[0].rgb[c] += (targetTint[c] - ribbons[0].rgb[c]) * 0.032;
     }
@@ -92,34 +90,14 @@ export function initAmbient() {
 
       const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
       grad.addColorStop(0, `rgba(${rr}, ${gg}, ${bb}, ${o.a})`);
-      grad.addColorStop(0.48, `rgba(${rr}, ${gg}, ${bb}, ${(o.a * 0.36).toFixed(3)})`);
+      grad.addColorStop(0.5, `rgba(${rr}, ${gg}, ${bb}, ${(o.a * 0.36).toFixed(3)})`);
       grad.addColorStop(1, 'rgba(8, 8, 8, 0)');
 
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
     }
 
-    // 2. Subtle Z-axis dust particles giving real spatial depth
     ctx.globalCompositeOperation = 'source-over';
-    for (const pt of particles) {
-      pt.z -= 0.0005 + Math.abs(deltaZ) * 0.04;
-      if (pt.z <= 0.02) {
-        pt.z = 1;
-        pt.x = (Math.random() - 0.5) * 2.2;
-        pt.y = (Math.random() - 0.5) * 2.2;
-      }
-      const px = (pt.x / pt.z) * (w * 0.38) + w * 0.5;
-      const py = (pt.y / pt.z) * (h * 0.38) + h * 0.5;
-      if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
-
-      const alpha = pt.a * (1 - pt.z * 0.72);
-      const radius = pt.s * (1.2 - pt.z * 0.65);
-      ctx.fillStyle = `rgba(242, 239, 233, ${alpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(px, py, Math.max(radius, 0.4), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
     if (!reduced) {
       rafId = requestAnimationFrame(renderFrame);
     }
@@ -128,15 +106,8 @@ export function initAmbient() {
   resize();
   renderFrame();
 
-  window.addEventListener('postlain:gradient-in', () => {
-    canvas.style.transition = 'opacity 2800ms cubic-bezier(0.16, 1, 0.3, 1)';
-    canvas.style.opacity = '1';
-  });
-
-  window.addEventListener('postlain:gradient-out', () => {
-    canvas.style.transition = 'opacity 3000ms cubic-bezier(0.4, 0, 0.2, 1)';
-    canvas.style.opacity = '0';
-  });
+  window.addEventListener('postlain:gradient-in', showGradient);
+  window.addEventListener('postlain:gradient-out', hideGradient);
 
   window.addEventListener('postlain:tint', (e) => {
     const rgb = e.detail?.rgb;
@@ -147,11 +118,13 @@ export function initAmbient() {
     }
   });
 
-  window.addEventListener('postlain:depth', (e) => {
-    if (typeof e.detail?.p === 'number') {
-      scrollDepth = e.detail.p;
+  // Safety fallback: even if a browser drops the custom event or throttles timers,
+  // never leave the user stuck on a dead black screen past Welcome max (15s).
+  setTimeout(() => {
+    if (!gradientShown && !isLeaving) {
+      showGradient();
     }
-  });
+  }, 15000);
 
   window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('visibilitychange', () => {
