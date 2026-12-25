@@ -3,15 +3,15 @@ import { initAmbient } from '/assets/core/ambient.js?v=20261225-8';
 import { initI18n } from '/assets/core/i18n.js?v=20261225-8';
 
 /*
- * Continuous single-canvas scroll-scrubbed choreography (no P emblem).
- * Background gradient ribbons live on #ambient-field and shift tint smoothly per scene.
+ * Continuous single-canvas scroll-scrubbed choreography.
+ * Pure black void -> flowing Apple-like gradient ribbons -> smooth scroll scenes.
  */
 const SCENES = [
-  { id: 'scene-opening', start: 0.0,  peakIn: 0.0,  peakOut: 0.14, end: 0.24, tint: [168, 186, 224] },
-  { id: 'scene-music',   start: 0.18, peakIn: 0.28, peakOut: 0.40, end: 0.50, tint: [196, 102, 92]  },
-  { id: 'scene-tools',   start: 0.44, peakIn: 0.54, peakOut: 0.64, end: 0.74, tint: [132, 168, 214] },
-  { id: 'scene-ledger',  start: 0.68, peakIn: 0.77, peakOut: 0.85, end: 0.92, tint: [214, 208, 194] },
-  { id: 'scene-archive', start: 0.86, peakIn: 0.94, peakOut: 1.0,  end: 1.05, tint: [222, 218, 208] },
+  { id: 'scene-opening', start: 0.0,  peakIn: 0.0,  peakOut: 0.14, end: 0.24, tint: [164, 192, 224] },
+  { id: 'scene-music',   start: 0.18, peakIn: 0.28, peakOut: 0.40, end: 0.50, tint: [204, 88, 108]  },
+  { id: 'scene-tools',   start: 0.44, peakIn: 0.54, peakOut: 0.64, end: 0.74, tint: [122, 168, 228] },
+  { id: 'scene-ledger',  start: 0.68, peakIn: 0.77, peakOut: 0.85, end: 0.92, tint: [188, 182, 224] },
+  { id: 'scene-archive', start: 0.86, peakIn: 0.94, peakOut: 1.0,  end: 1.05, tint: [216, 192, 160] },
 ];
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);

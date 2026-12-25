@@ -1,14 +1,17 @@
-/* POSTLAIN — Global Curtain Transition Engine (Welcome & Change) */
+/* POSTLAIN — Global Curtain Transition Engine (Welcome + Exit Sequences)
+ * Pure black void -> POSTLAIN only -> pause -> elements assemble -> ambient ribbons.
+ * Exit: random scatter -> 3s ambient fade to black -> 2s pure black -> navigate.
+ */
 .curtain-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--z-curtain);
-  background: #080808;
+  z-index: var(--z-curtain, 100);
+  background: #000000;
   display: grid;
   place-items: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 720ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 700ms var(--ease-out-expo);
 }
 
 .curtain-overlay.is-active {
@@ -19,29 +22,32 @@
 .curtain-mark {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.05rem, 2.6vw, 1.45rem);
-  letter-spacing: 0.42em;
-  padding-left: 0.42em;
+  font-size: clamp(1.1rem, 2.8vw, 1.55rem);
+  letter-spacing: 0.44em;
+  padding-left: 0.44em;
   text-transform: uppercase;
   color: #f2efe9;
   opacity: 0;
   transform: translate3d(0, 6px, 0);
   transition:
-    opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 1100ms var(--ease-out-expo),
+    transform 1200ms var(--ease-out-expo),
+    letter-spacing 1400ms var(--ease-out-expo);
 }
 
 .curtain-overlay.is-mark-visible .curtain-mark {
   opacity: 1;
+  letter-spacing: 0.36em;
+  padding-left: 0.36em;
   transform: translate3d(0, 0, 0);
 }
 
-/* Random-vector Scatter & Assemble for page elements */
+/* Spatial Scatter & Assemble vectors */
 [data-vec] {
   will-change: transform, opacity;
   transition:
-    transform 820ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform 920ms var(--ease-out-expo),
+    opacity 720ms var(--ease-out-expo);
   transition-delay: var(--vec-delay, 0ms);
 }
 
@@ -52,34 +58,19 @@ html.is-entering [data-vec] {
 
 html.is-scattering [data-vec] {
   opacity: 0;
-  transform: translate3d(var(--rand-x, 0px), var(--rand-y, -48px), 0) rotate(var(--rand-r, 0deg));
+  transform: translate3d(var(--rand-x, 0px), var(--rand-y, -48px), 0) rotate(var(--rand-r, 0deg)) scale(0.96);
   transition:
-    transform 900ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 720ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Scroll-triggered reveal fallback for non-runway pages */
-[data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0);
-  transition:
-    opacity 760ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 840ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+    transform 1150ms var(--ease-out-expo),
+    opacity 900ms var(--ease-out-expo);
+  transition-delay: var(--rand-d, 0ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-vec],
-  [data-reveal] {
+  [data-vec] {
     transform: none !important;
     transition: opacity 220ms ease !important;
   }
-  .curtain-overlay,
-  .curtain-mark {
-    transition: opacity 220ms ease !important;
+  .curtain-overlay {
+    transition: opacity 220ms ease;
   }
 }

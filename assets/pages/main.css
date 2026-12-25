@@ -1,22 +1,21 @@
-/* POSTLAIN — Main v5.0 (Continuous Single-Canvas Scroll-Scrubbed Choreography)
- * Zero boxed cards. Zero boxed buttons. One shared void (#080808) from Curtain -> Opening -> Scroll -> Next Scene.
+/* POSTLAIN — Main v6.0 (Pure Black Void -> Flowing Apple Gradient Ribbons -> Continuous Scroll)
+ * Zero P emblem in background. Zero cards. Zero boxed buttons.
  */
 :root {
-  --bg-void: #080808;
+  --bg-void: #000000;
   --ink-light: #f2efe9;
   --ink-muted: rgba(242, 239, 233, 0.56);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --scene-p: 0; /* 0.00 -> 1.00 continuous scroll progress */
+  --scene-p: 0;
 }
 
 html,
 body.main-body {
-  background: #080808 !important;
+  background: #000000 !important;
   color: var(--ink-light);
   overflow-x: clip;
 }
 
-/* Header: weightless floating hairline, NO opaque box cutting the canvas */
 .main-header {
   position: fixed;
   top: 0;
@@ -44,16 +43,9 @@ body.main-body {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.24em;
-  color: rgba(242, 239, 233, 0.88);
+  color: rgba(242, 239, 233, 0.9);
 }
 
-.header-brand img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
-/* Frameless language switch */
 .main-body .lang-switch {
   border: 0;
   padding: 0;
@@ -82,7 +74,6 @@ body.main-body {
   background: var(--ink-light);
 }
 
-/* Continuous hairline progress at very top edge */
 .edge-progress {
   position: fixed;
   top: 0;
@@ -96,13 +87,11 @@ body.main-body {
   pointer-events: none;
 }
 
-/* =========================================================
-   THE CONTINUOUS SCROLL RUNWAY (One unified 460svh canvas)
-   ========================================================= */
+/* Continuous scroll runway on pure transparent void so ambient ribbons shine through */
 .cinema-runway {
   position: relative;
   height: 460svh;
-  background: #080808;
+  background: transparent;
 }
 
 .cinema-stage {
@@ -116,23 +105,6 @@ body.main-body {
   isolation: isolate;
 }
 
-/* Shared living emblem anchored inside the void behind all acts */
-.void-emblem {
-  position: absolute;
-  z-index: 1;
-  width: min(68vw, 460px);
-  height: auto;
-  pointer-events: none;
-  opacity: var(--emblem-o, 0.24);
-  transform:
-    translate3d(var(--emblem-x, 0px), var(--emblem-y, 0px), 0)
-    scale(var(--emblem-s, 1))
-    rotate(var(--emblem-r, 0deg));
-  filter: drop-shadow(0 30px 90px rgba(0, 0, 0, 0.9)) contrast(1.08);
-  will-change: transform, opacity;
-}
-
-/* Shared scene layer — every act morphs inside the SAME viewport */
 .scene-layer {
   position: absolute;
   inset: 0;
@@ -154,7 +126,6 @@ body.main-body {
   pointer-events: auto;
 }
 
-/* ---- SCENE 0: OPENING ---- */
 .scene-opening {
   align-items: center;
   text-align: center;
@@ -177,7 +148,7 @@ body.main-body {
   font-style: italic;
   font-size: clamp(1.35rem, 3vw, 2.1rem);
   line-height: 1.35;
-  color: rgba(242, 239, 233, 0.82);
+  color: rgba(242, 239, 233, 0.84);
 }
 
 .hero-cue {
@@ -188,15 +159,14 @@ body.main-body {
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.24em;
-  color: rgba(242, 239, 233, 0.42);
+  color: rgba(242, 239, 233, 0.45);
 }
 
-/* ---- TYPOGRAPHIC LINKS (Zero buttons, zero cards) ---- */
 .scene-eyebrow {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.24em;
-  color: rgba(242, 239, 233, 0.5);
+  color: rgba(242, 239, 233, 0.56);
   margin-bottom: 18px;
 }
 
@@ -214,7 +184,7 @@ body.main-body {
   max-width: 40ch;
   font-size: clamp(1rem, 1.8vw, 1.2rem);
   line-height: 1.62;
-  color: rgba(242, 239, 233, 0.72);
+  color: rgba(242, 239, 233, 0.78);
   margin-bottom: 28px;
 }
 
@@ -239,7 +209,6 @@ body.main-body {
   }
 }
 
-/* ---- SCENE 1: MUSIC (Full-bleed floating sleeve morph, no box) ---- */
 .scene-music {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
@@ -253,7 +222,7 @@ body.main-body {
   justify-self: end;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 36px 100px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 36px 100px rgba(0, 0, 0, 0.8);
   transform: translate3d(0, var(--sleeve-y, 0px), 0) scale(var(--sleeve-s, 1));
   will-change: transform;
 }
@@ -270,11 +239,10 @@ body.main-body {
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.16em;
-  color: rgba(242, 239, 233, 0.48);
+  color: rgba(242, 239, 233, 0.52);
   text-align: right;
 }
 
-/* ---- SCENE 2: TOOLS (Pure kinetic typography, Console <-> Personal) ---- */
 .scene-tools {
   align-items: flex-start;
 }
@@ -297,13 +265,12 @@ body.main-body {
 }
 
 .mode-word--muted {
-  color: rgba(242, 239, 233, 0.34);
+  color: rgba(242, 239, 233, 0.4);
   font-family: var(--font-editorial);
   font-style: italic;
   font-weight: 400;
 }
 
-/* ---- SCENE 3: LOSTPAIN (Oversized bare tabular numerals) ---- */
 .scene-ledger {
   align-items: flex-start;
 }
@@ -332,10 +299,9 @@ body.main-body {
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(242, 239, 233, 0.48);
+  color: rgba(242, 239, 233, 0.52);
 }
 
-/* ---- SCENE 4: ARCHIVE (Final quiet dissolve to /about/) ---- */
 .scene-archive {
   align-items: center;
   text-align: center;
@@ -355,11 +321,10 @@ body.main-body {
   max-width: 36ch;
   font-size: 1rem;
   line-height: 1.62;
-  color: rgba(242, 239, 233, 0.65);
+  color: rgba(242, 239, 233, 0.72);
   margin-bottom: 28px;
 }
 
-/* Subtle bottom legal line (no footer box) */
 .void-footer {
   position: relative;
   z-index: 10;
@@ -367,11 +332,11 @@ body.main-body {
   align-items: center;
   justify-content: space-between;
   padding: 28px var(--gutter) 36px;
-  background: #080808;
+  background: transparent;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.16em;
-  color: rgba(242, 239, 233, 0.36);
+  color: rgba(242, 239, 233, 0.42);
 }
 
 .void-footer__links {
@@ -379,9 +344,6 @@ body.main-body {
   gap: 20px;
 }
 
-/* =========================================================
-   MOBILE (<= 760px)
-   ========================================================= */
 @media (max-width: 760px) {
   .scene-music {
     grid-template-columns: 1fr;
