@@ -1,139 +1,100 @@
 /**
  * POSTLAIN — VI / EN Transcreation Engine (no reload)
- * Fixes flat dot-key lookup + persists lang across *.postlain.com links via ?lang=
+ * Fixes flat dot-key lookup + persists lang across postlain.com subpaths via ?lang=
  */
 const STORAGE_KEY = 'postlain_lang';
 const SUPPORTED = ['vi', 'en'];
 
-let currentLang = 'vi';
-let dictionary = { vi: {}, en: {} };
-
-export function detectLang() {
+function getInitialLang() {
   const params = new URLSearchParams(window.location.search);
-  const queryLang = params.get('lang');
-  if (SUPPORTED.includes(queryLang)) return queryLang;
-
+  const q = params.get('lang');
+  if (q && SUPPORTED.includes(q.toLowerCase())) {
+    return q.toLowerCase();
+  }
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (SUPPORTED.includes(saved)) return saved;
-  } catch (_) {}
-
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved && SUPPORTED.includes(saved)) return saved;
+  } catch {}
   return 'vi';
 }
 
-export function getLang() {
-  return currentLang;
+function getByPath(obj, key) {
+  if (!obj || !key) return undefined;
+  if (Object.prototype.hasOwnProperty.call(obj, key)) return obj[key];
+  return key.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
 }
 
-function resolveKey(obj, path) {
-  if (!obj || !path) return undefined;
-  if (Object.prototype.hasOwnProperty.call(obj, path)) {
-    return obj[path];
-  }
-  return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
+function applyDict(dict) {
+  if (!dict) return;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    const val = getByPath(dict, key);
+    if (typeof val === 'string') el.textContent = val;
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-html');
+    const val = getByPath(dict, key);
+    if (typeof val === 'string') el.innerHTML = val;
+  });
 }
 
-function syncCrossDomainLinks(lang) {
-  document.querySelectorAll('a[data-curtain-link]').forEach((a) => {
-    const raw = a.getAttribute('data-base-href') || a.getAttribute('href');
-    if (!raw || raw.startsWith('#')) return;
-    if (!a.getAttribute('data-base-href')) {
-      a.setAttribute('data-base-href', raw);
-    }
+function syncToggleUI(lang) {
+  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+    btn.setAttribute('data-lang', lang);
+    btn.setAttribute('aria-pressed', String(lang === 'en'));
+  });
+}
+
+function syncLinksLang(lang) {
+  document.querySelectorAll('a[href]').forEach((a) => {
+    const raw = a.getAttribute('href');
+    if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:')) return;
     try {
       const url = new URL(raw, window.location.origin);
-      if (url.hostname === window.location.hostname || /(^|\.)postlain\.com$/i.test(url.hostname)) {
-        if (lang === 'en') {
-          url.searchParams.set('lang', 'en');
-        } else {
-          url.searchParams.delete('lang');
-        }
-        const isRelative = !/^https?:\/\//i.test(raw);
-        a.setAttribute('href', isRelative ? url.pathname + url.search + url.hash : url.toString());
-      }
-    } catch (_) {}
+      if (url.origin !== window.location.origin) return;
+      url.searchParams.set('lang', lang);
+      const next = url.pathname + url.search + url.hash;
+      a.setAttribute('href', next);
+    } catch {}
   });
 }
 
-export function applyLang(lang, { animate = true } = {}) {
-  if (!SUPPORTED.includes(lang)) return;
-  currentLang = lang;
-  document.documentElement.lang = lang;
+export async function initI18n(dictUrl) {
+  let lang = getInitialLang();
+  document.documentElement.setAttribute('lang', lang);
+  syncToggleUI(lang);
 
-  try {
-    localStorage.setItem(STORAGE_KEY, lang);
-  } catch (_) {}
+  let data = null;
+  if (dictUrl) {
+    try {
+      const res = await fetch(dictUrl, { cache: 'no-cache' });
+      if (res.ok) data = await res.json();
+    } catch {}
+  }
 
-  const pack = dictionary[lang] || {};
-  const nodes = document.querySelectorAll('[data-i18n]');
-
-  const updateDom = () => {
-    if (pack._title) document.title = pack._title;
-
-    nodes.forEach((el) => {
-      const key = el.getAttribute('data-i18n');
-      const val = resolveKey(pack, key);
-      if (typeof val === 'string') {
-        el.textContent = val;
-      }
-    });
-
-    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
-      const key = el.getAttribute('data-i18n-aria');
-      const val = resolveKey(pack, key);
-      if (typeof val === 'string') {
-        el.setAttribute('aria-label', val);
-      }
-    });
-
-    document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
-      btn.setAttribute('data-lang', lang);
-      btn.setAttribute('aria-pressed', String(lang === 'en'));
-    });
-
-    syncCrossDomainLinks(lang);
+  const setLang = (nextLang) => {
+    if (!SUPPORTED.includes(nextLang)) return;
+    lang = nextLang;
+    document.documentElement.setAttribute('lang', lang);
+    try { window.localStorage.setItem(STORAGE_KEY, lang); } catch {}
+    syncToggleUI(lang);
+    syncLinksLang(lang);
+    if (data && data[lang]) applyDict(data[lang]);
+    window.dispatchEvent(new CustomEvent('postlain:lang', { detail: { lang } }));
   };
 
-  if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    updateDom();
-    return;
-  }
+  if (data && data[lang]) applyDict(data[lang]);
+  syncLinksLang(lang);
 
-  nodes.forEach((el) => {
-    el.style.transition = 'opacity 180ms var(--ease-out-expo), transform 220ms var(--ease-out-expo)';
-    el.style.opacity = '0';
-    el.style.transform = 'translate3d(0, 6px, 0)';
+  document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setLang(lang === 'vi' ? 'en' : 'vi');
+    });
   });
 
-  setTimeout(() => {
-    updateDom();
-    requestAnimationFrame(() => {
-      nodes.forEach((el) => {
-        el.style.opacity = '1';
-        el.style.transform = 'translate3d(0, 0, 0)';
-      });
-    });
-  }, 150);
-}
-
-export async function initI18n(dataUrl) {
-  currentLang = detectLang();
-  if (dataUrl) {
-    try {
-      const res = await fetch(dataUrl, { credentials: 'same-origin' });
-      if (res.ok) {
-        dictionary = await res.json();
-      }
-    } catch (_) {}
-  }
-
-  applyLang(currentLang, { animate: false });
-
-  document.addEventListener('click', (event) => {
-    const toggle = event.target.closest('[data-lang-toggle]');
-    if (!toggle) return;
-    const next = currentLang === 'vi' ? 'en' : 'vi';
-    applyLang(next, { animate: true });
-    window.dispatchEvent(new CustomEvent('postlain:langchange', { detail: { lang: next } }));
+  window.addEventListener('postlain:route', () => {
+    if (data && data[lang]) applyDict(data[lang]);
+    syncLinksLang(lang);
+    syncToggleUI(lang);
   });
 }

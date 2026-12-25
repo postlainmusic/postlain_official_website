@@ -1,7 +1,7 @@
-/* POSTLAIN — Soft Crossfade Router v2 (4-route asset swap, style cleanup, body sync, download-safe) */
+/* POSTLAIN — Soft Crossfade Router v3 (4-route asset swap, style cleanup, body sync, postlain:route re-init, download-safe) */
 const FADE_OUT_MS = 200;
 const FADE_IN_MS = 340;
-const ASSET_VER = '20261225-43';
+const ASSET_VER = '20261225-45';
 const SKIP_EXT_RE = /\.(apk|zip|pdf|exe|dmg|iso|sha256|json)(\?.*)?$/i;
 
 const PAGE_BUNDLES = {
@@ -52,12 +52,12 @@ function syncBodyAttributes(doc) {
   if (!nextBody) return;
   document.body.className = nextBody.className || '';
   for (const attr of Array.from(document.body.attributes)) {
-    if (attr.name.startsWith('data-page')) {
+    if (attr.name.startsWith('data-page') || attr.name.startsWith('data-route')) {
       document.body.removeAttribute(attr.name);
     }
   }
   for (const attr of Array.from(nextBody.attributes)) {
-    if (attr.name.startsWith('data-page')) {
+    if (attr.name.startsWith('data-page') || attr.name.startsWith('data-route')) {
       document.body.setAttribute(attr.name, attr.value);
     }
   }
@@ -71,7 +71,7 @@ async function runPageScript(bundle) {
     if (typeof mod.initPage === 'function') mod.initPage();
     else if (typeof mod.default === 'function') mod.default();
   } catch {
-    // Non-fatal: page scripts without ESM exports still dispatch route event below
+    // Non-fatal: page scripts without ESM exports still receive postlain:route
   }
 }
 
@@ -152,7 +152,9 @@ export function initSoftRouter() {
   window.__postlainRouterBound = true;
 
   const initialBundle = resolveBundle(window.location.pathname);
-  if (initialBundle) syncPageStylesheet(initialBundle);
+  if (initialBundle) {
+    void syncPageStylesheet(initialBundle);
+  }
 
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

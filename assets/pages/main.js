@@ -1,7 +1,7 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-43';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-43';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-43';
-import { initSoftRouter } from '/assets/core/router.js?v=20261225-43';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-45';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-45';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-45';
+import { initSoftRouter } from '/assets/core/router.js?v=20261225-45';
 
 /*
  * Persistent Vessel State Morph Engine (v9.7 — Hollywood Pure Dissolve Welcome + Laser Beam Trace Section 1)
@@ -442,7 +442,7 @@ function initUnifiedTickerEngine() {
 initAmbient({ externalLoop: true });
 initHeroLaserReveal();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-43');
+initI18n('/assets/data/i18n.main.json?v=20261225-45');
 initPspInteraction();
 initUnifiedTickerEngine();
 initSoftRouter();
