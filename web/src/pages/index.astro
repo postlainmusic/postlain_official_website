@@ -186,7 +186,8 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
   @layer pages {
     html {
       background: var(--bg-void);
-      scroll-snap-type: y proximity;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior-y: none;
       scrollbar-width: none;
     }
     html::-webkit-scrollbar {
@@ -256,6 +257,7 @@ import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
       height: 100svh;
       width: 100%;
       scroll-snap-align: start;
+      scroll-snap-stop: always;
     }
 
     /* S1 wordmark */

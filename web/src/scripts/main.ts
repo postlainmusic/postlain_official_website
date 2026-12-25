@@ -36,10 +36,95 @@ function getFrames(w: number): Frame[] {
 
 let cleanupMain: (() => void) | null = null;
 
+function initHeroLaserReveal(): void {
+  const svg = document.querySelector<SVGSVGElement>(".origin-svg");
+  if (!svg || svg.dataset.revealed === "1") return;
+  svg.dataset.revealed = "1";
+
+  const paths = Array.from(svg.querySelectorAll<SVGPathElement>("path[data-letter]"));
+  if (!paths.length) return;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (const p of paths) p.style.fillOpacity = "1";
+    return;
+  }
+
+  const trailGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  const beamGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  trailGroup.setAttribute("aria-hidden", "true");
+  beamGroup.setAttribute("aria-hidden", "true");
+
+  const STAGGER_MS = 78;
+  const TRACE_MS = 760;
+
+  const items = paths.map((p, idx) => {
+    const len = typeof p.getTotalLength === "function" ? p.getTotalLength() : 420;
+    const beamLen = Math.max(len * 0.18, 34);
+    p.style.fillOpacity = "0";
+    p.style.transition = "fill-opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)";
+
+    const trail = p.cloneNode(false) as SVGPathElement;
+    trail.removeAttribute("data-letter");
+    Object.assign(trail.style, {
+      fill: "none",
+      stroke: "rgba(242, 239, 233, 0.34)",
+      strokeWidth: "1.2",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      strokeDasharray: `${len}`,
+      strokeDashoffset: `${len}`,
+      transition: `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 420ms ease`,
+    });
+    trailGroup.appendChild(trail);
+
+    const beam = p.cloneNode(false) as SVGPathElement;
+    beam.removeAttribute("data-letter");
+    Object.assign(beam.style, {
+      fill: "none",
+      stroke: "#f2efe9",
+      strokeWidth: "2.5",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      strokeDasharray: `${beamLen} ${len}`,
+      strokeDashoffset: `${beamLen}`,
+      transition: `stroke-dashoffset ${TRACE_MS}ms cubic-bezier(0.45, 0, 0.25, 1) ${idx * STAGGER_MS}ms, opacity 320ms ease`,
+    });
+    beamGroup.appendChild(beam);
+
+    return { p, trail, beam, len };
+  });
+
+  svg.append(trailGroup, beamGroup);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      for (const it of items) {
+        it.trail.style.strokeDashoffset = "0";
+        it.beam.style.strokeDashoffset = `${-it.len}`;
+      }
+    });
+  });
+
+  const totalTraceMs = (paths.length - 1) * STAGGER_MS + TRACE_MS;
+  window.setTimeout(() => {
+    for (const it of items) {
+      it.p.style.fillOpacity = "1";
+      it.trail.style.opacity = "0";
+      it.beam.style.opacity = "0";
+    }
+  }, totalTraceMs);
+}
+
 function initMainPage(): void {
   if (cleanupMain) {
     cleanupMain();
     cleanupMain = null;
+  }
+
+  const onReady = () => initHeroLaserReveal();
+  window.addEventListener("postlain:ready", onReady, { once: true });
+  if (document.documentElement.classList.contains("is-ready")) {
+    initHeroLaserReveal();
   }
 
   const runway = document.getElementById("morph-runway");
@@ -245,6 +330,7 @@ function initMainPage(): void {
     window.removeEventListener("scroll", readScroll);
     window.removeEventListener("resize", readScroll);
     window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("postlain:ready", onReady);
     document.removeEventListener("visibilitychange", onVisibility);
     for (const fn of optCleanups) fn();
     for (const fn of actCleanups) fn();
