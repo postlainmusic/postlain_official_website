@@ -1,9 +1,9 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-35';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-35';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-35';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-36';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-36';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-36';
 
 /*
- * Persistent Vessel State Morph Engine (v9.3 — Force Section 1 SVG Wordmark Visibility)
+ * Persistent Vessel State Morph Engine (v9.3 — Fix Section 1 visibility & opacity)
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -80,6 +80,7 @@ function initPspInteraction() {
 function applyStaggeredCaption(el, o) {
   if (!el) return;
   el.style.opacity = o > 0.001 ? '1' : '0';
+  el.style.visibility = o > 0.001 ? 'visible' : 'hidden';
 
   const lead = el.querySelector('.caption-title, .ledger-big, .archive-word');
   const body = el.querySelector('.caption-body, .archive-body');
@@ -184,6 +185,8 @@ function initUnifiedTickerEngine() {
       const wt = smooth(clamp(p / 0.10, 0, 1));
       const sx = Math.max(1 - wt * 0.985, 0.015);
       wordmark.style.transform = `scaleX(${sx.toFixed(4)})`;
+      wordmark.style.opacity = (1 - wt).toFixed(3);
+      wordmark.style.visibility = wt < 0.99 ? 'visible' : 'hidden';
     }
 
     const v = sampleVessel(frames, p);
@@ -321,6 +324,6 @@ function initUnifiedTickerEngine() {
 
 initAmbient({ externalLoop: true });
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-35');
+initI18n('/assets/data/i18n.main.json?v=20261225-36');
 initPspInteraction();
 initUnifiedTickerEngine();
