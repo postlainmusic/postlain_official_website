@@ -1,12 +1,13 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-22';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-22';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-22';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-23';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-23';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-23';
 
 /*
- * Persistent Vessel State Morph Engine (v7.6)
- * - Zero filter: blur() in scroll loop (100% GPU transform + opacity for smooth 60fps on Mali-G57)
- * - Synced hollow POSTLAIN Welcome/Goodbye curtain with GPU pre-warm
- * - Exact 6 native CSS scroll-snap stops: 0.0, 0.2, 0.4, 0.6, 0.8, 1.0 + reachable footer
+ * Persistent Vessel State Morph Engine (v8.0 — Zero-Compromise GPU Architecture)
+ * - Fixed Vessel Canvas (zero width/height layout reflows)
+ * - Exact clip-path: inset(top right bottom left round radius) morphing for crisp corners & 1:1 undistorted content
+ * - Reactive radial-gradient ambient glow behind Vessel (no 124px box-shadow rasterization cost)
+ * - On-demand rAF: sleeps completely at 0% CPU when idle, wakes immediately on scroll/resize
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -19,10 +20,18 @@ function windowOpacity(p, s, pin, pout, e) {
   return 1;
 }
 
-function getKeyframes() {
-  const vw = window.innerWidth;
-  const isMobile = vw <= 520;
+function getBaseSize() {
+  const isMobile = window.innerWidth <= 520;
+  return {
+    baseW: isMobile ? 320 : 520,
+    baseH: isMobile ? 360 : 420,
+    pspW: isMobile ? 316 : 520,
+    pspH: isMobile ? 168 : 244,
+    isMobile,
+  };
+}
 
+function getKeyframes(isMobile) {
   return [
     { p: 0.00, w: 2,                         h: 96,                        r: 1,  bg: [242, 239, 233, 0.90], bd: [242, 239, 233, 0.00], y: 0,   o: 0.0 },
     { p: 0.08, w: 2,                         h: isMobile ? 286 : 360,      r: 1,  bg: [242, 239, 233, 0.85], bd: [242, 239, 233, 0.00], y: -24, o: 1.0 },
@@ -85,7 +94,6 @@ function applyStaggeredCaption(el, o) {
     return;
   }
 
-  // Pure GPU transform + opacity (no blur() during scroll for rock-solid mobile fps)
   const oLead = smooth(clamp(o * 1.35, 0, 1));
   if (lead) {
     lead.style.opacity = oLead.toFixed(3);
@@ -104,6 +112,7 @@ function initPersistentVessel() {
 
   const runway = document.getElementById('vessel-runway');
   const vessel = document.getElementById('vessel');
+  const vesselInner = vessel ? vessel.querySelector('.vessel-inner') : null;
   const wordmark = document.getElementById('origin-wordmark');
   const art = document.getElementById('vessel-art');
   const fill = document.getElementById('vessel-fill');
@@ -112,7 +121,7 @@ function initPersistentVessel() {
   const screen = document.getElementById('vessel-screen');
   const screenMode = document.getElementById('screen-mode');
   const root = document.documentElement;
-  if (!runway || !vessel) return;
+  if (!runway || !vessel || !vesselInner) return;
 
   const captions = {
     origin:   document.getElementById('cap-origin'),
@@ -123,7 +132,8 @@ function initPersistentVessel() {
     archive:  document.getElementById('cap-archive'),
   };
 
-  let frames = getKeyframes();
+  let size = getBaseSize();
+  let frames = getKeyframes(size.isMobile);
   let targetP = 0;
   let currentP = 0;
   let lastTintKey = '';
@@ -139,14 +149,17 @@ function initPersistentVessel() {
     archive: [214, 208, 196],
   };
 
+  function syncPspCssVars() {
+    root.style.setProperty('--psp-w', `${size.pspW}px`);
+    root.style.setProperty('--psp-h', `${size.pspH}px`);
+  }
+
   function getRunwaySpan() {
     return Math.max(runway.offsetHeight - window.innerHeight, 1);
   }
 
   function triggerPortal() {
-    if (activeHref) {
-      navigateWithCurtain(activeHref);
-    }
+    if (activeHref) navigateWithCurtain(activeHref);
   }
 
   vessel.addEventListener('pointerdown', () => {
@@ -163,14 +176,19 @@ function initPersistentVessel() {
     }
   });
 
+  function wakeLoop() {
+    if (!rafId && !document.hidden) {
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+
   function readScroll() {
     const rect = runway.getBoundingClientRect();
     targetP = clamp(-rect.top / getRunwaySpan(), 0, 1);
+    wakeLoop();
   }
 
-  function frame() {
-    currentP += (targetP - currentP) * 0.16;
-    const p = currentP;
+  function renderAt(p) {
     root.style.setProperty('--scene-p', p.toFixed(4));
 
     if (wordmark) {
@@ -180,14 +198,20 @@ function initPersistentVessel() {
     }
 
     const v = sampleVessel(frames, p);
-    vessel.style.setProperty('--vy', `${v.y.toFixed(1)}px`);
-    vessel.style.width = `${v.w.toFixed(1)}px`;
-    vessel.style.height = `${v.h.toFixed(1)}px`;
-    vessel.style.borderRadius = `${v.r.toFixed(1)}px`;
+    const padX = Math.max((size.baseW - v.w) / 2, 0);
+    const padY = Math.max((size.baseH - v.h) / 2, 0);
+
+    root.style.setProperty('--vy', `${v.y.toFixed(1)}px`);
+    root.style.setProperty('--glow-o', (v.o * 0.9).toFixed(3));
+    root.style.setProperty('--glow-s', (0.85 + Math.min(v.w / size.baseW, 1) * 0.25).toFixed(3));
+
     vessel.style.opacity = v.o.toFixed(3);
     vessel.style.transform = `translate3d(0, ${v.y.toFixed(1)}px, 0)`;
-    vessel.style.backgroundColor = `rgba(${Math.round(v.bg[0])}, ${Math.round(v.bg[1])}, ${Math.round(v.bg[2])}, ${v.bg[3].toFixed(3)})`;
-    vessel.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
+
+    // Exact GPU clip-path inset morph (no width/height reflows, crisp corners always)
+    vesselInner.style.clipPath = `inset(${padY.toFixed(1)}px ${padX.toFixed(1)}px ${padY.toFixed(1)}px ${padX.toFixed(1)}px round ${v.r.toFixed(1)}px)`;
+    vesselInner.style.backgroundColor = `rgba(${Math.round(v.bg[0])}, ${Math.round(v.bg[1])}, ${Math.round(v.bg[2])}, ${v.bg[3].toFixed(3)})`;
+    vesselInner.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
 
     const oOrigin   = windowOpacity(p, 0.00, 0.00, 0.06, 0.11);
     const oMusic    = windowOpacity(p, 0.12, 0.17, 0.24, 0.30);
@@ -261,17 +285,36 @@ function initPersistentVessel() {
 
     if (tintKey !== lastTintKey) {
       lastTintKey = tintKey;
-      window.dispatchEvent(new CustomEvent('postlain:tint', { detail: { rgb: TINTS[tintKey] } }));
+      const rgb = TINTS[tintKey];
+      root.style.setProperty('--glow-rgb', rgb.join(', '));
+      window.dispatchEvent(new CustomEvent('postlain:tint', { detail: { rgb } }));
     }
+  }
 
+  function frame() {
+    const diff = targetP - currentP;
+    if (Math.abs(diff) < 0.0005) {
+      currentP = targetP;
+      renderAt(currentP);
+      // Sleep completely at 0% CPU until next scroll/resize
+      rafId = null;
+      return;
+    }
+    currentP += diff * 0.18;
+    renderAt(currentP);
     rafId = requestAnimationFrame(frame);
   }
 
+  syncPspCssVars();
   readScroll();
   currentP = targetP;
+  renderAt(currentP);
+
   window.addEventListener('scroll', readScroll, { passive: true });
   window.addEventListener('resize', () => {
-    frames = getKeyframes();
+    size = getBaseSize();
+    frames = getKeyframes(size.isMobile);
+    syncPspCssVars();
     readScroll();
   }, { passive: true });
 
@@ -279,16 +322,14 @@ function initPersistentVessel() {
     if (document.hidden && rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
-    } else if (!document.hidden && !rafId) {
-      rafId = requestAnimationFrame(frame);
+    } else if (!document.hidden && Math.abs(targetP - currentP) >= 0.0005) {
+      wakeLoop();
     }
   });
-
-  rafId = requestAnimationFrame(frame);
 }
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-22');
+initI18n('/assets/data/i18n.main.json?v=20261225-23');
 initPspInteraction();
 initPersistentVessel();

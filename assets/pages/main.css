@@ -1,4 +1,4 @@
-/* POSTLAIN — Main v7.5 (Editorial Stagger Entrance, Smooth GPU Layering, Native Snap Physics) */
+/* POSTLAIN — Main v8.0 (Zero-Compromise GPU Architecture: Fixed Canvas + clip-path inset morph + Reactive Radial Glow + On-Demand rAF) */
 :root {
   --bg-void: #080808;
   --ink-light: #f2efe9;
@@ -7,6 +7,16 @@
   --paper-ink: #1a1917;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --scene-p: 0;
+  --glow-rgb: 160, 182, 224;
+  --vessel-base-w: 520px;
+  --vessel-base-h: 420px;
+}
+
+@media (max-width: 520px) {
+  :root {
+    --vessel-base-w: 320px;
+    --vessel-base-h: 360px;
+  }
 }
 
 html {
@@ -33,7 +43,7 @@ body.main-body::-webkit-scrollbar {
   height: 0;
 }
 
-/* Minimal floating header — fades in gently once real assets are ready */
+/* Minimal floating header */
 .main-header {
   position: fixed;
   top: 0;
@@ -142,6 +152,26 @@ html.is-ready .main-header {
   background: transparent;
 }
 
+/* Dynamic reactive ambient glow behind Vessel (zero box-shadow rasterization cost) */
+.vessel-stage::before {
+  content: '';
+  position: absolute;
+  width: min(76vw, 540px);
+  height: min(76vw, 540px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--glow-rgb), 0.24) 0%,
+    rgba(var(--glow-rgb), 0.08) 42%,
+    rgba(0, 0, 0, 0) 72%
+  );
+  transform: translate3d(0, var(--vy, 0px), 0) scale(var(--glow-s, 1));
+  opacity: var(--glow-o, 0);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: background 600ms ease;
+}
+
 .snap-stops {
   position: absolute;
   inset: 0;
@@ -159,57 +189,38 @@ html.is-ready .main-header {
 }
 
 /* =========================================================
-   THE PERSISTENT VESSEL — Physical Portal with Natural Affordance
+   THE PERSISTENT VESSEL — Fixed GPU Canvas + clip-path: inset()
+   Zero width/height reflows, zero distorted border-radius
    ========================================================= */
 .vessel {
   position: relative;
-  width: 2px;
-  height: 108px;
-  border-radius: 2px;
-  background: rgba(20, 16, 15, 0.92);
-  border: 1px solid rgba(242, 239, 233, 0.2);
-  box-shadow: 0 38px 104px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  width: var(--vessel-base-w);
+  height: var(--vessel-base-h);
   display: grid;
   place-items: center;
-  overflow: visible;
-  opacity: 0;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transform: translate3d(0, var(--vy, 0px), 0);
+  opacity: 0;
   will-change: transform, opacity;
   transition: transform 180ms var(--ease-out-expo);
-}
-
-.vessel::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  box-shadow: 0 46px 124px rgba(0, 0, 0, 0.58), 0 0 28px rgba(242, 239, 233, 0.09);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 400ms ease;
-}
-
-.vessel.is-interactive::after {
-  animation: vessel-breathe-opacity 4.6s ease-in-out infinite;
 }
 
 .vessel.is-pressing {
   transform: translate3d(0, var(--vy, 0px), 0) scale(0.965) !important;
 }
 
-@keyframes vessel-breathe-opacity {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 1; }
-}
-
+/* Morphing surface clipped strictly on GPU via clip-path: inset(... round ...) */
 .vessel-inner {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  background-color: rgba(20, 16, 15, 0.92);
+  border: 1px solid rgba(242, 239, 233, 0.2);
   overflow: hidden;
   pointer-events: none;
+  clip-path: inset(0px 0px 0px 0px round 2px);
+  will-change: clip-path, background-color, border-color;
 }
 
 /* Specular light sheen sweeping naturally across the object surface */
@@ -259,10 +270,11 @@ html.is-ready .main-header {
   will-change: opacity, transform;
 }
 
-/* ---- PSP-STYLE CONSOLE HARDWARE CONTROLS ---- */
+/* ---- PSP-STYLE CONSOLE HARDWARE CONTROLS (1:1 undistorted) ---- */
 .psp-shoulder {
   position: absolute;
-  top: -12px;
+  top: 50%;
+  margin-top: calc(var(--psp-h, 168px) / -2 - 12px);
   width: 56px;
   height: 12px;
   border: 1px solid rgba(242, 239, 233, 0.34);
@@ -277,14 +289,16 @@ html.is-ready .main-header {
   place-items: center;
   opacity: 0;
   pointer-events: none;
+  z-index: 3;
 }
 
-.psp-shoulder--l { left: 26px; }
-.psp-shoulder--r { right: 26px; }
+.psp-shoulder--l { left: calc(50% - var(--psp-w, 316px) / 2 + 26px); }
+.psp-shoulder--r { right: calc(50% - var(--psp-w, 316px) / 2 + 26px); }
 
 .psp-controls {
   position: absolute;
-  inset: 0;
+  width: var(--psp-w, 316px);
+  height: var(--psp-h, 168px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -381,7 +395,7 @@ html.is-ready .main-header {
 }
 
 /* =========================================================
-   CAPTION LAYERS — Staggered Editorial Reveal (No abrupt pops)
+   CAPTION LAYERS — Staggered Editorial Reveal (GPU only)
    ========================================================= */
 .state-caption {
   position: fixed;
@@ -403,10 +417,9 @@ html.is-ready .main-header {
 .state-caption .archive-word,
 .state-caption .caption-body,
 .state-caption .archive-body {
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
-/* Origin POSTLAIN wordmark — soft arrival once curtain lifts */
 .origin-wordmark {
   font-family: var(--font-display);
   font-size: clamp(3.3rem, 13.5vw, 9.8rem);
@@ -418,16 +431,13 @@ html.is-ready .main-header {
   transform-origin: center center;
   will-change: transform, opacity;
   opacity: 0;
-  filter: blur(8px);
-  transition: opacity 820ms var(--ease-out-expo), filter 820ms var(--ease-out-expo);
+  transition: opacity 780ms var(--ease-out-expo);
 }
 
 html.is-ready .origin-wordmark {
   opacity: 1;
-  filter: blur(0px);
 }
 
-/* Anchored captions sitting cleanly below Vessel */
 .state-caption--music,
 .state-caption--console,
 .state-caption--personal {
@@ -450,7 +460,6 @@ html.is-ready .origin-wordmark {
   color: rgba(242, 239, 233, 0.76);
 }
 
-/* Ledger sits cleanly centered around the flattened 4px bar */
 .state-caption--ledger {
   justify-content: center;
   gap: 54px;
@@ -466,7 +475,6 @@ html.is-ready .origin-wordmark {
   color: var(--ink-light);
 }
 
-/* Archive — strictly centered inside the floating warm paper sheet */
 .state-caption--archive {
   padding: 0 var(--gutter);
   justify-content: center;
@@ -491,7 +499,6 @@ html.is-ready .origin-wordmark {
   color: rgba(26, 25, 23, 0.76);
 }
 
-/* Footer has its own snap stop so user can always scroll down to it */
 .void-footer {
   position: relative;
   z-index: 30;
@@ -541,7 +548,8 @@ html.is-ready .origin-wordmark {
     height: auto;
   }
   .snap-stops,
-  .vessel {
+  .vessel,
+  .vessel-stage::before {
     display: none;
   }
   .state-caption {
