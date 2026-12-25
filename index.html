@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>POSTLAIN</title>
   <meta name="description" content="Âm nhạc từ 2018. Phần mềm tự xây từ nhu cầu thực tế." />
-  <meta name="theme-color" content="#0e0d0c" />
+  <meta name="theme-color" content="#080808" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="POSTLAIN" />
   <meta property="og:locale" content="vi_VN" />
@@ -22,10 +22,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/core/tokens.css?v=20261225-6" />
-  <link rel="stylesheet" href="/assets/core/reset.css?v=20261225-6" />
-  <link rel="stylesheet" href="/assets/core/curtain.css?v=20261225-6" />
-  <link rel="stylesheet" href="/assets/pages/main.css?v=20261225-6" />
+  <link rel="stylesheet" href="/assets/core/tokens.css?v=20261225-7" />
+  <link rel="stylesheet" href="/assets/core/reset.css?v=20261225-7" />
+  <link rel="stylesheet" href="/assets/core/curtain.css?v=20261225-7" />
+  <link rel="stylesheet" href="/assets/pages/main.css?v=20261225-7" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,11 +42,12 @@
   </script>
 </head>
 <body class="main-body">
-  <a class="skip" href="#main-content">Bỏ qua tới nội dung chính</a>
+  <a class="skip" href="#scene-opening">Bỏ qua tới nội dung chính</a>
+  <span class="edge-progress" aria-hidden="true"></span>
 
   <header class="main-header" data-vec="up">
     <a class="header-brand tap-target" href="/" aria-label="POSTLAIN">
-      <img src="/assets/brand-p-64.webp" alt="" width="20" height="20" decoding="async" />
+      <img src="/assets/brand-p-64.webp" alt="" width="18" height="18" decoding="async" />
       <span>POSTLAIN</span>
     </a>
     <button
@@ -56,55 +57,41 @@
       data-lang="vi"
       aria-label="Chuyển ngôn ngữ VI / EN"
     >
-      <span class="lang-switch__thumb" aria-hidden="true"></span>
       <span class="lang-switch__label" data-code="vi">VI</span>
       <span class="lang-switch__label" data-code="en">EN</span>
     </button>
-    <span class="scroll-progress" aria-hidden="true"></span>
   </header>
 
-  <main id="main-content">
-    <!-- ACT 0: OPENING -->
-    <section class="act-opening" data-act="opening" data-parallax aria-label="POSTLAIN">
-      <div class="opening-emblem-wrap" aria-hidden="true">
-        <picture>
-          <source srcset="/assets/brand-p-512.webp" type="image/webp" />
-          <img class="opening-emblem" src="/assets/brand-p.png" alt="" width="512" height="512" decoding="async" fetchpriority="high" />
-        </picture>
-      </div>
+  <main id="cinema-runway" class="cinema-runway">
+    <div class="cinema-stage">
+      <!-- Single continuous emblem living in the shared #080808 void -->
+      <picture>
+        <source srcset="/assets/brand-p-512.webp" type="image/webp" />
+        <img id="void-emblem" class="void-emblem" src="/assets/brand-p.png" alt="" width="512" height="512" decoding="async" fetchpriority="high" />
+      </picture>
 
-      <div class="story-shell opening-body">
-        <p class="act-kicker" data-vec="up" data-i18n="act1.kicker">ĐÀ LẠT · TỪ 2018</p>
-        <h1 class="opening-mark display" data-vec="left">POSTLAIN</h1>
-        <p class="opening-lead" data-vec="right">
-          <em data-i18n="act1.italic">Bắt đầu từ âm thanh.</em>
-          <span data-i18n="act1.body">Một người viết nhạc, tự thu âm, và tự xây những công cụ mình thực sự cần dùng mỗi ngày.</span>
-        </p>
-      </div>
+      <!-- SCENE 0: OPENING -->
+      <section id="scene-opening" class="scene-layer scene-opening is-live" aria-label="POSTLAIN">
+        <h1 class="hero-wordmark display" data-vec="left">POSTLAIN</h1>
+        <p class="hero-line" data-vec="right" data-i18n="act1.italic">Bắt đầu từ âm thanh.</p>
+        <span class="hero-cue" data-i18n="act1.cue">CUỘN ĐỂ ĐỌC TIẾP</span>
+      </section>
 
-      <div class="story-shell opening-foot" data-vec="down">
-        <span data-i18n="act1.cue">CUỘN ĐỂ ĐỌC TIẾP</span>
-        <span aria-hidden="true">↓</span>
-      </div>
-    </section>
-
-    <!-- ACT I: MUSIC (TEVR -> LUCIINGO -> POSTLAIN) -->
-    <section class="story-act" data-act="music" aria-label="PostLain Artist">
-      <div class="story-shell act-grid">
-        <div data-reveal>
-          <p class="act-kicker" data-i18n="act2.kicker">HỒI I / ÂM NHẠC</p>
-          <h2 class="act-title display" data-i18n="act2.title">Một mạch từ TEVR đến POSTLAIN.</h2>
-          <p class="act-body" data-i18n="act2.body">
+      <!-- SCENE 1: MUSIC -->
+      <section id="scene-music" class="scene-layer scene-music" aria-label="PostLain Artist">
+        <div>
+          <p class="scene-eyebrow" data-i18n="act2.kicker">HỒI I / ÂM NHẠC</p>
+          <h2 class="scene-heading display" data-i18n="act2.title">Một mạch từ TEVR đến POSTLAIN.</h2>
+          <p class="scene-prose" data-i18n="act2.body">
             Từ những bản thu đầu tay dưới tên TEVR (2018–2023), qua chặng chuyển tiếp LUCIINGO (2023), đến POSTLAIN hôm nay — không xóa quá khứ, giữ nguyên từng dấu mốc.
           </p>
-          <a class="story-link tap-target" href="https://artist.postlain.com/" data-curtain-link>
+          <a class="inline-portal tap-target" href="https://artist.postlain.com/" data-curtain-link>
             <span data-i18n="act2.cta">Vào phòng nghe</span>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
-
-        <figure class="release-figure" data-parallax data-reveal>
-          <div class="release-frame">
+        <div>
+          <div class="floating-sleeve">
             <img
               src="https://cdn-images.dzcdn.net/images/cover/b5f329e8da595ea55d7b3b06ce3986b1/500x500-000000-80-0-0.jpg"
               alt="Cũng Không Biết — PostLain feat. Dante"
@@ -115,108 +102,66 @@
               referrerpolicy="no-referrer"
             />
           </div>
-          <figcaption class="release-meta">
-            <span class="release-meta__title">Cũng Không Biết</span>
-            <span class="release-meta__sub" data-i18n="act2.release_meta">POSTLAIN FEAT. DANTE · 2026</span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
+          <p class="sleeve-note" data-i18n="act2.release_meta">POSTLAIN FEAT. DANTE · 2026</p>
+        </div>
+      </section>
 
-    <!-- ACT II: TOOLS (POSTLAIN Launcher) -->
-    <section class="story-act" data-act="tools" aria-label="POSTLAIN Launcher">
-      <div class="story-shell" data-reveal>
-        <p class="act-kicker" data-i18n="act3.kicker">HỒI II / CÔNG CỤ</p>
-        <h2 class="act-title display" data-i18n="act3.title">Khi âm nhạc chưa đủ để gọn gàng.</h2>
-        <p class="act-body" data-i18n="act3.body">
+      <!-- SCENE 2: TOOLS -->
+      <section id="scene-tools" class="scene-layer scene-tools" aria-label="POSTLAIN Launcher">
+        <p class="scene-eyebrow" data-i18n="act3.kicker">HỒI II / CÔNG CỤ</p>
+        <div class="mode-duo">
+          <span class="mode-word" data-i18n="act3.mode1">CONSOLE</span>
+          <span class="mode-word mode-word--muted" data-i18n="act3.mode2">Personal</span>
+        </div>
+        <p class="scene-prose" data-i18n="act3.body">
           POSTLAIN Launcher ra đời từ nhu cầu thật trên Android: một chế độ ngang tách biệt cho tay cầm khi chơi game, và một chế độ dọc tối giản cho nhịp sống thường ngày.
         </p>
-
-        <div class="mode-pair">
-          <div class="mode-col">
-            <span class="mode-col__label" data-i18n="act3.mode1">CONSOLE</span>
-            <span class="mode-col__desc" data-i18n="act3.mode1_desc">Màn hình ngang · Tay cầm · Không quảng cáo</span>
-          </div>
-          <div class="mode-col">
-            <span class="mode-col__label" data-i18n="act3.mode2">PERSONAL</span>
-            <span class="mode-col__desc" data-i18n="act3.mode2_desc">Màn hình dọc · Thao tác chạm · Tối giản</span>
-          </div>
-        </div>
-
-        <a class="story-link tap-target" href="https://launcher.postlain.com/" data-curtain-link>
+        <a class="inline-portal tap-target" href="https://launcher.postlain.com/" data-curtain-link>
           <span data-i18n="act3.cta">Khám phá Launcher</span>
           <span aria-hidden="true">↗</span>
         </a>
-      </div>
-    </section>
+      </section>
 
-    <!-- ACT III: ACCOUNTABILITY (LOSTPAIN) -->
-    <section class="story-act" data-act="ledger" aria-label="LOSTPAIN">
-      <div class="story-shell" data-reveal>
-        <p class="act-kicker" data-i18n="act4.kicker">HỒI III / TRÁCH NHIỆM</p>
-        <h2 class="act-title display" data-i18n="act4.title">Không cần tin. Cần kiểm tra được.</h2>
-        <p class="act-body" data-i18n="act4.body">
+      <!-- SCENE 3: LOSTPAIN -->
+      <section id="scene-ledger" class="scene-layer scene-ledger" aria-label="LOSTPAIN">
+        <p class="scene-eyebrow" data-i18n="act4.kicker">HỒI III / TRÁCH NHIỆM</p>
+        <div class="ratio-strip">
+          <div class="ratio-num">96%<span data-i18n="act4.s1">Thiện nguyện Việt Nam</span></div>
+          <div class="ratio-num">4%<span data-i18n="act4.s2">Vận hành dự án</span></div>
+          <div class="ratio-num">6%<span data-i18n="act4.s3">Dự phòng năm</span></div>
+        </div>
+        <p class="scene-prose" data-i18n="act4.body">
           LOSTPAIN tách bạch hoàn toàn nguồn phân bổ thiện nguyện tại Việt Nam — giữ dự phòng 6% mỗi giao dịch và đối soát công khai hàng năm.
         </p>
-
-        <div class="ledger-bar" aria-hidden="true">
-          <span class="ledger-bar__fill"></span>
-          <span class="ledger-bar__cap"></span>
-        </div>
-
-        <div class="ledger-row">
-          <div>
-            <span class="ledger-num">96%</span>
-            <span class="ledger-label" data-i18n="act4.s1">Thiện nguyện Việt Nam</span>
-          </div>
-          <div>
-            <span class="ledger-num">4%</span>
-            <span class="ledger-label" data-i18n="act4.s2">Vận hành dự án</span>
-          </div>
-          <div>
-            <span class="ledger-num">6%</span>
-            <span class="ledger-label" data-i18n="act4.s3">Dự phòng đối soát năm</span>
-          </div>
-        </div>
-
-        <a class="story-link tap-target" href="https://lostpain.postlain.com/" data-curtain-link>
+        <a class="inline-portal tap-target" href="https://lostpain.postlain.com/" data-curtain-link>
           <span data-i18n="act4.cta">Xem sổ cái LOSTPAIN</span>
           <span aria-hidden="true">↗</span>
         </a>
-      </div>
-    </section>
+      </section>
 
-    <!-- ACT IV: CONTINUOUS PAPER THRESHOLD -->
-    <section class="paper-threshold" aria-label="Lưu trữ POSTLAIN" data-reveal>
-      <div class="story-shell">
-        <div class="paper-head">
-          <span data-i18n="threshold.kicker">HỒI IV / LƯU TRỮ</span>
-          <span>POSTLAIN.COM/ABOUT</span>
-        </div>
-        <div class="paper-grid">
-          <h2 class="paper-title" data-i18n="threshold.title">Mở lưu trữ.</h2>
-          <div class="paper-right">
-            <p class="paper-note" data-i18n="threshold.note">
-              Nguồn gốc, dòng thời gian, nguyên tắc vận hành và những ghi chép chưa từng bị rút gọn.
-            </p>
-            <a class="paper-cta tap-target" href="/about/" data-curtain-link>
-              <span data-i18n="threshold.cta">Đọc trên nền giấy</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
+      <!-- SCENE 4: ARCHIVE -->
+      <section id="scene-archive" class="scene-layer scene-archive" aria-label="Lưu trữ POSTLAIN">
+        <p class="scene-eyebrow" data-i18n="threshold.kicker">HỒI IV / LƯU TRỮ</p>
+        <h2 class="archive-giant" data-i18n="threshold.title">Mở lưu trữ.</h2>
+        <p class="archive-sub" data-i18n="threshold.note">
+          Nguồn gốc, dòng thời gian, nguyên tắc vận hành và những ghi chép chưa từng bị rút gọn.
+        </p>
+        <a class="inline-portal tap-target" href="/about/" data-curtain-link>
+          <span data-i18n="threshold.cta">Đọc trên nền giấy</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </section>
+    </div>
   </main>
 
-  <footer class="site-footer">
+  <footer class="void-footer">
     <span>© 2026 POSTLAIN</span>
-    <div class="site-footer__links">
+    <div class="void-footer__links">
       <a class="tap-target" href="/privacy/" data-i18n="footer.privacy">Quyền riêng tư</a>
       <a class="tap-target" href="/terms/" data-i18n="footer.terms">Điều khoản</a>
     </div>
   </footer>
 
-  <script type="module" src="/assets/pages/main.js?v=20261225-6"></script>
+  <script type="module" src="/assets/pages/main.js?v=20261225-7"></script>
 </body>
 </html>
