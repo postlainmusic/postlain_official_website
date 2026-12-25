@@ -91,9 +91,8 @@ test("public marketing HTML surfaces have canonical, descriptions, valid JSON-LD
     }
   }
 
-  const platformCss = readFileSync("assets/platform.css", "utf8");
-  assert.match(platformCss, /@view-transition/);
-  assert.match(platformCss, /prefers-reduced-motion:\s*no-preference/);
+  const curtainCss = readFileSync("assets/core/curtain.css", "utf8");
+  assert.match(curtainCss, /prefers-reduced-motion:\s*reduce/);
 });
 
 test("auth helpers enforce HTTPS host, chunked body size cap, charset content-type, and log redaction", async () => {

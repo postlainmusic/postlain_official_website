@@ -1,0 +1,61 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="POSTLAIN — Lưu trữ & Giới thiệu"
+  description="Nguồn gốc, nguyên tắc vận hành và những ghi chép giữ lại trên nền giấy."
+  canonical="https://postlain.com/about/"
+>
+  <main class="sub-page sub-page--paper">
+    <header class="sub-header">
+      <a class="sub-brand tap-target" href="/">POSTLAIN</a>
+    </header>
+    <section class="sub-hero">
+      <h1>Lưu trữ.</h1>
+      <p>Nguồn gốc, nguyên tắc vận hành và những ghi chép đầy đủ trên nền giấy.</p>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  @layer pages {
+    .sub-page--paper {
+      min-height: 100svh;
+      position: relative;
+      z-index: var(--z-content);
+      padding: var(--gutter);
+      background: var(--bg-paper);
+      color: var(--ink-paper);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sub-brand {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+    }
+    .sub-hero {
+      max-width: var(--measure);
+      margin-block: auto;
+      display: grid;
+      gap: 16px;
+    }
+    .sub-hero h1 {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: clamp(2.6rem, 7vw, 5.2rem);
+      font-weight: 400;
+    }
+    .sub-hero p {
+      color: var(--ink-paper-muted);
+      line-height: 1.7;
+    }
+  }
+</style>

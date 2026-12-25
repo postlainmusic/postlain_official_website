@@ -1,7 +1,7 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-46';
-import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-46';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-46';
-import { initSoftRouter } from '/assets/core/router.js?v=20261225-46';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-48';
+import { initAmbient, tickAmbient } from '/assets/core/ambient.js?v=20261225-48';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-48';
+import { initSoftRouter } from '/assets/core/router.js?v=20261225-48';
 
 /*
  * Persistent Vessel State Morph Engine (v9.8 — Measured Section 1 Wordmark & Header Cadence)

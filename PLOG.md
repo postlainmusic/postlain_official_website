@@ -89,3 +89,17 @@ The website and Android use the same invitation codes and contact relationships 
 - Marked superseded `docs/WEB_BIG_UPDATE_PHASE2_STORYBOARD.md` and `docs/B_C_DESIGN_GATE.md`; updated `docs/ARCHITECTURE.md` to match current topology and open Owner Gates (real Launcher captures, Artist archive metadata, official contact email, stale `/lostpain/` and `/id/` cache check).
 - Verified `node --test tests/*.test.mjs` (43/43 pass) and `node scripts/build.mjs all` (all 5 targets green). Live deployment, KL7 device benchmark (E11), and Owner Design Gate (E12) remain open.
 
+## 2026-12-25 | Core Concept Blueprint & Phase A baseline hygiene
+- Added `docs/CORE_CONCEPT_BLUEPRINT.md` locking in non-negotiable creative concepts (Curtain v9.9 preloader, wordmark laser reveal, Ambient Field offscreen sprite, Persistent Vessel 6-stop morph, `#psp-controls` hardware affordance, single-glyph VI/EN toggle) and target WOTY architecture (Astro + TypeScript + React Islands + Scoped CSS `@layer` + `<ClientRouter />` + VI-first).
+- Fixed `scripts/build.mjs`: added missing `assets/brand-p-512.webp` to `CORE_ASSETS` and added `sitemap.xml`/`robots.txt` generation to `buildArtist()`.
+- Fixed OCR/typo corruption in static Vietnamese metadata and captions in `index.html` to match `assets/data/i18n.main.json`.
+- Synced module query version in `assets/pages/main.js` (`20261225-46` -> `20261225-48`) to match `index.html` and `assets/core/router.js`.
+- Updated stale `assets/platform.css` assertion in `tests/platform-engineering.test.mjs` to check `assets/core/curtain.css` reduced-motion support.
+- Verified `node scripts/build.mjs all` (exit 0) and `node --test tests/*.test.mjs` (**34/34 pass, 0 fail**). Next: Phase B Astro + TypeScript + Biome scaffold.
+
+## 2026-12-25 | Phase B & C — Astro + TypeScript + Biome WOTY scaffold (`web/`)
+- Scaffolded `web/` with Astro 5, TypeScript (strict), React Islands (`@astrojs/react`), Biome, and Vite automatic content hashing (`/_astro/*`).
+- Created single sources of truth: `web/src/styles/layers.css` (`@layer reset, tokens, base, components, motion, pages;`), `web/src/lib/wordmark.ts`, and `web/src/content/main.vi.ts`.
+- Ported Curtain v9.9 preloader (`Curtain.astro`) and offscreen-sprite Ambient Field (`AmbientField.astro`) as persisted components via Astro `<ClientRouter />` (`transition:persist`).
+- Ported lifecycle-safe Vessel 6-stop morph + Section 1 reveal (`web/src/scripts/main.ts`) with `astro:page-load` / `astro:before-swap` cleanup, plus all 7 routes (`/`, `/launcher/`, `/artist/`, `/lostpain/`, `/about/`, `/privacy/`, `/terms/`) and `web/public/_headers`.
+- Verified `npm run build` in `web/` (**7/7 pages built in 3.03s, exit 0**). Root legacy build and `34/34` tests remain intact until Cloudflare Pages cutover.

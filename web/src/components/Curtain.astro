@@ -1,0 +1,313 @@
+---
+import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
+---
+
+<div id="pl-curtain" transition:persist="curtain" aria-hidden="true">
+  <svg
+    class="pl-curtain__svg"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox={WORDMARK_VIEWBOX}
+    aria-hidden="true"
+  >
+    <defs>
+      <clipPath id="pl-curtain-clip">
+        <rect id="pl-curtain-clip-rect" x="-8" y="-8" width="0" height="97" />
+      </clipPath>
+    </defs>
+    <g class="pl-curtain__neon-outer">
+      {WORDMARK_LETTERS.map((l) => <path data-letter={l.id} fill-rule="nonzero" d={l.d} />)}
+    </g>
+    <g class="pl-curtain__neon-mid">
+      {WORDMARK_LETTERS.map((l) => <path data-letter={l.id} fill-rule="nonzero" d={l.d} />)}
+    </g>
+    <g class="pl-curtain__outline">
+      {WORDMARK_LETTERS.map((l) => <path data-letter={l.id} fill-rule="nonzero" d={l.d} />)}
+    </g>
+    <g class="pl-curtain__fill" clip-path="url(#pl-curtain-clip)">
+      {WORDMARK_LETTERS.map((l) => <path data-letter={l.id} fill-rule="nonzero" d={l.d} />)}
+    </g>
+  </svg>
+</div>
+
+<style is:global>
+  @layer components {
+    #pl-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-curtain);
+      display: grid;
+      place-items: center;
+      background: var(--bg-void);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      overflow: hidden;
+      transition: opacity 520ms var(--ease-out-expo), visibility 520ms var(--ease-out-expo);
+      will-change: opacity;
+    }
+
+    #pl-curtain.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .pl-curtain__svg {
+      width: min(82vw, 560px);
+      height: auto;
+      overflow: visible;
+      user-select: none;
+      opacity: 0;
+      transition: opacity 1250ms var(--ease-dissolve);
+      will-change: opacity;
+    }
+
+    #pl-curtain.is-shown .pl-curtain__svg {
+      opacity: 1;
+    }
+
+    #pl-curtain.is-word-out .pl-curtain__svg {
+      opacity: 0;
+      transition: opacity 1420ms var(--ease-dissolve);
+    }
+
+    #pl-curtain.is-p-flicker path[data-letter="P"] {
+      animation: pl-bulb-p-fault 1320ms linear 1 both;
+    }
+
+    .pl-curtain__neon-outer path {
+      fill: none;
+      stroke: rgba(242, 239, 233, 0.12);
+      stroke-width: 11;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .pl-curtain__neon-mid path {
+      fill: none;
+      stroke: rgba(242, 239, 233, 0.28);
+      stroke-width: 4.8;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .pl-curtain__outline path {
+      fill: none;
+      stroke: rgba(242, 239, 233, 0.88);
+      stroke-width: 1.35;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .pl-curtain__neon-outer,
+    .pl-curtain__neon-mid {
+      opacity: 0.55;
+      will-change: opacity;
+    }
+
+    #pl-curtain.is-shown .pl-curtain__neon-outer {
+      animation: pl-neon-breathe 4.4s ease-in-out infinite alternate;
+    }
+
+    #pl-curtain.is-shown .pl-curtain__neon-mid {
+      animation: pl-neon-breathe 4.4s ease-in-out 0.38s infinite alternate;
+    }
+
+    .pl-curtain__fill path {
+      fill: var(--ink-light);
+    }
+  }
+
+  @layer motion {
+    @keyframes pl-bulb-p-fault {
+      0% { opacity: 1; }
+      4% { opacity: 0.14; }
+      26% { opacity: 0.08; }
+      31% { opacity: 0.62; }
+      36% { opacity: 0.18; }
+      49% { opacity: 0.12; }
+      54% { opacity: 0.92; }
+      59% { opacity: 0.34; }
+      66% { opacity: 0.86; }
+      71% { opacity: 0.58; }
+      80% { opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes pl-neon-breathe {
+      0% { opacity: 0.42; }
+      100% { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pl-curtain__svg {
+        opacity: 1;
+        transition: none;
+      }
+      #pl-curtain.is-p-flicker path[data-letter="P"],
+      #pl-curtain.is-shown .pl-curtain__neon-outer,
+      #pl-curtain.is-shown .pl-curtain__neon-mid {
+        animation: none;
+        opacity: 1;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { WORDMARK_VIEWBOX_WIDTH } from "@/lib/wordmark";
+
+  const INITIAL_BLACK_PAUSE_MS = 620;
+  const FILL_START_DELAY_MS = 420;
+  const MIN_FILL_DURATION_MS = 1850;
+  const PRE_FLICKER_HOLD_MS = 260;
+  const FLICKER_DURATION_MS = 1320;
+  const POST_FLICKER_HOLD_MS = 320;
+  const WORD_OUT_MS = 1420;
+  const FINAL_BLACK_BEAT_MS = 760;
+  const SESSION_KEY = "pl_welcomed_v10";
+
+  function easeInOutCubic(t: number): number {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function startRealAssetTracking(onProgress: (p: number) => void): Promise<void> {
+    const tasks: Promise<unknown>[] = [];
+    let done = 0;
+
+    if (document.fonts?.ready) {
+      tasks.push(document.fonts.ready.catch(() => {}));
+    }
+
+    document.querySelectorAll("img").forEach((img) => {
+      if (img.complete && img.naturalWidth > 0) {
+        if (typeof img.decode === "function") tasks.push(img.decode().catch(() => {}));
+      } else {
+        tasks.push(
+          new Promise<void>((resolve) => {
+            const finish = () => {
+              if (typeof img.decode === "function") {
+                img.decode().catch(() => {}).finally(resolve);
+              } else {
+                resolve();
+              }
+            };
+            img.addEventListener("load", finish, { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+          }),
+        );
+      }
+    });
+
+    if (document.readyState !== "complete") {
+      tasks.push(new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true })));
+    }
+
+    const total = Math.max(tasks.length, 1);
+    onProgress(0.08);
+
+    return Promise.all(
+      tasks.map((task) =>
+        Promise.race([task, new Promise<void>((r) => setTimeout(r, 3200))]).finally(() => {
+          done += 1;
+          onProgress(0.08 + (done / total) * 0.92);
+        }),
+      ),
+    ).then(() => onProgress(1));
+  }
+
+  function initCurtain(): void {
+    const curtainEl = document.getElementById("pl-curtain");
+    const clipRectEl = document.getElementById("pl-curtain-clip-rect");
+    if (!curtainEl || !clipRectEl || curtainEl.dataset.initialized === "1") return;
+    curtainEl.dataset.initialized = "1";
+
+    const setProgress = (p: number) => {
+      const clamped = Math.min(Math.max(p, 0), 1);
+      clipRectEl.setAttribute("width", (clamped * WORDMARK_VIEWBOX_WIDTH).toFixed(2));
+    };
+
+    const markReady = () => {
+      try {
+        window.sessionStorage.setItem(SESSION_KEY, "1");
+      } catch {}
+      document.documentElement.classList.add("is-ready");
+      curtainEl.classList.add("is-done");
+      window.dispatchEvent(new CustomEvent("postlain:ready"));
+    };
+
+    let alreadyWelcomed = false;
+    try {
+      alreadyWelcomed = window.sessionStorage.getItem(SESSION_KEY) === "1";
+    } catch {}
+
+    if (alreadyWelcomed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setProgress(1);
+      curtainEl.classList.add("is-shown", "is-done");
+      markReady();
+      return;
+    }
+
+    let targetProgress = 0;
+    let displayProgress = 0;
+    let assetsReady = false;
+    let revealStarted = false;
+    let fillStartTime = 0;
+    let finished = false;
+    const startTime = performance.now();
+
+    startRealAssetTracking((p) => {
+      if (p > targetProgress) targetProgress = p;
+    }).then(() => {
+      targetProgress = 1;
+      assetsReady = true;
+    });
+
+    const tick = (now: number) => {
+      if (finished) return;
+      if (!revealStarted) {
+        if (now - startTime >= INITIAL_BLACK_PAUSE_MS) {
+          revealStarted = true;
+          fillStartTime = now + FILL_START_DELAY_MS;
+          curtainEl.classList.add("is-shown");
+        } else {
+          requestAnimationFrame(tick);
+          return;
+        }
+      }
+
+      const fillElapsed = Math.max(now - fillStartTime, 0);
+      const timeCap = easeInOutCubic(Math.min(fillElapsed / MIN_FILL_DURATION_MS, 1));
+      const ceiling = Math.min(targetProgress, timeCap);
+      displayProgress += (ceiling - displayProgress) * 0.11;
+      if (ceiling - displayProgress < 0.002) displayProgress = ceiling;
+
+      setProgress(displayProgress);
+
+      if (assetsReady && fillElapsed >= MIN_FILL_DURATION_MS && displayProgress >= 0.996) {
+        finished = true;
+        setProgress(1);
+        setTimeout(() => {
+          curtainEl.classList.add("is-p-flicker");
+          setTimeout(() => {
+            setTimeout(() => {
+              curtainEl.classList.add("is-word-out");
+              setTimeout(() => {
+                setTimeout(() => {
+                  requestAnimationFrame(() => requestAnimationFrame(markReady));
+                }, FINAL_BLACK_BEAT_MS);
+              }, WORD_OUT_MS);
+            }, POST_FLICKER_HOLD_MS);
+          }, FLICKER_DURATION_MS);
+        }, PRE_FLICKER_HOLD_MS);
+        return;
+      }
+
+      requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
+  }
+
+  initCurtain();
+</script>

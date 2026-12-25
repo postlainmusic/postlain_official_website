@@ -1,0 +1,71 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="POSTLAIN Launcher"
+  description="Trình khởi chạy hướng tay cầm dành cho Android. Tải bản phát hành đã xác thực."
+  canonical="https://postlain.com/launcher/"
+>
+  <main class="sub-page sub-page--deck">
+    <header class="sub-header">
+      <a class="sub-brand tap-target" href="/">POSTLAIN</a>
+      <a class="tap-target sub-link" href="/about/">Giới thiệu</a>
+    </header>
+    <section class="sub-hero">
+      <h1>Launcher</h1>
+      <p>Giao diện ngang tối ưu cho tay cầm chơi game trên Android và chế độ cá nhân khi xoay dọc.</p>
+      <a class="sub-cta tap-target" href="https://launcher.postlain.com/download">Tải bản Android</a>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  @layer pages {
+    .sub-page {
+      min-height: 100svh;
+      position: relative;
+      z-index: var(--z-content);
+      padding: var(--gutter);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sub-brand {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+    }
+    .sub-link {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+    .sub-hero {
+      max-width: var(--measure);
+      margin-block: auto;
+      display: grid;
+      gap: 16px;
+    }
+    .sub-hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .sub-hero p {
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+    .sub-cta {
+      width: fit-content;
+      padding: 0 20px;
+      border: 1px solid var(--line-dark);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+    }
+  }
+</style>

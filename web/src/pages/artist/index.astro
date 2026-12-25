@@ -1,0 +1,63 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="POSTLAIN — Artist"
+  description="Lưu trữ âm nhạc, tác phẩm và hành trình từ TEVR, LUCIINGO đến POSTLAIN."
+  canonical="https://postlain.com/artist/"
+>
+  <main class="sub-page">
+    <header class="sub-header">
+      <a class="sub-brand tap-target" href="/">POSTLAIN</a>
+      <a class="tap-target sub-link" href="/about/">Giới thiệu</a>
+    </header>
+    <section class="sub-hero">
+      <h1>Artist</h1>
+      <p>Một mạch nhạc giữ nguyên từ TEVR, qua LUCIINGO, đến POSTLAIN. Không bản thu cũ nào bị xóa đi.</p>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  @layer pages {
+    .sub-page {
+      min-height: 100svh;
+      position: relative;
+      z-index: var(--z-content);
+      padding: var(--gutter);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sub-brand {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+    }
+    .sub-link {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+    .sub-hero {
+      max-width: var(--measure);
+      margin-block: auto;
+      display: grid;
+      gap: 16px;
+    }
+    .sub-hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .sub-hero p {
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+  }
+</style>

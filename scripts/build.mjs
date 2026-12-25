@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   "assets/core/ambient.js",
   "assets/core/i18n.js",
   "assets/brand-p-64.webp",
+  "assets/brand-p-512.webp",
   "assets/brand-p.png",
   "assets/wordmark-postlain.svg"
 ];
@@ -174,6 +175,16 @@ function buildArtist() {
   copyFileFromRoot("assets/pages/artist.css", out);
   copyFileFromRoot("assets/pages/artist.js", out);
   copyFileFromRoot("assets/data/i18n.artist.json", out);
+  writeFileSync(
+    join(out, "sitemap.xml"),
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      "<url><loc>https://postlain.com/artist/</loc></url></urlset>\n"
+  );
+  writeFileSync(
+    join(out, "robots.txt"),
+    "User-agent: *\nAllow: /\nSitemap: https://postlain.com/artist/sitemap.xml\n"
+  );
   applyContentHashes(out);
 }
 

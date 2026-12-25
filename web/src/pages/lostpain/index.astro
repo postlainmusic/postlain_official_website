@@ -1,0 +1,63 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="LOSTPAIN — Minh bạch & Thiện nguyện"
+  description="Thông tin phân bổ và nguyên tắc đối soát công khai của POSTLAIN LOSTPAIN."
+  canonical="https://postlain.com/lostpain/"
+>
+  <main class="sub-page">
+    <header class="sub-header">
+      <a class="sub-brand tap-target" href="/">POSTLAIN</a>
+      <a class="tap-target sub-link" href="/about/">Giới thiệu</a>
+    </header>
+    <section class="sub-hero">
+      <h1>LOSTPAIN</h1>
+      <p>96% tiền phân bổ dành cho thiện nguyện tại Việt Nam, 4% nuôi dự án; các khoản đối soát được công khai riêng biệt theo nguồn.</p>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  @layer pages {
+    .sub-page {
+      min-height: 100svh;
+      position: relative;
+      z-index: var(--z-content);
+      padding: var(--gutter);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sub-brand {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+    }
+    .sub-link {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+    .sub-hero {
+      max-width: var(--measure);
+      margin-block: auto;
+      display: grid;
+      gap: 16px;
+    }
+    .sub-hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .sub-hero p {
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+  }
+</style>

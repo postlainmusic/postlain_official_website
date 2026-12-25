@@ -1,0 +1,40 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="POSTLAIN — Điều khoản"
+  description="Điều khoản sử dụng của hệ sinh thái POSTLAIN."
+  canonical="https://postlain.com/terms/"
+>
+  <main class="legal-page">
+    <a class="tap-target legal-back" href="/">POSTLAIN</a>
+    <h1>Điều khoản</h1>
+    <p>Nội dung điều khoản sử dụng đang được đồng bộ từ bản chuẩn hiện hành.</p>
+  </main>
+</BaseLayout>
+
+<style>
+  @layer pages {
+    .legal-page {
+      min-height: 100svh;
+      position: relative;
+      z-index: var(--z-content);
+      padding: var(--gutter);
+      max-width: var(--measure);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .legal-back {
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+    }
+    p {
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+  }
+</style>
