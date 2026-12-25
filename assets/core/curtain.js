@@ -1,5 +1,6 @@
-/* POSTLAIN — Global Curtain v7.6 (Real Asset Preload + Decode + GPU Pre-warm + Synced Goodbye) */
-const MIN_DISPLAY_MS = 420;
+/* POSTLAIN — Global Curtain v8.1 (WOTY Dual-Progress Preloader: Real Asset Load + Smooth ~1.8s Display Fill, Pre-warmed GPU Reveal, Synced Goodbye) */
+const MIN_DURATION_MS = 1800;
+const HOLD_AT_FULL_MS = 180;
 let curtainEl = null;
 
 function buildCurtain() {
@@ -23,7 +24,11 @@ function setProgress(p) {
   document.documentElement.style.setProperty('--load-p', clamped.toFixed(4));
 }
 
-async function waitForRealAssets() {
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function startRealAssetTracking(onProgress) {
   const tasks = [];
   let done = 0;
 
@@ -60,47 +65,82 @@ async function waitForRealAssets() {
   }
 
   const total = Math.max(tasks.length, 1);
-  setProgress(0.14);
+  onProgress(0.08);
 
-  await Promise.all(
+  return Promise.all(
     tasks.map((task) =>
       Promise.race([
         task,
-        new Promise((r) => setTimeout(r, 2200)),
+        new Promise((r) => setTimeout(r, 3200)),
       ]).finally(() => {
         done += 1;
-        setProgress(0.14 + (done / total) * 0.86);
+        onProgress(0.08 + (done / total) * 0.92);
       })
     )
-  );
-  setProgress(1);
+  ).then(() => {
+    onProgress(1);
+  });
 }
 
 export function initCurtain() {
   curtainEl = buildCurtain();
-  const start = performance.now();
 
-  waitForRealAssets().then(() => {
-    const elapsed = performance.now() - start;
-    const waitMore = Math.max(0, MIN_DISPLAY_MS - elapsed);
+  let targetProgress = 0;
+  let displayProgress = 0;
+  let assetsReady = false;
+  let finished = false;
+  const startTime = performance.now();
 
-    setTimeout(() => {
-      // Pre-warm GPU compositor layers with two rAF ticks before lifting the curtain
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          document.documentElement.classList.add('is-ready');
-          window.dispatchEvent(new CustomEvent('postlain:ready'));
-          if (curtainEl) {
-            curtainEl.classList.add('is-done');
-          }
-        });
-      });
-    }, waitMore);
+  startRealAssetTracking((p) => {
+    if (p > targetProgress) targetProgress = p;
+  }).then(() => {
+    targetProgress = 1;
+    assetsReady = true;
   });
 
-  // Handle back/forward cache cleanly across all subwebs
+  function tick(now) {
+    if (finished) return;
+
+    const elapsed = now - startTime;
+    const timeCap = easeOutCubic(Math.min(elapsed / MIN_DURATION_MS, 1));
+    // Never rush past real asset progress, and never snap to 100% before MIN_DURATION_MS
+    const ceiling = Math.min(targetProgress, timeCap);
+    displayProgress += (ceiling - displayProgress) * 0.14;
+
+    if (ceiling - displayProgress < 0.002) {
+      displayProgress = ceiling;
+    }
+
+    setProgress(displayProgress);
+
+    if (assetsReady && elapsed >= MIN_DURATION_MS && displayProgress >= 0.996) {
+      finished = true;
+      setProgress(1);
+
+      // Hold briefly at 100% while pre-warming compositor layers before lifting curtain
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.documentElement.classList.add('is-ready');
+            window.dispatchEvent(new CustomEvent('postlain:ready'));
+            if (curtainEl) {
+              curtainEl.classList.add('is-done');
+            }
+          });
+        });
+      }, HOLD_AT_FULL_MS);
+      return;
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+
+  // Instant restore when navigating via Back/Forward (bfcache)
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) {
+      finished = true;
       document.documentElement.classList.remove('is-scattering');
       if (curtainEl) {
         curtainEl.classList.remove('is-exiting');

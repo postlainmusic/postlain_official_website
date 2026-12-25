@@ -1,13 +1,13 @@
-import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-23';
-import { initAmbient } from '/assets/core/ambient.js?v=20261225-23';
-import { initI18n } from '/assets/core/i18n.js?v=20261225-23';
+import { initCurtain, navigateWithCurtain } from '/assets/core/curtain.js?v=20261225-24';
+import { initAmbient } from '/assets/core/ambient.js?v=20261225-24';
+import { initI18n } from '/assets/core/i18n.js?v=20261225-24';
 
 /*
- * Persistent Vessel State Morph Engine (v8.0 — Zero-Compromise GPU Architecture)
+ * Persistent Vessel State Morph Engine (v8.1 — Zero-Compromise GPU Architecture)
  * - Fixed Vessel Canvas (zero width/height layout reflows)
  * - Exact clip-path: inset(top right bottom left round radius) morphing for crisp corners & 1:1 undistorted content
  * - Reactive radial-gradient ambient glow behind Vessel (no 124px box-shadow rasterization cost)
- * - On-demand rAF: sleeps completely at 0% CPU when idle, wakes immediately on scroll/resize
+ * - On-demand rAF: sleeps completely when idle, wakes immediately on scroll/resize
  */
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -208,7 +208,6 @@ function initPersistentVessel() {
     vessel.style.opacity = v.o.toFixed(3);
     vessel.style.transform = `translate3d(0, ${v.y.toFixed(1)}px, 0)`;
 
-    // Exact GPU clip-path inset morph (no width/height reflows, crisp corners always)
     vesselInner.style.clipPath = `inset(${padY.toFixed(1)}px ${padX.toFixed(1)}px ${padY.toFixed(1)}px ${padX.toFixed(1)}px round ${v.r.toFixed(1)}px)`;
     vesselInner.style.backgroundColor = `rgba(${Math.round(v.bg[0])}, ${Math.round(v.bg[1])}, ${Math.round(v.bg[2])}, ${v.bg[3].toFixed(3)})`;
     vesselInner.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
@@ -296,7 +295,6 @@ function initPersistentVessel() {
     if (Math.abs(diff) < 0.0005) {
       currentP = targetP;
       renderAt(currentP);
-      // Sleep completely at 0% CPU until next scroll/resize
       rafId = null;
       return;
     }
@@ -330,6 +328,6 @@ function initPersistentVessel() {
 
 initAmbient();
 initCurtain();
-initI18n('/assets/data/i18n.main.json?v=20261225-23');
+initI18n('/assets/data/i18n.main.json?v=20261225-24');
 initPspInteraction();
 initPersistentVessel();
