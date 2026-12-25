@@ -192,9 +192,13 @@ function initMainPage(): void {
     archive: document.getElementById("cap-archive"),
   };
 
+  const fill = document.getElementById("vessel-fill");
+  const wordmark = document.getElementById("origin-wordmark");
   let activeHref = "";
   let rafId: number | null = null;
   let lastTintKey = "";
+  let targetP = 0;
+  let currentP = 0;
 
   const TINTS: Record<string, [number, number, number]> = {
     origin: [160, 182, 224],
@@ -233,8 +237,13 @@ function initMainPage(): void {
     btn.addEventListener("click", (e) => e.stopPropagation());
   }
 
-  const update = () => {
-    rafId = null;
+  const readScroll = () => {
+    const rect = runway.getBoundingClientRect();
+    const span = Math.max(runway.offsetHeight - window.innerHeight, 1);
+    targetP = clamp(-rect.top / span, 0, 1);
+  };
+
+  const renderAt = (p: number) => {
     const isMobile = window.innerWidth <= 520;
     const baseW = isMobile ? 320 : 520;
     const baseH = isMobile ? 360 : 420;
@@ -244,41 +253,62 @@ function initMainPage(): void {
     const root = document.documentElement;
     root.style.setProperty("--psp-w", `${pspW}px`);
     root.style.setProperty("--psp-h", `${pspH}px`);
-
-    const maxScroll = Math.max(runway.offsetHeight - window.innerHeight, 1);
-    const p = clamp(window.scrollY / maxScroll, 0, 1);
     root.style.setProperty("--scene-p", p.toFixed(4));
 
-    const sample = sampleVessel(getKeyframes(isMobile), p);
-    const insetX = Math.max((baseW - sample.w) / 2, 0);
-    const insetY = Math.max((baseH - sample.h) / 2, 0);
-
-    vessel.style.setProperty("--vy", `${sample.y.toFixed(1)}px`);
-    vessel.style.setProperty("--glow-o", (sample.o * 0.85).toFixed(3));
-    vessel.style.setProperty("--glow-s", (0.88 + p * 0.24).toFixed(3));
-    vessel.style.opacity = sample.o.toFixed(3);
-    inner.style.clipPath = `inset(${insetY.toFixed(1)}px ${insetX.toFixed(1)}px ${insetY.toFixed(1)}px ${insetX.toFixed(1)}px round ${sample.r.toFixed(1)}px)`;
-    inner.style.backgroundColor = `rgba(${sample.bg[0].toFixed(0)}, ${sample.bg[1].toFixed(0)}, ${sample.bg[2].toFixed(0)}, ${sample.bg[3].toFixed(3)})`;
-    inner.style.borderColor = `rgba(${sample.bd[0].toFixed(0)}, ${sample.bd[1].toFixed(0)}, ${sample.bd[2].toFixed(0)}, ${sample.bd[3].toFixed(3)})`;
-
-    let tintKey = "origin";
-    if (p < 0.12) {
-      activeHref = "";
-    } else if (p < 0.32) {
-      activeHref = "/artist/";
-      tintKey = "music";
-    } else if (p < 0.72) {
-      activeHref = "/launcher/";
-      tintKey = "deck";
-    } else if (p < 0.88) {
-      activeHref = "/lostpain/";
-      tintKey = "ledger";
-    } else {
-      activeHref = "/about/";
-      tintKey = "archive";
+    if (wordmark) {
+      const wt = smooth(clamp(p / 0.1, 0, 1));
+      const sx = Math.max(1 - wt * 0.985, 0.015);
+      wordmark.style.transform = `scaleX(${sx.toFixed(4)})`;
+      wordmark.style.opacity = (1 - wt).toFixed(3);
+      wordmark.style.visibility = wt < 0.99 ? "visible" : "hidden";
     }
 
+    const v = sampleVessel(getKeyframes(isMobile), p);
+    const padX = Math.max((baseW - v.w) / 2, 0);
+    const padY = Math.max((baseH - v.h) / 2, 0);
+
+    // Set on root so .vessel-stage::before sibling/parent receives the glow vars
+    root.style.setProperty("--vy", `${v.y.toFixed(1)}px`);
+    root.style.setProperty("--glow-o", (v.o * 0.9).toFixed(3));
+    root.style.setProperty("--glow-s", (0.85 + Math.min(v.w / baseW, 1) * 0.25).toFixed(3));
+
+    vessel.style.opacity = v.o.toFixed(3);
+    vessel.style.transform = `translate3d(0, ${v.y.toFixed(1)}px, 0)`;
+    inner.style.clipPath = `inset(${padY.toFixed(1)}px ${padX.toFixed(1)}px ${padY.toFixed(1)}px ${padX.toFixed(1)}px round ${v.r.toFixed(1)}px)`;
+    inner.style.backgroundColor = `rgba(${Math.round(v.bg[0])}, ${Math.round(v.bg[1])}, ${Math.round(v.bg[2])}, ${v.bg[3].toFixed(3)})`;
+    inner.style.borderColor = `rgba(${Math.round(v.bd[0])}, ${Math.round(v.bd[1])}, ${Math.round(v.bd[2])}, ${v.bd[3].toFixed(3)})`;
+
+    const oOrigin = windowOpacity(p, 0.0, 0.0, 0.06, 0.11);
+    const oMusic = windowOpacity(p, 0.12, 0.17, 0.24, 0.3);
+    const oConsole = windowOpacity(p, 0.3, 0.36, 0.44, 0.5);
+    const oPersonal = windowOpacity(p, 0.5, 0.56, 0.64, 0.7);
+    const oLedger = windowOpacity(p, 0.7, 0.76, 0.84, 0.9);
+    const oArchive = windowOpacity(p, 0.88, 0.95, 1.0, 1.05);
+
+    let nextHref = "";
+    let nextLabel = "POSTLAIN Portal";
+    if (oMusic > 0.45) {
+      nextHref = "/artist/";
+      nextLabel = "PostLain Artist";
+    } else if (oConsole > 0.45 || oPersonal > 0.45) {
+      nextHref = "/launcher/";
+      nextLabel = "POSTLAIN Launcher";
+    } else if (oLedger > 0.45) {
+      nextHref = "/lostpain/";
+      nextLabel = "LOSTPAIN";
+    } else if (oArchive > 0.45) {
+      nextHref = "/about/";
+      nextLabel = "Archive";
+    }
+
+    if (nextHref !== activeHref) {
+      activeHref = nextHref;
+      vessel.setAttribute("aria-label", nextLabel);
+    }
     vessel.classList.toggle("is-interactive", Boolean(activeHref));
+
+    const tintKey =
+      p < 0.12 ? "origin" : p < 0.3 ? "music" : p < 0.7 ? "deck" : p < 0.88 ? "ledger" : "archive";
 
     if (tintKey !== lastTintKey) {
       lastTintKey = tintKey;
@@ -287,50 +317,67 @@ function initMainPage(): void {
       window.dispatchEvent(new CustomEvent("postlain:tint", { detail: { rgb } }));
     }
 
-    if (art) art.style.opacity = windowOpacity(p, 0.14, 0.19, 0.25, 0.31).toFixed(3);
-
-    const pspO = windowOpacity(p, 0.34, 0.39, 0.45, 0.5);
-    if (controls) {
-      controls.style.opacity = pspO.toFixed(3);
-      controls.classList.toggle("is-live", pspO > 0.5);
+    if (art) {
+      art.style.opacity = oMusic.toFixed(3);
+      art.style.transform = `scale(${(1.06 - oMusic * 0.06).toFixed(4)})`;
     }
-    for (const s of shoulders) s.style.opacity = pspO.toFixed(3);
+
+    if (controls) {
+      controls.style.opacity = oConsole.toFixed(3);
+      controls.classList.toggle("is-live", oConsole > 0.45);
+    }
+    for (const s of shoulders) s.style.opacity = oConsole.toFixed(3);
 
     if (screen && screenMode) {
-      const consoleO = windowOpacity(p, 0.32, 0.38, 0.46, 0.52);
-      const personalO = windowOpacity(p, 0.52, 0.58, 0.66, 0.72);
-      screen.style.opacity = Math.max(consoleO, personalO).toFixed(3);
-      screenMode.textContent = personalO > consoleO ? "PERSONAL" : "CONSOLE";
+      screen.style.opacity = Math.max(oConsole, oPersonal).toFixed(3);
+      screenMode.textContent = oPersonal >= oConsole ? "PERSONAL" : "CONSOLE";
     }
 
-    applyStaggeredCaption(caps.origin, 1 - smooth(clamp(p / 0.1, 0, 1)));
-    applyStaggeredCaption(caps.music, windowOpacity(p, 0.12, 0.18, 0.26, 0.32));
-    applyStaggeredCaption(caps.console, windowOpacity(p, 0.32, 0.38, 0.46, 0.52));
-    applyStaggeredCaption(caps.personal, windowOpacity(p, 0.52, 0.58, 0.66, 0.72));
-    applyStaggeredCaption(caps.ledger, windowOpacity(p, 0.72, 0.78, 0.86, 0.92));
-    applyStaggeredCaption(caps.archive, smooth(clamp((p - 0.88) / 0.1, 0, 1)));
+    if (fill) {
+      fill.style.opacity = oLedger.toFixed(3);
+      const fillT = smooth(clamp((p - 0.72) / 0.08, 0, 1));
+      fill.style.transform = `scaleX(${fillT.toFixed(4)})`;
+    }
+
+    applyStaggeredCaption(caps.origin, oOrigin);
+    applyStaggeredCaption(caps.music, oMusic);
+    applyStaggeredCaption(caps.console, oConsole);
+    applyStaggeredCaption(caps.personal, oPersonal);
+    applyStaggeredCaption(caps.ledger, oLedger);
+    applyStaggeredCaption(caps.archive, oArchive);
   };
 
-  const scheduleUpdate = () => {
-    if (rafId === null) rafId = requestAnimationFrame(update);
+  const ticker = () => {
+    const diff = targetP - currentP;
+    if (Math.abs(diff) >= 0.0005) {
+      currentP += diff * 0.18;
+      renderAt(currentP);
+    } else if (currentP !== targetP) {
+      currentP = targetP;
+      renderAt(currentP);
+    }
+    rafId = requestAnimationFrame(ticker);
   };
 
   const onReady = () => initHeroLaserReveal();
 
-  window.addEventListener("scroll", scheduleUpdate, { passive: true });
-  window.addEventListener("resize", scheduleUpdate, { passive: true });
+  window.addEventListener("scroll", readScroll, { passive: true });
+  window.addEventListener("resize", readScroll, { passive: true });
   window.addEventListener("postlain:ready", onReady, { once: true });
 
   if (document.documentElement.classList.contains("is-ready")) {
     initHeroLaserReveal();
   }
 
-  update();
+  readScroll();
+  currentP = targetP;
+  renderAt(currentP);
+  rafId = requestAnimationFrame(ticker);
 
   cleanupMain = () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
-    window.removeEventListener("scroll", scheduleUpdate);
-    window.removeEventListener("resize", scheduleUpdate);
+    window.removeEventListener("scroll", readScroll);
+    window.removeEventListener("resize", readScroll);
     window.removeEventListener("postlain:ready", onReady);
     window.removeEventListener("pointerup", onPointerUp);
     vessel.removeEventListener("pointerdown", onVesselDown);
