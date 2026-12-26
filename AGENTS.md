@@ -12,11 +12,37 @@ MANDATORY ENTRYPOINT FOR ALL AI/AGENT SESSIONS.
 7. Actual current HTML/CSS/JS/build/tests for the affected surface
 8. For Launcher claims/downloads, verify current release truth rather than copying stale marketing text
 
+## Superseded / Archive Docs (do not bootstrap by default)
+Treat the following under `docs/` as historical/superseded unless explicitly requested for audit or migration traceability:
+- `docs/B_C_DESIGN_GATE.md` (superseded by `docs/WEB_CREATIVE_DECISION_LOG.md` & `docs/WEB_WOTY_CREATIVE_MASTER_BLUEPRINT.md`)
+- `docs/WEB_BIG_UPDATE_PHASE1_FOUNDATION_AUDIT.md` (historical Phase 1 audit)
+- `docs/WEB_BIG_UPDATE_PHASE2_STORYBOARD.md` (marked superseded in `docs/WEB_CREATIVE_DECISION_LOG.md`)
+- `docs/WEB_BIG_UPDATE_PHASE3_DESIGN_GATE_STATUS.md` (historical Phase 3 status)
+- `docs/POSTLAIN_PHASE2_PHASE3_ANTIGRAVITY_DIRECTIVE.md` (historical directive)
+- `docs/PHASE1_DEPLOYMENT.md`, `docs/PHASE1_IDENTITY.md`, `docs/QA_REPORT.md`, `docs/PHD.md` (historical records)
+- `docs/FINANCE_SITE_UPDATE_5.0.md` (private/separate Finance surface; excluded from public POSTLAIN storytelling)
+
+## Section Lock Table (Single Source of Truth — no separate lock `.md`)
+Rules for every AI/agent session:
+- Only edit files owned by `ACTIVE_SECTION` (plus `AGENTS.md` / `PLOG.md` when explicitly updating governance/status).
+- DO NOT edit files in `LOCKED` or `FROZEN` sections without explicit owner unlock in the current turn.
+- Keep `tsc --noEmit`, Biome, and `web/` build green; report *implemented*, *verified*, *deployed*, and *device-accepted* separately.
+
+| Section ID | Status | Scope / Owned Paths |
+| :--- | :--- | :--- |
+| `S00_CORE_SHELL` | `LOCKED` | `web/src/layouts/BaseLayout.astro`, `web/src/components/Curtain.astro`, `web/src/components/AmbientField.astro`, `web/src/components/OpticalDefs.astro`, `web/src/styles/layers.css`, `web/public/_headers` |
+| `S01_MAIN_HOME` | `ACTIVE` | `web/src/pages/index.astro`, `web/src/components/MainStage.tsx`, `web/src/scripts/main.ts`, `web/src/content/main.vi.ts` |
+| `S02_LAUNCHER` | `PENDING` | `web/src/pages/launcher/index.astro`, `web/src/components/LauncherDeck.tsx` |
+| `S03_ARTIST` | `PENDING` | `web/src/pages/artist/index.astro`, `web/src/components/ArtistDarkroom.tsx` |
+| `S04_LOSTPAIN` | `PENDING` | `web/src/pages/lostpain/index.astro`, `web/src/components/LostpainLedger.tsx` |
+| `S05_ABOUT_LEGAL` | `PENDING` | `web/src/pages/about/index.astro`, `web/src/pages/privacy/index.astro`, `web/src/pages/terms/index.astro`, `web/src/components/AboutTimeline.tsx` |
+| `S06_BACKEND_LEGACY` | `FROZEN` | `functions/`, `lib/`, `migrations/`, `sites/`, `sandbox/`, `scripts/`, `tests/` |
+
 ## Public ecosystem boundaries
 - Main at `postlain.com` is the parent POSTLAIN identity and canonical first encounter.
-- Main is one continuous authored journey. Its internal narrative order is overall POSTLAIN → Launcher → Artist → LOSTPAIN → About link, but these are not exposed as section-title navigation.
+- Main is one continuous authored journey. Its internal narrative order is overall POSTLAIN -> Launcher -> Artist -> LOSTPAIN -> About link, but these are not exposed as section-title navigation.
 - Launcher is a public native-product surface at `launcher.postlain.com`. Its website explains truthful product capabilities and leads to download; it must not simulate or mock the native Launcher as a browser experience.
-- Artist is a public identity/history surface intended for `artist.postlain.com`. It may present releases, projects, chronology, artwork, film/image and authorized archive material, but does not play music; listening/viewing/actions route to appropriate destinations.
+- Artist is a public identity/history surface intended for `artist.postlain.com`. It may present releases, projects, chronology, artwork, film/image and authorized archive material, but does not play music; listening/viewing actions route to appropriate destinations.
 - About at postlain.com/about is the shared public information page for Main and all public sub-sites. Main links to About without repeating its content. Future/Labs is not part of the current Main structure.
 - LOSTPAIN is a public community/transparency surface intended for `lostpain.postlain.com`; financial/support behavior remains governed by the canonical ecosystem blueprint and live evidence.
 - No shared/global ecosystem navigation is required across sub-sites. On each public sub-site, POSTLAIN in the header returns to Main.
@@ -33,4 +59,4 @@ Main must communicate through real POSTLAIN material and continuous transformati
 Load `.agents/skills/postlain-governance/SKILL.md` first. Then load only task-relevant web/design/performance/accessibility/SEO/Cloudflare skills.
 
 ## Engineering
-Keep content crawlable, interactions interruptible, mobile separately composed, reduced-motion intentional, and performance budgets real. Avoid patch CSS and duplicated visual systems. Prefer the lowest-cost rendering layer that expresses the approved design. Fake/mock product interaction is not a substitute for real product evidence.
+Keep content crawlable, interactions interruptible, mobile separately composed, reduced-motion intentional, and performance budgets real. Avoid patch CSS and duplicate visual systems. Prefer the lowest-cost rendering layer that expresses the approved design. Fake/mock product interaction is not a substitute for real product evidence.
