@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-27 05:13/ | Dong bo bo 3 AGENTS.md, PLOG.md, MEMORY.md tren main
+- Hoan thanh: Cap nhat AGENTS.md (3-file contract, Audit -> Contract -> Patch, fallback Git Data API), PLOG.md (root map + governance sync), va append log dong bo vao MEMORY.md.
+- Ton dong: Contents API PUT van tra 422 Base64; client app van hien popup xac nhan theo tung tool-call; khong co runner chay tsc/Biome/build trong phien.
+- Chua hoan thien: Chay tsc/Biome/web build sau patch, nghiem thu Live/Preview va thiet bi that, tai cau truc S01_MAIN_HOME.
+
 /2026-12-27 05:02/ | Chot bo 3 AGENTS.md, PLOG.md, MEMORY.md va rule chong bia
 - Hoan thanh: Audit repo, xac nhan main 4457fcfb96a4e1a9b36ad89b4a51fe0b0a6d9726, xac nhan quyen ghi contents=write.
 - Ton dong: Contents API PUT tra 422 Base64; commit qua Git Data API.

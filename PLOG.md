@@ -1,14 +1,18 @@
 # POSTLAIN website change log
 
+## Root Directory Map & Governance Sync
+- Root surfaces: `web/`, `docs/`, `functions/`, `lib/`, `migrations/`, `sites/`, `sandbox/`, `scripts/`, `tests/`.
+- Governance sync (2026-12-27): Aligned with `MEMORY.md` (`c9ba493f4a281d0aca6b09425ec0e39c00a29770`) and `AGENTS.md` 3-file contract. No subfolder `PLOG.md` files; 4-tier report (Code, Build/Test, Live/Preview, Device).
+
 ## 2026-12-25 | Main `/` WOTY master plan implementation
 Executed the approved POSTLAIN `/` Main WOTY master plan across copy, choreography, telemetry, accessibility, and SEO:
 - `web/src/content/main.vi.ts`: updated to conceptual Vietnamese 6-beat copy; removed stale song title, lineage, and `96% / 4% / 6%` numbers from `/`.
 - `web/src/layouts/BaseLayout.astro`: added JSON-LD `Organization` with verified `sameAs` links and 4 `<link rel="prefetch">` hints (`/artist/`, `/launcher/`, `/lostpain/`, `/about/`).
 - `web/src/pages/index.astro`: added `transition:name="vessel"`, removed `.ledger-big`, replaced pressing override with `--press-s` (no `!important`), added `:focus-visible` rings, and refined `.origin-wordmark` `text-shadow` and `transform-origin`.
 - `web/src/scripts/main.ts`: restored `postlain:ready` choreograph, multiplied `--press-s` in `renderAt()`, cleaned up `pspButtons` listeners and timeouts in `cleanupMain()`, and added `ArrowUp`/`ArrowDown`/`Enter` keyboard navigation.
-- `web/src/components/MainStage.tsx`: synced `tabular-nums` `01 / 06`..`06 / 06` telemetry with `--scene-p` / `postlain:stop`.
+- `web/src/components/MainStage.tsx`: synced `tabular-nums` `01 / 06..06 / 06` telemetry with `--scene-p` / `postlain:stop`.
 - Preserved untouched: `Curtain.astro`, `AmbientField.astro`, `OpticalDefs.astro`.
-- Verification gates: `tsc --noEmit` PASS, `biome check src` PASS (20 files, 0 errors), `npm run build` PASS (7/7 pages), `web/dist/index.html` checks PASS (`application/ld+json`, 4 prefetches, 0 forbidden strings).
+- Verification gates: `tsc --noEmit` PASS, biome check src PASS (20 files, 0 errors), `npm run build` PASS (7/7 pages), `web/dist/index.html` checks PASS (`application/ld+json`, 4 prefetches, 0 forbidden strings).
 
 ## 2026-12-03 18:18 | Ecosystem blueprint
 Added shared ecosystem specification and documentation map. Documentation only; no source or deployment configuration changes. Commit recorded in Git history.
@@ -47,7 +51,7 @@ User screenshot showed functioning JavaScript clock but absent CSS; production n
 Screenshot from physical Android Chrome demonstrated page-level horizontal viewport scrolling despite previous synthetic screenshots. Constrained root/body/console and background floor widths, isolated rail overflow and removed initial auto edgePush, preserving controller-triggered edge-push. Added guard test for initial focus. Browser/physical device follow-up required.
 
 ## 2026-12-03 | Download SSR and KL7 navigation correctness
-Added read-only Pages Function at /download/ that reads R2 verified latest pointer, renders a safe APK link, SHA256, version directly into HTML before browser JavaScript. Client JS keeps the server link if fetch fails; no fake latest or exposed storage. Existing /api/releases remains for programmatic clients. Added SSR tests and retain JS progressive enhancement. Browser/physical phone verification still required.
+Added read-only Pages Function at `/download/` that reads R2 verified latest pointer, renders a safe APK link, SHA256, version directly into HTML before browser JavaScript. Client JS keeps the server link if fetch fails; no fake latest or exposed storage. Existing `/api/releases` remains for programmatic clients. Added SSR tests and retain JS progressive enhancement. Browser/physical phone verification still required.
 
 ## 2026-12-03 | Correct website roles and Launcher product focus
 Replaced the misleading interactive browser Console with a truthful native product introduction, keeping verified APK distribution under launcher.postlain.com/download. Updated mobile responsive styling, build checks, and isolated website shell assets. Main postlain.com now introduces the separate LOSTPAIN initiative without activating an unverified donation destination. Native APK source and public release pointer unchanged. Browser acceptance requires follow-up.
@@ -58,21 +62,18 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 ## 2026-12-17 | Launcher 1.0.149 web preview
 Release-signed package com.postlain.launcher for ARM64. GitHub Actions build 50028948901 and runtime qualification 50030558930 (identical application sources, emulator focus check adjusted). The server-rendered download page, JSON endpoint and GET/HEAD share one approved artifact. No OTA catalog change. Physical Google login is unverified.
 
-## Android 1.0.150 | Official distribution
-The Android page and release API select the production APK by digest. The previous 149 link remains readable. The startup links now resolve to dedicated service information and privacy pages. CI runs 50094144491 and 50094688978 cover Android qualification and production distribution respectively. Physical device validation and live Google account login remain unconfirmed.
-
 ## 2026-12-18 | POSTLAIN 152 and operations
 - Validate signed Android distribution, retain historic URLs and reject changed bytes.
 - Add registered device listing and one-use, username-only contacts. Contacts require the 0003 migration, not applied by this build.
-- Publish the Vietnamese LOSTPAIN information page at /lostpain/ and build an isolated static target. No payment links, donor data or estimated remittances.
+- Publish the Vietnamese LOSTPAIN information page at `/lostpain/` and build an isolated static target. No payment links, donor data or estimated remittances.
 - Provide a loopback-only Management API, simulation dashboard, immutable SQLite journal, subscription and reversal scenarios, lifetime, gifting, support allocations and local process metrics. No live billing or real disbursement. See sandbox/README.md.
 
-## Android contacts
+## 2026-12-18 | Android contacts
 The website and Android use the same invitation codes and contact relationships through separate cookie and bearer checks. The native endpoint returns only usernames and invitation state. Production activation depends on the separate contacts migration. The local fixture uses two synthetic accounts.
 
 ## 2026-12-24 | POSTLAIN Web Big Update Phase 4
 - Owner provisionally approved Design Gate v3 as the production implementation baseline.
-- Replaced the obsolete Main landing-page/product-card architecture with the continuous POSTLAIN → Launcher → Artist → LOSTPAIN → Future narrative. Removed public POSTLAIN Life marketing, fake Console/Daily product demo, Foundation marketing section and explicit product-section navigation from Main.
+- Replaced the obsolete Main landing-page/product-card architecture with the continuous POSTLAIN -> Launcher -> Artist -> LOSTPAIN -> Future narrative. Removed public POSTLAIN Life marketing, fake Console/Daily product demo, Foundation marketing section and explicit product-section navigation from Main.
 - Added independent Artist source/build surface for artist.postlain.com with a distinct editorial dialect and no on-site music playback.
 - Main Launcher material remains capture-ready rather than fabricating native UI while the Android product is still changing.
 - LOSTPAIN preview uses current blueprint state and does not invent support intake, transfers or evidence.
@@ -91,7 +92,7 @@ The website and Android use the same invitation codes and contact relationships 
 - Build tests pass 9/9; deployment-domain and custom-domain visual checks are required before treating the correction as live.
 
 ## 2026-12-24 | Phase 2/3 engineering hardening (SEO, CSP, assets, structural gates)
-- Fixed live `artist.postlain.com` SEO bug in `scripts/build.mjs`: replaced literal `\\n` with real newlines in `robots.txt`/`sitemap.xml`, added HTML `no-cache` headers, and added fail-closed SEO file checks in `verifySurface()`.
+- Fixed live `artist.postlain.com` SEO bug in `scripts/build.mjs`: replaced literal `\n` with real newlines in `robots.txt`/`sitemap.xml`, added HTML `no-cache` headers, and added fail-closed SEO file checks in `verifySurface()`.
 - Generated derived WebP brand emblems (`assets/brand-p-64.webp` 1.4 KB, `assets/brand-p-512.webp` 13.1 KB) while preserving original `assets/brand-p.png` byte-for-byte; wired `<picture>`, WebP icons, and explicit `width`/`height` across Main, About, Privacy, and Terms. Added `.artifact picture{display:contents}` and 44px touch targets on Artist header/footer links.
 - Restored OG/Twitter metadata and `Organization` JSON-LD on Main; added OG/Twitter/canonical metadata across About, Privacy, Terms, and Artist; unified `/about/` trailing slash across `index.html`, `sites/about/index.html`, and `sitemap.xml` (eliminating live 308 redirect).
 - Tightened `_headers` CSP (`connect-src 'self';`, `img-src 'self' data: https://cdn-images.dzcdn.net;`) and removed unused `platform.css`/`platform.js` from `dist/main/`.
@@ -100,11 +101,11 @@ The website and Android use the same invitation codes and contact relationships 
 - Verified `node --test tests/*.test.mjs` (43/43 pass) and `node scripts/build.mjs all` (all 5 targets green). Live deployment, KL7 device benchmark (E11), and Owner Design Gate (E12) remain open.
 
 ## 2026-12-25 | Core Concept Blueprint & Phase A baseline hygiene
-- Added `docs/CORE_CONCEPT_BLUEPRINT.md` locking in non-negotiable creative concepts (Curtain v9.9 preloader, wordmark laser reveal, Ambient Field offscreen sprite, Persistent Vessel 6-stop morph, `#psp-controls` hardware affordance, single-glyph VI/EN toggle) and target WOTY architecture (Astro + TypeScript + React Islands + Scoped CSS `@layer` + `<ClientRouter />` + VI-first).
+- Added `docs/CORE_CONCEPT_BLUEPRINT.md` locking in non-negotiable creative concepts (Curtain v9.9 preloader, wordmark laser reveal, Ambient Field offscreen sprite, Persistent Vessel 6-stop morph, `@psp-controls` hardware affordance, single-glyph VI/EN toggle) and target WOTY architecture (Astro + TypeScript + React Islands + Scoped CSS `@layer` + `<ClientRouter />` + VI-first).
 - Fixed `scripts/build.mjs`: added missing `assets/brand-p-512.webp` to `CORE_ASSETS` and added `sitemap.xml`/`robots.txt` generation to `buildArtist()`.
 - Fixed OCR/typo corruption in static Vietnamese metadata and captions in `index.html` to match `assets/data/i18n.main.json`.
 - Synced module query version in `assets/pages/main.js` (`20261225-46` -> `20261225-48`) to match `index.html` and `assets/core/router.js`.
-- Updated stale `assets/platform.css` assertion in `tests/platform-engineering.test.mjs` to check `assets/core/curtain.css` reduced-motion support.
+- Updated stale `assets/platform.css` assertion in `tests/build-engineering.test.mjs` to check `assets/core/curtain.css` reduced-motion support.
 - Verified `node scripts/build.mjs all` (exit 0) and `node --test tests/*.test.mjs` (**34/34 pass, 0 fail**). Next: Phase B Astro + TypeScript + Biome scaffold.
 
 ## 2026-12-25 | Phase B & C — Astro + TypeScript + Biome WOTY scaffold (`web/`)

@@ -1,6 +1,11 @@
 # AGENTS.md — POSTLAIN Official Website
 
-MANDATORY ENTRYPOINT FOR ALL AI/AGENT SESSIONS.
+MANDATORY ENTRYPOINT FOR ALL AI/AGENT SESSION.
+
+## Session Memory & Governance Hygiene (3-File Contract)
+- Read order at session start: `AGENTS.md` -> `MEMORY.md` (1 latest log by default; 5 logs on context shift; deeper logs when ambiguous) -> `PLOG.md` at root.
+- Write rule: After every code or architecture change, append 1 log entry to `MEMORY.md` (completed, pending, unfinished) and update `PLOG.md` at root when directory structure or constraints change. Do not scatter `PLOG.md` files across subfolders.
+- Execution flow: Audit -> Contract -> Patch. If a tool payload fails (e.g., `422 Base64` on Contents API), retry with an alternative in the same turn (Git Data API) instead of stopping to report.
 
 ## Bootstrap: must read before any change
 1. `docs/POSTLAIN_AGENT_ARCHITECTURE.md`
@@ -24,7 +29,7 @@ Treat the following under `docs/` as historical/superseded unless explicitly req
 
 ## Section Lock Table (Single Source of Truth — no separate lock `.md`)
 Rules for every AI/agent session:
-- Only edit files owned by `ACTIVE_SECTION` (plus `AGENTS.md` / `PLOG.md` when explicitly updating governance/status).
+- Only edit files owned by `ACTIVE_SECTION` (plus `AGENTS.md` / `PLOG.md` / `MEMORY.md` when explicitly updating governance/status).
 - DO NOT edit files in `LOCKED` or `FROZEN` sections without explicit owner unlock in the current turn.
 - Keep `tsc --noEmit`, Biome, and `web/` build green; report *implemented*, *verified*, *deployed*, and *device-accepted* separately.
 
