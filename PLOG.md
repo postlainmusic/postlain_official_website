@@ -3,6 +3,7 @@
 ## Root Directory Map & Governance Sync
 - Root surfaces: `web/`, `docs/`, `functions/`, `lib/`, `migrations/`, `sites/`, `sandbox/`, `scripts/`, `tests/`.
 - Governance sync (2026-12-27): Aligned with `MEMORY.md` (`c9ba493f4a281d0aca6b09425ec0e39c00a29770`) and `AGENTS.md` 3-file contract. No subfolder `PLOG.md` files; 4-tier report (Code, Build/Test, Live/Preview, Device).
+- CI Gate (2026-12-27): Added `.github/workflows/ci.yml` to run `astro check`, `biome check src`, `astro build`, and `node --test tests/*.test.mjs` on `main`.
 
 ## 2026-12-25 | Main `/` WOTY master plan implementation
 Executed the approved POSTLAIN `/` Main WOTY master plan across copy, choreography, telemetry, accessibility, and SEO:

@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-27 05:44/ | Them workflow CI Gate (.github/workflows/ci.yml) tren main
+- Hoan thanh: Them workflow CI Gate chay astro check, biome check src, astro build, va node --test tests/*.test.mjs; cap nhat PLOG.md.
+- Ton dong: Token/scope MCP hien tai chua ghi duoc .github/workflows/* (can workflows=write hoac cho CI chay sau khi co quyen).
+- Chua hoan thien: Verify workflow run that tren GitHub Actions va kiem chung deploy Pages sau commit.
+
 /2026-12-27 05:13/ | Dong bo bo 3 AGENTS.md, PLOG.md, MEMORY.md tren main
 - Hoan thanh: Cap nhat AGENTS.md (3-file contract, Audit -> Contract -> Patch, fallback Git Data API), PLOG.md (root map + governance sync), va append log dong bo vao MEMORY.md.
 - Ton dong: Contents API PUT van tra 422 Base64; client app van hien popup xac nhan theo tung tool-call; khong co runner chay tsc/Biome/build trong phien.
