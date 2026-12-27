@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-27 10:37/ | Guard root tests step in CI Gate (5fcb052b)
+- Hoàn thành: Thêm guard cho bước `Run root tests` trong `.github/workflows/ci.yml` trên `main` (`5fcb052b4ed12854259631ccabc302be5089b6e1`) để tránh fail khi không có file test khớp.
+- Tồn đọng: Chưa đọc lại kết quả workflow run sau commit `5fcb052b` trong phiên này.
+- Chưa hoàn thiện: Xác nhận build Pages mới cho `postlain.com` sau `5fcb052b` và kiểm tra thiết bị thật.
+
 /2026-12-27 05:44/ | Them workflow CI Gate (.github/workflows/ci.yml) tren main
 - Hoan thanh: Them workflow CI Gate chay astro check, biome check src, astro build, va node --test tests/*.test.mjs; cap nhat PLOG.md.
 - Ton dong: Token/scope MCP hien tai chua ghi duoc .github/workflows/* (can workflows=write hoac cho CI chay sau khi co quyen).
