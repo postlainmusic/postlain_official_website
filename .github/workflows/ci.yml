@@ -54,7 +54,7 @@ jobs:
       - name: Playwright visual scroll capture
         run: |
           npx --yes playwright@1.49.1 install --with-deps chromium
-          PLAYWRIGHT_BROWSERS_PATH=0 node scripts/visual-check.mjs || true
+          node scripts/visual-check.mjs || true
           node -e '
             const fs = require("fs");
             const p = "artifacts/visual/report.json";
