@@ -6,7 +6,7 @@ MANDATORY ENTRYPOINT FOR ALL AI/AGENT SESSION.
 - Read order at session start: `AGENTS.md` -> `MEMORY.md` (1 latest log by default; 5 logs on context shift; deeper logs when ambiguous) -> `PLOG.md` at root.
 - Write rule: After every code or architecture change, append 1 log entry to `MEMORY.md` (completed, pending, unfinished) and update `PLOG.md` at root when directory structure or constraints change. Do not scatter `PLOG.md` files across subfolders.
 - Execution flow: Audit -> Contract -> Patch. If a tool payload fails (e.g., `422 Base64` on Contents API), retry with an alternative in the same turn (Git Data API) instead of stopping to report.
-- Output cadence: Do not emit intermediate 4-tier end-of-session reports mid-chain; report the 4-tier summary (`Code`, `Build/Test`, `Live/Preview`, `Device` + `SHA` + pending items) only at the end of the turn or when hard-blocked.
+- Output cadence: Do not emit intermediate status reports mid-chain; report only at the end of the turn or when hard-blocked. For owner-facing replies, keep reporting plain and non-technical with 3 blocks: **Tình hình**, **Đã là hướng tốt nhất chưa**, **Cách xử lí giải quyết tốt nhất** (no 4-tier/SHA dumps unless explicitly asked).
 
 ## Bootstrap: must read before any change
 1. `docs/POSTLAIN_AGENT_ARCHITECTURE.md`
