@@ -23,7 +23,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
+          cache: npm
           cache-dependency-path: web/package-lock.json
 
       - name: Install web dependencies
@@ -36,6 +36,12 @@ jobs:
 
       - name: Build web dist
         run: npm --prefix web run build
+
+      - name: Verify web/dist surfaces
+        run: |
+          for route in index.html about/index.html artist/index.html launcher/index.html lostpain/index.html privacy/index.html terms/index.html _headers robots.txt sitemap.xml; do
+            test -f "web/dist/$route" || { echo "Missing web/dist/$route"; exit 1; }
+          done
 
       - name: Run root tests
         run: |
