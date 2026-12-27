@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-27 11:52/ | Diagnostic logging + partial artifact retention in visual-capture
+- Hoàn thành: Cập nhật `scripts/visual-check.mjs` (bắt từng route/stop/viewport, chụp ảnh lỗi khi vấp, ghi `report.json` kể cả khi lỗi) và `.github/workflows/ci.yml` (lưu `playwright-install.log` + `visual-check.log`, `if-no-files-found: warn`) để run `52102697050` có 0 artifact không còn mất dấu vết.
+- Tồn đọng: Chưa kiểm chứng run GitHub Actions mới sau khi commit.
+- Chưa hoàn thiện: Xác nhận có artifact PNG/JSON thật và đọc nguyên nhân lỗi trình duyệt.
+
 /2026-12-27 11:37/ | Isolate Playwright visual capture job in CI Gate
 - Hoàn thành: Tách bước tự cuộn chụp ảnh thành job `visual-capture` riêng (`needs: verify`, `continue-on-error: true`) trong `.github/workflows/ci.yml` để lỗi giao diện/trình duyệt không làm đỏ vòng kiểm tra chính.
 - Tồn đọng: Chưa kiểm chứng run GitHub Actions mới sau khi tách job.
@@ -23,8 +28,3 @@
 - Hoàn thành: Thêm guard cho bước `Run root tests` trong `.github/workflows/ci.yml` trên `main` (`5fcb052b4ed12854259631ccabc302be5089b6e1`) để tránh fail khi không có file test khớp.
 - Tồn đọng: Chưa đọc lại kết quả workflow run sau commit `5fcb052b` trong phiên này.
 - Chưa hoàn thiện: Xác nhận build Pages mới cho `postlain.com` sau `5fcb052b` và kiểm tra trạng thái bản thật.
-
-/2026-12-27 05:44/ | Thêm workflow CI Gate (.github/workflows/ci.yml) trên main
-- Hoàn thành: Thêm workflow CI Gate chạy astro check, biome check src, astro build, và node --test tests/*.test.mjs; cập nhật PLOG.md.
-- Tồn đọng: Token/scope MCP hiện tại chưa ghi được .github/workflows/* (can workflows=write hoặc cho CI chạy sau khi có quyền).
-- Chưa hoàn thiện: Verify workflow run thật trên GitHub Actions và kiểm chứng deploy Pages sau commit.

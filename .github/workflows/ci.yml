@@ -74,10 +74,19 @@ jobs:
           npm ci --prefix web
           npm --prefix web run build
 
-      - name: Playwright visual scroll capture
+      - name: Install Playwright & Chromium
+        id: install_pw
         run: |
-          npx --yes playwright@1.49.1 install --with-deps chromium
-          node scripts/visual-check.mjs || true
+          set -o pipefail
+          npx --yes playwright@1.49.1 install --with-deps chromium 2>&1 | tee artifacts-pw-install.log
+
+      - name: Run Playwright visual scroll capture
+        if: always()
+        run: |
+          mkdir -p artifacts/visual
+          if [ -f artifacts-pw-install.log ]; then cp artifacts-pw-install.log artifacts/visual/playwright-install.log; fi
+          set -o pipefail
+          node scripts/visual-check.mjs 2>&1 | tee artifacts/visual/visual-check.log || true
           test -f artifacts/visual/report.json || { echo "Missing visual report"; exit 1; }
 
       - name: Upload visual capture artifacts
@@ -86,4 +95,5 @@ jobs:
         with:
           name: visual-capture-${{ github.sha }}
           path: artifacts/visual/
+          if-no-files-found: warn
           retention-days: 7
