@@ -6,6 +6,7 @@ MANDATORY ENTRYPOINT FOR ALL AI/AGENT SESSION.
 - Read order at session start: `AGENTS.md` -> `MEMORY.md` (1 latest log by default; 5 logs on context shift; deeper logs when ambiguous) -> `PLOG.md` at root.
 - Write rule: After every code or architecture change, append 1 log entry to `MEMORY.md` (completed, pending, unfinished) and update `PLOG.md` at root when directory structure or constraints change. Do not scatter `PLOG.md` files across subfolders.
 - Execution flow: Audit -> Contract -> Patch. If a tool payload fails (e.g., `422 Base64` on Contents API), retry with an alternative in the same turn (Git Data API) instead of stopping to report.
+- Output cadence: Do not emit intermediate 4-tier end-of-session reports mid-chain; report the 4-tier summary (`Code`, `Build/Test`, `Live/Preview`, `Device` + `SHA` + pending items) only at the end of the turn or when hard-blocked.
 
 ## Bootstrap: must read before any change
 1. `docs/POSTLAIN_AGENT_ARCHITECTURE.md`
@@ -48,7 +49,6 @@ Rules for every AI/agent session:
 - Main is one continuous authored journey. Its internal narrative order is overall POSTLAIN -> Launcher -> Artist -> LOSTPAIN -> About link, but these are not exposed as section-title navigation.
 - Launcher is a public native-product surface at `launcher.postlain.com`. Its website explains truthful product capabilities and leads to download; it must not simulate or mock the native Launcher as a browser experience.
 - Artist is a public identity/history surface intended for `artist.postlain.com`. It may present releases, projects, chronology, artwork, film/image and authorized archive material, but does not play music; listening/viewing actions route to appropriate destinations.
-- About at postlain.com/about is the shared public information page for Main and all public sub-sites. Main links to About without repeating its content. Future/Labs is not part of the current Main structure.
 - LOSTPAIN is a public community/transparency surface intended for `lostpain.postlain.com`; financial/support behavior remains governed by the canonical ecosystem blueprint and live evidence.
 - No shared/global ecosystem navigation is required across sub-sites. On each public sub-site, POSTLAIN in the header returns to Main.
 - POSTLAIN ID is infrastructure, not a public product page unless owner policy changes.
