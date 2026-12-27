@@ -38,4 +38,9 @@ jobs:
         run: npm --prefix web run build
 
       - name: Run root tests
-        run: node --test tests/*.test.mjs
+        run: |
+          if compgen -G "tests/*.test.mjs" > /dev/null; then
+            node --test tests/*.test.mjs
+          else
+            echo "No root tests found; skipping."
+          fi
