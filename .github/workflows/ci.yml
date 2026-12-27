@@ -90,6 +90,50 @@ jobs:
           node scripts/visual-check.mjs 2>&1 | tee artifacts/visual/visual-check.log || true
           test -f artifacts/visual/report.json || { echo "Missing visual report"; exit 1; }
 
+      - name: Summarize visual report & prune bulky PNGs
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "artifacts/visual";
+            const reportPath = path.join(dir, "report.json");
+            const lines = ["## Visual Capture Summary", ""];
+            if (!fs.existsSync(reportPath)) {
+              lines.push("- Missing `report.json`");
+            } else {
+              const r = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+              const captures = Array.isArray(r.captures) ? r.captures : [];
+              const errors = Array.isArray(r.errors) ? r.errors : [];
+              const okCount = captures.filter((c) => !c.stepError && !c.overflowX && (!c.brokenImages || c.brokenImages.length === 0)).length;
+              lines.push(`- Captures: **${okCount}/${captures.length}** clean frames`);
+              lines.push(`- Fatal error: ${r.fatalError ? "YES" : "none"}`);
+              lines.push(`- Issues: **${errors.length}**`);
+              const keepFiles = new Set(["report.json", "visual-check.log", "playwright-install.log"]);
+              for (const c of captures) {
+                const bad = Boolean(c.stepError || c.overflowX || (c.brokenImages && c.brokenImages.length > 0));
+                if (bad && c.file) keepFiles.add(path.basename(c.file));
+              }
+              for (const entry of fs.readdirSync(dir)) {
+                if (entry.endsWith(".png") && !entry.includes("fatal") && !keepFiles.has(entry)) {
+                  fs.unlinkSync(path.join(dir, entry));
+                }
+              }
+              if (errors.length > 0) {
+                lines.push("", "| Viewport | Route | Stop | OverflowX | BrokenImgs | Error |", "| --- | --- | --- | --- | --- | --- |");
+                for (const e of errors.slice(0, 25)) {
+                  const errText = String(e.stepError || e.error || (Array.isArray(e.pageErrors) ? e.pageErrors.join("; ") : "")).replace(/\|/g, "/").slice(0, 100);
+                  lines.push(`| ${e.viewport || "-"} | ${e.route || "-"} | ${e.stop ?? "-"} | ${e.overflowX ? "YES" : "no"} | ${(e.brokenImages && e.brokenImages.length) || 0} | ${errText} |`);
+                }
+              }
+            }
+            const md = lines.join("\n") + "\n";
+            fs.writeFileSync(path.join(dir, "summary.md"), md);
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+            }
+          '
+
       - name: Upload visual capture artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -97,4 +141,4 @@ jobs:
           name: visual-capture-${{ github.sha }}
           path: artifacts/visual/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 3
