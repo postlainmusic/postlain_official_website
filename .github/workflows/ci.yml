@@ -78,7 +78,8 @@ jobs:
         id: install_pw
         run: |
           set -o pipefail
-          npx --yes playwright@1.49.1 install --with-deps chromium 2>&1 | tee artifacts-pw-install.log
+          npm --prefix web install --no-save playwright-core 2>&1 | tee artifacts-pw-install.log
+          npx --yes playwright@1.49.1 install --with-deps chromium 2>&1 | tee -a artifacts-pw-install.log
 
       - name: Run Playwright visual scroll capture
         if: always()

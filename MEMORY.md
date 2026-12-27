@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-27 12:04/ | Resolve playwright module & Chromium binary in visual-check
+- Hoàn thành: Cập nhật `scripts/visual-check.mjs` dùng `createRequire` thử nạp `playwright`/`playwright-core` từ root hoặc `web/node_modules` và dò `executablePath` Chromium trong cache; thêm cài `playwright-core` vào `.github/workflows/ci.yml` vì `web/` không có `playwright` ở root `node_modules`.
+- Tồn đọng: Chưa kiểm chứng run GitHub Actions mới sau khi commit.
+- Chưa hoàn thiện: Xác nhận artifact `visual-capture-*` chứa PNG thật và kiểm tra `report.json`.
+
 /2026-12-27 11:52/ | Diagnostic logging + partial artifact retention in visual-capture
 - Hoàn thành: Cập nhật `scripts/visual-check.mjs` (bắt từng route/stop/viewport, chụp ảnh lỗi khi vấp, ghi `report.json` kể cả khi lỗi) và `.github/workflows/ci.yml` (lưu `playwright-install.log` + `visual-check.log`, `if-no-files-found: warn`) để run `52102697050` có 0 artifact không còn mất dấu vết.
 - Tồn đọng: Chưa kiểm chứng run GitHub Actions mới sau khi commit.
@@ -23,8 +28,3 @@
 - Hoàn thành: Gỡ `tests/build-sites.test.mjs` (`823f463d`), lọc `tests/platform-engineering.test.mjs` giữ `auth/lib` (`a01eb156`), thêm `Verify web/dist surfaces` vào `.github/workflows/ci.yml` (`8f1b9b6e`); xác thực CI Gate run `52098682891` `success` và Pages deployment `d9665c5b` `success`.
 - Tồn đọng: `astro check` trong `web/` chưa kiểm chứng đủ `@astrojs/check` + `typescript`; chưa kiểm chứng live response trực tiếp trên `postlain.com` và thiết bị thật ở lượt này.
 - Chưa hoàn thiện: Đối chiếu K07 / thiết bị thật cho bản build `d9665c5b`.
-
-/2026-12-27 10:37/ | Guard root tests step in CI Gate (5fcb052b)
-- Hoàn thành: Thêm guard cho bước `Run root tests` trong `.github/workflows/ci.yml` trên `main` (`5fcb052b4ed12854259631ccabc302be5089b6e1`) để tránh fail khi không có file test khớp.
-- Tồn đọng: Chưa đọc lại kết quả workflow run sau commit `5fcb052b` trong phiên này.
-- Chưa hoàn thiện: Xác nhận build Pages mới cho `postlain.com` sau `5fcb052b` và kiểm tra trạng thái bản thật.

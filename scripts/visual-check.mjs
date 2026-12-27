@@ -1,7 +1,59 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { chromium } from "playwright";
+import os from "node:os";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+
+function loadPlaywright() {
+  const candidates = [
+    "playwright",
+    path.resolve(process.cwd(), "web/node_modules/playwright"),
+    "playwright-core",
+    path.resolve(process.cwd(), "web/node_modules/playwright-core"),
+  ];
+  for (const id of candidates) {
+    try {
+      const mod = require(id);
+      if (mod && mod.chromium) return mod;
+    } catch {
+      // try next candidate
+    }
+  }
+  throw new Error(`Cannot resolve playwright/playwright-core from candidates: ${candidates.join(", ")}`);
+}
+
+function findChromiumExecutable() {
+  if (process.env.PLAYWRIGHT_EXECUTABLE_PATH && fs.existsSync(process.env.PLAYWRIGHT_EXECUTABLE_PATH)) {
+    return process.env.PLAYWRIGHT_EXECUTABLE_PATH;
+  }
+  const roots = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    path.join(os.homedir(), ".cache/ms-playwright"),
+    "/ms-playwright",
+  ].filter(Boolean);
+
+  for (const root of roots) {
+    if (!fs.existsSync(root)) continue;
+    try {
+      const entries = fs.readdirSync(root).sort().reverse();
+      for (const entry of entries) {
+        if (!entry.startsWith("chromium")) continue;
+        const subPaths = [
+          path.join(root, entry, "chrome-linux", "chrome"),
+          path.join(root, entry, "chrome-linux64", "chrome"),
+        ];
+        for (const candidate of subPaths) {
+          if (fs.existsSync(candidate)) return candidate;
+        }
+      }
+    } catch {
+      // ignore unreadable cache dir
+    }
+  }
+  return undefined;
+}
 
 const DIST_DIR = path.resolve(process.cwd(), "web/dist");
 const OUT_DIR = path.resolve(process.cwd(), "artifacts/visual");
@@ -82,13 +134,17 @@ async function run() {
   let server;
   let browser;
   try {
+    const { chromium } = loadPlaywright();
+    const executablePath = findChromiumExecutable();
+
     const started = await startStaticServer(DIST_DIR);
     server = started.server;
     report.baseUrl = `http://127.0.0.1:${started.port}`;
 
-    console.log("[visual-check] Launching Chromium...");
+    console.log("[visual-check] Launching Chromium...", executablePath ? `(exe=${executablePath})` : "(default)");
     browser = await chromium.launch({
       headless: true,
+      ...(executablePath ? { executablePath } : {}),
       args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
     });
     console.log("[visual-check] Chromium launched.");
