@@ -3,7 +3,7 @@
 ## Root Directory Map & Governance Sync
 - Root surfaces: `web/`, `docs/`, `functions/`, `lib/`, `migrations/`, `sites/`, `sandbox/`, `scripts/`, `tests/`.
 - Governance sync (2026-12-27): Aligned with `MEMORY.md` (`5fcb052b4ed12854259631ccabc302be5089b6e1`) and 4-tier report (`Code`, `Build/Test`, `Live/Preview`, `Device`).
-- CI Gate (2026-12-27): Added `.github/workflows/ci.yml` and guarded root tests step in `5fcb052b4ed12854259631ccabc302be5089b6e1`.
+- CI Gate (2026-12-27): Added `.github/workflows/ci.yml` and guarded root tests step in `5fcb052b4ed12854259631ccabc302be5089b6e1`; retired legacy `tests/build-sites.test.mjs` (`823f463d`), pruned `tests/platform-engineering.test.mjs` to `auth/lib` guard (`a01eb156`), and added `Verify web/dist surfaces` (`8f1b9b6e`), verified green on run `52098682891` and Cloudflare Pages deployment `d9665c5b`.
 
 ## 2026-12-25 | Main `/` WOTY master plan implementation
 Executed the approved POSTLAIN `/` Main WOTY master plan across copy, choreography, telemetry, accessibility, and SEO:
@@ -11,7 +11,7 @@ Executed the approved POSTLAIN `/` Main WOTY master plan across copy, choreograp
 - `web/src/layouts/BaseLayout.astro`: added JSON-LD `Organization` with verified `sameAs` links and 4 `<link rel="prefetch">` hints (`/artist/`, `/launcher/`, `/lostpain/`, `/about/`).
 - `web/src/pages/index.astro`: added `transition:name="vessel"`, removed `.ledger-big`, replaced pressing override with `--press-s` (no `!important`), added `:focus-visible` rings, and refined `.origin-wordmark` `text-shadow` and `transform-origin`.
 - `web/src/scripts/main.ts`: restored `postlain:ready` choreography, multiplied `--press-s` in `renderAt()`, cleaned up `pspButtons` listeners and timeouts in `cleanupMain()`, and added `ArrowUp`/`ArrowDown`/`Enter` keyboard navigation.
-- `web/src/components/MainStage.tsx`: synced `tabular-nums` `01 / 06..06 / 06` telemetry with `--scene-p` / `postlain:stop`.
+- `web/src/components/MainStage.tsx`: synced `tabular-nums` `01 / 06.06 / 06` telemetry with `--scene-p` / `postlain:stop`.
 - Preserved untouched: `Curtain.astro`, `AmbientField.astro`, `OpticalDefs.astro`.
 - Verification gates: `tsc --noEmit` PASS, biome check src PASS (20 files, 0 errors), `npm run build` PASS (7/7 pages), `web/dist/index.html` checks PASS (`application/ld+json`, 4 prefetches, 0 forbidden strings).
 
@@ -84,7 +84,7 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 - Fixed live `artist.postlain.com` SEO bug in `scripts/build.mjs`: replaced literal `\n` with real newlines in `robots.txt`/`sitemap.xml`, added HTML `no-cache` headers, and added fail-closed SEO file checks in `verifySurface()`.
 - Generated derived WebP brand emblems (`assets/brand-p-64.webp` 1.4 KB, `assets/brand-p-512.webp` 13.1 KB) while preserving original `assets/brand-p.png` byte-for-byte; wired `<picture>`, WebP icons, and explicit `width`/`height` across Main, About, Privacy, and Terms. Added `.artifact picture{display:contents}` and 44px touch targets on Artist header/footer links.
 - Restored OG/Twitter metadata and `Organization` JSON-LD on Main; added OG/Twitter/canonical metadata across About, Privacy, Terms, and Artist; unified `/about/` trailing slash across `index.html`, `sites/about/index.html`, and `sitemap.xml` (eliminating live 308 redirect).
-- Tightened `_headers` CSP (`connect-src 'self';`, `img-src 'self' data: https://cdn-images.dzcdn.net;`) and removed unused `platform.css`/`platform.js` from `dist/main/`.
+- Tightened `_headers` CSP (`connect-src 'self'; img-src 'self' data: https://cdn-images.dzcdn.net;`) and removed unused `platform.css`/`platform.js` from `dist/main/`.
 - Replaced brittle layout-selector assertions in `tests/build-sites.test.mjs` with structural governance, SEO, escaped-newline, asset, image-dimension, and animation-property gates.
 - Marked superseded `docs/WEB_BIG_UPDATE_PHASE2_STORYBOARD.md` and `docs/B_C_DESIGN_GATE.md`; updated `docs/ARCHITECTURE.md` to match current topology and open Owner Gates (real Launcher captures, Artist archive metadata, official contact email, stale `/lostpain/` and `/id/` cache check).
 - Verified `node --test tests/*.test.mjs` (43/43 pass) and `node scripts/build.mjs all` (all 5 targets green). Live deployment, K07 device benchmark (E11), and Owner Design Gate (E12) remain open.
@@ -101,7 +101,7 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 - Scaffolded `web/` with Astro 5, TypeScript (strict), React Islands (`@astrojs/react`), Biome, and Vite automatic content hashing (`/_astro/*`).
 - Created single sources of truth: `web/src/styles/layers.css` (`@layer reset, tokens, base, components, motion, pages;`), `web/src/lib/wordmark.ts`, and `web/src/content/main.vi.ts`.
 - Ported Curtain v9.9 preloader (`Curtain.astro`) and offscreen-sprite Ambient Field (`AmbientField.astro`) as persisted components via Astro `<ClientRouter />` (`transition:persist`).
-- Ported lifecycle-safe Vessel 6-stop morph + Section 1 reveal (`web/src/scripts/main.ts`) with `astro:page-load` / `astro:before-swap` cleanup, plus all 7 routes (`/`, `/launcher`, `/artist`, `/lostpain`, `/about`, `/privacy`, `/terms`) and `web/public/_headers`.
+- Ported lifecycle-safe Vessel 6-stop morph + Section 1 reveal (`web/src/scripts/main.ts`) with `astro:page-load` / `astro:before-swap` cleanup, plus all 7 routes (`/`, `/launcher/`, `/artist/`, `/lostpain/`, `/about/`, `/privacy/`, `/terms/`) and `web/public/_headers`.
 - Verified `npm run build` in `web/` (**7/7 pages built in 3.03s, exit 0**). Root legacy build and `34/34` tests remain intact until Cloudflare Pages cutover.
 
 ## 2026-12-25 | Full Astro sub-surface port & SEO completion (`web/`)
