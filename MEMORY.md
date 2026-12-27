@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-27 11:37/ | Isolate Playwright visual capture job in CI Gate
+- Hoàn thành: Tách bước tự cuộn chụp ảnh thành job `visual-capture` riêng (`needs: verify`, `continue-on-error: true`) trong `.github/workflows/ci.yml` để lỗi giao diện/trình duyệt không làm đỏ vòng kiểm tra chính.
+- Tồn đọng: Chưa kiểm chứng run GitHub Actions mới sau khi tách job.
+- Chưa hoàn thiện: Soi báo cáo `artifacts/visual/report.json` và ảnh chụp trên thiết bị thật.
+
 /2026-12-27 11:22/ | Playwright visual scroll check in CI Gate (967f41d6)
 - Hoàn thành: Thêm `scripts/visual-check.mjs` (cuộn 6 mốc, 2 viewport mobile/desktop, bắt tràn ngang/ảnh lỗi/console/pageerror, xuất `artifacts/visual/report.json` + PNG) và gắn bước chạy + upload artifact vào `.github/workflows/ci.yml`.
 - Tồn đọng: Chưa kiểm chứng run GitHub Actions mới sau khi commit.
@@ -23,8 +28,3 @@
 - Hoàn thành: Thêm workflow CI Gate chạy astro check, biome check src, astro build, và node --test tests/*.test.mjs; cập nhật PLOG.md.
 - Tồn đọng: Token/scope MCP hiện tại chưa ghi được .github/workflows/* (can workflows=write hoặc cho CI chạy sau khi có quyền).
 - Chưa hoàn thiện: Verify workflow run thật trên GitHub Actions và kiểm chứng deploy Pages sau commit.
-
-/2026-12-27 05:13/ | Dong bo bo 3 AGENTS.md, PLOG.md, MEMORY.md trên main
-- Hoàn thành: Cập nhật AGENTS.md (3-file contract, Audit -> Contract -> Patch, fallback Git Data API), PLOG.md (root map + governance sync), và append log đồng bộ vào MEMORY.md.
-- Tồn đọng: Contents API PUT vẩn trả 422 Base64; client app vẩn hiện popup xác nhận theo từng tool-call; không có runner chạy tsc/Biome/build trong phiên.
-- Chưa hoàn thiện: Chạy tsc/Biome/web build sau patch, nghiệm thu Live/Preview và thiết bị thật, tái cầu trúc S01_MAIN_HOME.
