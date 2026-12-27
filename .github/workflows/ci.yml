@@ -50,3 +50,26 @@ jobs:
           else
             echo "No root tests found; skipping."
           fi
+
+      - name: Playwright visual scroll capture
+        run: |
+          npx --yes playwright@1.49.1 install --with-deps chromium
+          PLAYWRIGHT_BROWSERS_PATH=0 node scripts/visual-check.mjs || true
+          node -e '
+            const fs = require("fs");
+            const p = "artifacts/visual/report.json";
+            if (!fs.existsSync(p)) { console.error("Missing visual report"); process.exit(1); }
+            const r = JSON.parse(fs.readFileSync(p, "utf8"));
+            if (r.errors && r.errors.length > 0) {
+              console.error("Visual issues:", JSON.stringify(r.errors, null, 2));
+              process.exit(1);
+            }
+          '
+
+      - name: Upload visual capture artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-capture-${{ github.sha }}
+          path: artifacts/visual/
+          retention-days: 7

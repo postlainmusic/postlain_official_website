@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-27 11:22/ | Playwright visual scroll check in CI Gate (967f41d6)
+- Hoàn thành: Thêm `scripts/visual-check.mjs` (cuộn 6 mốc, 2 viewport mobile/desktop, bắt tràn ngang/ảnh lỗi/console/pageerror, xuất `artifacts/visual/report.json` + PNG) và gắn bước chạy + upload artifact vào `.github/workflows/ci.yml`.
+- Tồn đọng: Chưa kiểm chứng run GitHub Actions mới sau khi commit.
+- Chưa hoàn thiện: Đối chiếu ảnh chụp artifact và cảm giác chuyển động trên thiết bị thật.
+
 /2026-12-27 11:07/ | Clean CI Gate + web/dist verify + Pages deploy green (8f1b9b6e)
 - Hoàn thành: Gỡ `tests/build-sites.test.mjs` (`823f463d`), lọc `tests/platform-engineering.test.mjs` giữ `auth/lib` (`a01eb156`), thêm `Verify web/dist surfaces` vào `.github/workflows/ci.yml` (`8f1b9b6e`); xác thực CI Gate run `52098682891` `success` và Pages deployment `d9665c5b` `success`.
 - Tồn đọng: `astro check` trong `web/` chưa kiểm chứng đủ `@astrojs/check` + `typescript`; chưa kiểm chứng live response trực tiếp trên `postlain.com` và thiết bị thật ở lượt này.
@@ -23,8 +28,3 @@
 - Hoàn thành: Cập nhật AGENTS.md (3-file contract, Audit -> Contract -> Patch, fallback Git Data API), PLOG.md (root map + governance sync), và append log đồng bộ vào MEMORY.md.
 - Tồn đọng: Contents API PUT vẩn trả 422 Base64; client app vẩn hiện popup xác nhận theo từng tool-call; không có runner chạy tsc/Biome/build trong phiên.
 - Chưa hoàn thiện: Chạy tsc/Biome/web build sau patch, nghiệm thu Live/Preview và thiết bị thật, tái cầu trúc S01_MAIN_HOME.
-
-/2026-12-27 05:02/ | Chot bo 3 AGENTS.md, PLOG.md, MEMORY.md va rule chong bia
-- Hoàn thành: Audit repo, xác nhận main 4457fcb96a4e1a9b36ad89b4a51fe0b0a6d9726, xác nhận quyền ghi contents=write.
-- Tồn đọng: Contents API PUT trả 422 Base64; commit qua Git Data API.
-- Chưa hoàn thiện: Tái cầu trúc S01_MAIN_HOME, build/test runtime, nghiệm thu thiết bị.
