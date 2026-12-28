@@ -3925,7 +3925,7 @@ float snoise(vec3 v){
 }
 `;
 let _coreVS=`
-precision mediump float;
+precision highp float;
 uniform float uTime;
 uniform float uScroll;
 uniform float uVel;
@@ -3995,7 +3995,6 @@ void main(){
 }
 `.replace("n1Seed(n)","0.5+0.5*sin(n.x*5.0+n.y*3.7+uTime*0.35)");
 let _coreFS=`
-precision mediump float;
 uniform float uTime;
 uniform float uScroll;
 uniform float uTheme;
@@ -4022,10 +4021,10 @@ void main(){
   float diffK=0.22+0.78*max(dot(N,keyDir),0.0);
   float iridT=fres*1.15+vDisp*2.2+s*0.14+uTime*0.035+vSeed*0.25;
   vec3 iridD=_pal(iridT,vec3(0.52,0.56,0.68),vec3(0.32,0.34,0.42),vec3(1.0,1.0,1.0),vec3(0.58,0.67,0.82));
-  vec3 iridL=_pal(iridT,vec3(0.68,0.72,0.82),vec3(0.24,0.24,0.30),vec3(1.0,1.0,1.0),vec3(0.55,0.66,0.80));
+  vec3 iridL=_pal(iridT,vec3(0.32,0.36,0.48),vec3(0.28,0.26,0.34),vec3(1.0,1.0,1.0),vec3(0.55,0.66,0.80));
   vec3 irid=mix(iridD,iridL,uTheme);
   vec3 baseD=mix(vec3(0.06,0.08,0.13),vec3(0.14,0.18,0.27),diffK);
-  vec3 baseL=mix(vec3(0.68,0.73,0.82),vec3(0.95,0.96,0.99),diffK);
+  vec3 baseL=mix(vec3(0.10,0.12,0.18),vec3(0.58,0.63,0.74),diffK);
   vec3 col=mix(baseD,baseL,uTheme);
   vec3 vein=vec3(0.95,0.56,0.32)*pow(max(0.0,1.0-abs(vDisp*3.6)),4.0)*w4*(0.55+0.45*sin(uTime*1.3));
   col=mix(col,irid,fres*0.78+0.16);
@@ -4043,7 +4042,6 @@ let _core=new fe(_coreGeo,_coreMat);_core.frustumCulled=!1;e.add(_core);Rn+=.18,
 
 let _ribGrp=new pe,_ribs=[],_ribCount=4,_ribSeg=_mobInit?96:140;
 let _ribVS=`
-precision mediump float;
 varying vec2 vUv;
 varying vec3 vN;
 varying vec3 vV;
@@ -4056,7 +4054,6 @@ void main(){
 }
 `;
 let _ribFS=`
-precision mediump float;
 uniform float uTime;
 uniform float uScroll;
 uniform float uTheme;
