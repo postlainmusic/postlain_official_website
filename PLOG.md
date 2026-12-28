@@ -146,3 +146,6 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 
 ## 2026-12-29 | S01_MAIN_HOME material pass
 - Replaced the opt-in Canvas renderer with a material callback on the existing Main-only Resonance scene. Preserved the SVG scan, 320 columns, 36 nested frames, terrain and scene transforms. Preview only, no new surface or copy.
+
+## 2026-12-29 | S01_MAIN_HOME production
+- Main now serves the layered Resonance material pass directly without query routing. The existing control island uses one Web Audio graph including the atmosphere and transition sounds, with persistent mute and gesture resume. No changes to subpages.

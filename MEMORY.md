@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | S01_MAIN_HOME · Production
+- Hoàn thành: đưa bản vật liệu Resonance lên / theo yêu cầu owner. Bỏ nhánh preview, không tải audio-engine.js cũ. Một hệ Web Audio cho âm nền, chuyển động và sáu chuyển cảnh. Tự khởi động khi được phép, mở khi tương tác, nhớ lựa chọn tắt.
+- Kiểm tra: Chromium hai chính sách autoplay, tín hiệu âm nền, vuốt WebGL tiến/lùi, lưu mute sau reload.
+- Chưa hoàn thiện: xác nhận cảm nhận âm lượng loa và hiệu năng trên thiết bị thật.
+
 /2026-12-29/ | S01_MAIN_HOME · Material study
 - Hoàn thành: thay hẳn bản tám phiến bằng chính mô hình Resonance v4 trong /?mechanics=2. Giữ điều hướng và âm thanh thử nghiệm. Bổ sung vật liệu theo lớp, phản chiếu, sắc độ chiều sâu và độ mịn ống. Trang mặc định không kích hoạt chế độ thử.
 - Kiểm tra: Chromium SwiftShader với 7 cảnh tĩnh trên mobile sáng/tối, desktop sáng và khởi động WebGL mặc định. Chờ chủ dự án duyệt cảm giác trên máy thật.
