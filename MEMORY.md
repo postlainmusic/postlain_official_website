@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-28 12:22/ | POSTLAIN v3.0 Resonance product release on `/` (`S01_MAIN_HOME`)
+- Hoàn thành: Ship v3.0 trực tiếp làm product trên `/`. Xóa nút `#skip` ("Bỏ qua") và auto-skip 8.5s; nâng cấp `Fm()` trong `web/public/resonance/resonance.js` preload thật (`font-m.ttf`, `brand-p-512.webp`, `brand-p-64.webp`, `wordmark-postlain.svg`, WebGL `compileAsync`, route warm-up `/artist/`, `/launcher/`, `/lostpain/`, `/about/`). Loại bỏ hard visibility cutoff (`M==4` gap) trong `us()` để Session 1 → các session sau kết nối liên tục (`c.visible=M<2.8`, `w.visible=M>.65`, `T.visible=M>2.6&&M<5.6`). Nâng cấp `web/public/resonance/audio-engine.js` tự thử `audioCtx.resume()` ngay khi load + tự mở khóa ở cử chỉ đầu tiên (`pointerdown`/`touchstart`/`keydown`/`wheel`/`scroll`), xuất `window.__POSTLAIN_AUDIO__` và `postlain:audio-state`. Thêm React island `web/src/components/ResonanceControls.tsx` tối giản chỉ icon (Light/Dark 2 trạng thái, bỏ `Tự động`; Sound equalizer động, bỏ chữ `Âm thanh`), mount vào `web/src/pages/index.astro`, đồng bộ `El()` với `document.documentElement.dataset.theme`.
+- Tồn đọng: Chờ cổng kiểm chứng trước khi commit/push.
+- Chưa hoàn thiện: Kiểm tra trực quan/thiết bị thật trên desktop & mobile.
+
 /2026-12-28 04:05/ | Resonance v2.0 mockup spec, warm Web Audio synth, HUD rail & 3D mood polish
 - Hoàn thành: Tạo `docs/RESONANCE_V2_MOCKUP.md` (chẩn đoán v1.0, ghi rõ `FIRECRAWL_API_KEY` đang unset, kiến trúc âm thanh/HUD/3D và rubric `/jury`). Viết lại `web/public/resonance/audio-engine.js` thành tổng hợp âm thanh Dmaj9/pentatonic ấm áp (bỏ noise loop ồn, thêm stereo `ConvolverNode` reverb, `DynamicsCompressorNode` limiter, chime chuông mềm, mặc định OFF, sở hữu duy nhất `#mode`). Cập nhật `web/src/pages/index.astro` (khử lớp xanh khi bấm `#mark`, bỏ `#replay`, gom `#sound` + `#mode` về góc phải dưới). Chỉnh `web/public/resonance/resonance.js` dòng 3857 (`ACESFilmicToneMapping`, bỏ listener `#replay`/`#mode` trùng, ánh sáng thở theo theme).
 - Tồn đọng: Chờ kiểm tra trình duyệt/thiết bị thật; chưa commit/push.

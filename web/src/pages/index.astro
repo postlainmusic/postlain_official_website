@@ -1,4 +1,6 @@
 ---
+import ResonanceControls from "../components/ResonanceControls";
+
 const title = "POSTLAIN / Signal";
 const description =
   "POSTLAIN — nghệ sĩ indie người Việt, ứng dụng POSTLAIN Launcher cho Android và cam kết cộng đồng LOSTPAIN.";
@@ -36,6 +38,16 @@ const jsonLd = {
     <link rel="prefetch" href="/lostpain/" />
     <link rel="prefetch" href="/about/" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("postlain_theme");
+          document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
+        } catch {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
     <style is:inline>
       @font-face {
         font-family: M;
@@ -64,7 +76,7 @@ const jsonLd = {
       canvas,
       #load,
       #mark,
-      section,
+      main > section,
       #space {
         position: fixed;
         inset: 0;
@@ -92,10 +104,14 @@ const jsonLd = {
         height: 124dvh;
         background: radial-gradient(ellipse 70% 60% at 47% 105%, #475263, transparent), #060609;
       }
-      section,
+      main > section,
       #space,
       #mark {
         opacity: 0;
+      }
+      .resonance-controls {
+        opacity: 1;
+        pointer-events: auto;
       }
       #world {
         opacity: 0;
@@ -259,85 +275,8 @@ const jsonLd = {
       #giving p a:hover {
         letter-spacing: inherit;
       }
-      nav {
-        position: fixed;
-        display: inline-flex;
-        align-items: center;
-        right: max(18px, 3vw);
-        bottom: max(16px, env(safe-area-inset-bottom));
-        gap: 2px;
-        padding: 0 6px;
-        font-size: 12px;
-        letter-spacing: 0.01em;
-        border-radius: 999px;
-        border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-        background: color-mix(in srgb, Canvas 6%, transparent);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-      }
-      nav::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background: linear-gradient(180deg, color-mix(in srgb, currentColor 5%, transparent), transparent);
-        pointer-events: none;
-      }
-      button {
-        min-height: 44px;
-        min-width: 44px;
-        padding: 0 11px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-      #sound {
-        display: inline-flex;
-        align-items: center;
-        gap: 3px;
-      }
-      i {
-        display: block;
-        background: currentColor;
-        height: 5px;
-        width: 2px;
-      }
-      i:nth-child(2) {
-        height: 13px;
-      }
-      i:nth-child(3) {
-        height: 9px;
-      }
-      #sound[aria-pressed="true"] i {
-        animation: beat 0.52s infinite alternate;
-      }
-      #sound i:nth-child(2) {
-        animation-delay: -0.33s;
-      }
-      #sound i:nth-child(4) {
-        animation-delay: -0.11s;
-      }
-      @keyframes beat {
-        to {
-          transform: scaleY(1.9);
-        }
-      }
-      #sound span {
-        margin-left: 6px;
-      }
       #load {
         background: #000;
-      }
-      #skip {
-        position: fixed;
-        left: max(18px, 3vw);
-        bottom: max(16px, env(safe-area-inset-bottom));
-        color: color-mix(in srgb, currentColor 72%, transparent);
-      }
-      #mode {
-        font-size: 11px;
-        letter-spacing: 0.02em;
-        border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent);
       }
       #mark:focus-visible {
         outline: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
@@ -489,11 +428,7 @@ const jsonLd = {
       </section>
       <div id="load"><canvas id="liquid"></canvas></div>
     </main>
-    <button id="skip">Bỏ qua</button>
-    <nav aria-label="Điều khiển giao diện">
-      <button id="sound" aria-pressed="false"><i></i><i></i><i></i><i></i><span>Âm thanh</span></button>
-      <button id="mode" aria-label="Chuyển chế độ Sáng / Tối / Tự động">Tự động</button>
-    </nav>
+    <ResonanceControls client:load />
     <small id="fail"></small>
     <style is:inline>
       html[data-theme="light"] body {

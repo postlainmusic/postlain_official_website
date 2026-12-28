@@ -5,6 +5,14 @@
 - Governance sync (2026-12-27): Aligned with `MEMORY.md` (`5fcb052b4ed12854259631ccabc302be5089b6e1`) and 4-tier report (`Code`, `Build/Test`, `Live/Preview`, `Device`).
 - CI Gate (2026-12-27): Added `.github/workflows/ci.yml` and guarded root tests step in `5fcb052b4ed12854259631ccabc302be5089b6e1`; retired legacy `tests/build-sites.test.mjs` (`823f463d`), pruned `tests/platform-engineering.test.mjs` to `auth/lib` guard (`a01eb156`), and added `Verify web/dist surfaces` (`8f1b9b6e`), verified green on run `52098682891` and Cloudflare Pages deployment `d9665c5b`.
 
+## 2026-12-28 | POSTLAIN v3.0 Resonance product release (`S01_MAIN_HOME`)
+- Shipped v3.0 directly as the live `/` product (no demo docs).
+- Added `web/src/components/ResonanceControls.tsx` (`client:load` React island): minimal icon-only floating pill with 2-state Light/Dark toggle (no `Tự động`) and animated waveform Sound toggle (no visible `"Âm thanh"` label), synced in real time with `window.__POSTLAIN_AUDIO__` and `document.documentElement.dataset.theme`.
+- Updated `web/src/pages/index.astro`: removed `#skip` ("Bỏ qua"), removed static `#sound`/`#mode` buttons and legacy CSS, added early inline `postlain_theme` initializer, and mounted `<ResonanceControls client:load />`.
+- Updated `web/public/resonance/audio-engine.js`: removed default-OFF gate, attempted `audioCtx.resume()` on load with automatic one-shot unlock on first global gesture (`pointerdown`, `touchstart`, `keydown`, `wheel`, `scroll`), removed legacy `#mode`/`#sound` DOM ownership, exposed `window.__POSTLAIN_AUDIO__` + `postlain:audio-state` CustomEvent.
+- Updated `web/public/resonance/resonance.js`: removed `#skip` handler and 8.5s forced auto-skip (keeping instant `prefers-reduced-motion` bypass), removed dead `#sound.onclick`, upgraded `Fm()` to genuinely preload real assets/routes (`font-m.ttf`, `brand-p-512.webp`, `brand-p-64.webp`, `wordmark-postlain.svg`, `compileAsync`, `/artist/`, `/launcher/`, `/lostpain/`, `/about/`), removed hard visibility cutoffs and the `M==4` gap in `us()` (`c.visible=M<2.8`, `w.visible=M>.65`, `T.visible=M>2.6&&M<5.6`), and synced `El()` theme with `document.documentElement.dataset.theme`.
+- Verification: `node --check` PASS, `tsc --noEmit` PASS, `biome check src` PASS (21 files, 0 errors), `astro build` PASS (7 pages, 3.20s), `web/dist/index.html` grep PASS (no `Bỏ qua`, no `Tự động`, no `>Âm thanh<`).
+
 ## 2026-12-28 | Resonance v2.0 demo/mockup update (`S01_MAIN_HOME`)
 - Added `docs/RESONANCE_V2_MOCKUP.md` documenting v1.0 diagnosis, Firecrawl key status (`UNSET`), v2.0 audio/HUD/3D architecture, and Awwwards `/jury` rubric.
 - Overhauled `web/public/resonance/audio-engine.js` with a warm Dmaj9/pentatonic Web Audio synthesizer, procedural stereo `ConvolverNode` reverb, `DynamicsCompressorNode` limiter, soft harmonic bell `chime()`, gesture-gated default-OFF lifecycle, and exclusive `#mode` ownership.

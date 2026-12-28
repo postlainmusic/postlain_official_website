@@ -1,13 +1,13 @@
 /**
- * POSTLAIN Resonance v2.0 — Warm Web Audio ambient synthesizer.
+ * POSTLAIN Resonance v3.0 — Warm Web Audio ambient synthesizer.
  * Features:
  * - Soft harmonic D major 9 / pentatonic chord voicings mapped to scene state
- * - Slow breathing LFO on a warm low-pass filter (no noisy hiss/shimmer loop)
+ * - Slow breathing LFO on a warm low-pass filter
  * - Procedural stereo convolution reverb (ConvolverNode)
  * - Master DynamicsCompressorNode limiter
- * - Default OFF, gesture-gated, smooth ~1.2s fade-in/out, visibilitychange pause
- * - Bell-like harmonic chime() routed through reverb (-14 to -18 dB)
- * - Single owner of #mode (Tự động / Sáng / Tối) theme toggle
+ * - Autoplay attempt on load + automatic unlock on first user gesture anywhere on page
+ * - Exposes window.__POSTLAIN_AUDIO__ API + postlain:audio-state CustomEvent for React island
+ * - Smooth ~1.2s fade-in/out, visibilitychange pause/resume
  */
 (() => {
   // D major 9 / pentatonic voicings per scene: [freqs[], lowpassHz]
@@ -21,9 +21,8 @@
     [[146.83, 220.0, 277.18, 329.63], 460], // 6: End (Dmaj9 rest)
   ];
 
-  const SOUND_KEY = "postlain-sound";
-  const THEME_KEY = "postlain-theme";
   const FADE_SEC = 1.2;
+  const TARGET_GAIN = 0.16;
 
   let ctx = null;
   let master = null;
@@ -33,8 +32,31 @@
   let voices = [];
   let lfo = null;
   let active = false;
+  let muted = false;
   let rafId = 0;
   let currentScene = -1;
+  let unlockAttached = false;
+  const listeners = new Set();
+
+  function getState() {
+    return {
+      active,
+      muted,
+      ctxState: ctx ? ctx.state : "suspended",
+    };
+  }
+
+  function emitState() {
+    const state = getState();
+    for (const cb of listeners) {
+      try {
+        cb(state);
+      } catch {}
+    }
+    try {
+      window.dispatchEvent(new CustomEvent("postlain:audio-state", { detail: state }));
+    } catch {}
+  }
 
   function createReverbImpulse(audioCtx, durationSec = 2.8, decay = 2.6) {
     const rate = audioCtx.sampleRate;
@@ -46,7 +68,6 @@
       for (let i = 0; i < length; i++) {
         const t = i / length;
         const env = (1 - t) ** decay;
-        // Softly low-passed noise tail for warm room character
         const raw = Math.random() * 2 - 1;
         prev = prev * 0.72 + raw * 0.28;
         data[i] = prev * env * 0.55;
@@ -55,15 +76,39 @@
     return impulse;
   }
 
+  function rampGain(target, duration = FADE_SEC) {
+    if (!ctx || !master) return;
+    const now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+    master.gain.exponentialRampToValueAtTime(Math.max(0.0001, target), now + duration);
+  }
+
   function start() {
-    if (ctx) return;
+    if (ctx) {
+      if (!muted && ctx.state === "suspended") {
+        ctx
+          .resume()
+          .then(() => {
+            active = true;
+            rampGain(TARGET_GAIN, 0.55);
+            emitState();
+          })
+          .catch(() => emitState());
+      }
+      return;
+    }
+
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
 
     ctx = new AudioCtx();
+    ctx.onstatechange = () => {
+      emitState();
+    };
+
     const now = ctx.currentTime;
 
-    // Master limiter so audio never clips or spikes
     limiter = ctx.createDynamicsCompressor();
     limiter.threshold.setValueAtTime(-14, now);
     limiter.knee.setValueAtTime(18, now);
@@ -72,13 +117,11 @@
     limiter.release.setValueAtTime(0.22, now);
     limiter.connect(ctx.destination);
 
-    // Master gain with smooth ~1.2s fade-in (-18 dB to -24 dB bed target)
     master = ctx.createGain();
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.16, now + FADE_SEC);
+    master.gain.exponentialRampToValueAtTime(muted ? 0.0001 : TARGET_GAIN, now + FADE_SEC);
     master.connect(limiter);
 
-    // Procedural stereo convolution reverb
     const convolver = ctx.createConvolver();
     convolver.buffer = createReverbImpulse(ctx, 2.9, 2.7);
     const reverbWet = ctx.createGain();
@@ -87,7 +130,6 @@
     reverbSend.gain.value = 1.0;
     reverbSend.connect(convolver).connect(reverbWet).connect(master);
 
-    // Warm low-pass filter with slow breathing LFO
     padFilter = ctx.createBiquadFilter();
     padFilter.type = "lowpass";
     padFilter.frequency.setValueAtTime(SCENES[0][1], now);
@@ -108,7 +150,6 @@
     lfo.connect(lfoGain).connect(padFilter.frequency);
     lfo.start(now);
 
-    // 4 stereo-detuned harmonic chord voices
     const baseFreqs = SCENES[0][0];
     voices = baseFreqs.map((freq, idx) => {
       const oscA = ctx.createOscillator();
@@ -124,9 +165,7 @@
       voiceGain.gain.value = idx === 0 ? 0.22 : 0.14;
 
       const panner =
-        typeof ctx.createStereoPanner === "function"
-          ? ctx.createStereoPanner()
-          : null;
+        typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
       if (panner) {
         panner.pan.value = (idx - 1.5) * 0.28;
         oscA.connect(voiceGain);
@@ -146,44 +185,55 @@
     active = true;
     currentScene = 0;
     tick();
+
+    // Attempt immediate autoplay resume; browsers may defer until first gesture.
+    if (ctx.state === "suspended" && !muted) {
+      ctx
+        .resume()
+        .then(() => emitState())
+        .catch(() => emitState());
+    } else {
+      emitState();
+    }
   }
 
-  function stop() {
-    if (!ctx) return;
-    const c = ctx;
-    const m = master;
-    active = false;
-    currentScene = -1;
-    cancelAnimationFrame(rafId);
-
-    if (m) {
-      const now = c.currentTime;
-      m.gain.cancelScheduledValues(now);
-      m.gain.setValueAtTime(Math.max(0.0001, m.gain.value), now);
-      m.gain.exponentialRampToValueAtTime(0.0001, now + FADE_SEC);
+  function toggle() {
+    if (!ctx) {
+      muted = false;
+      start();
+      if (ctx && ctx.state === "running") {
+        chime(440.0);
+      }
+      emitState();
+      return;
     }
 
-    setTimeout(
-      () => {
-        try {
-          c.close();
-        } catch {}
-      },
-      Math.round(FADE_SEC * 1000) + 80,
-    );
-
-    ctx = null;
-    master = null;
-    limiter = null;
-    reverbSend = null;
-    padFilter = null;
-    voices = [];
-    lfo = null;
+    if (muted || ctx.state !== "running") {
+      muted = false;
+      active = true;
+      if (ctx.state === "suspended") {
+        ctx
+          .resume()
+          .then(() => {
+            rampGain(TARGET_GAIN, 0.45);
+            chime(440.0);
+            emitState();
+          })
+          .catch(() => emitState());
+      } else {
+        rampGain(TARGET_GAIN, 0.45);
+        chime(440.0);
+        emitState();
+      }
+    } else {
+      muted = true;
+      rampGain(0.0001, 0.4);
+      emitState();
+    }
   }
 
-  // Soft, bell-like harmonic chime routed through stereo reverb (-14 to -18 dB)
   function chime(freq = 587.33) {
-    if (!ctx || !master || !reverbSend || !active) return;
+    if (!ctx || !master || !reverbSend || !active || muted || ctx.state !== "running") return;
     const now = ctx.currentTime;
 
     const partials = [
@@ -238,83 +288,84 @@
     rafId = requestAnimationFrame(tick);
   }
 
-  function wire() {
-    const soundBtn = document.getElementById("sound");
-    if (soundBtn) {
-      // Remember prior choice for UI label; default OFF and always gesture-gated
-      try {
-        localStorage.setItem(SOUND_KEY, "off");
-      } catch {}
-      soundBtn.setAttribute("aria-pressed", "false");
-
-      soundBtn.addEventListener(
-        "click",
-        (e) => {
-          e.stopImmediatePropagation();
-          if (active) {
-            stop();
-            soundBtn.setAttribute("aria-pressed", "false");
-            try {
-              localStorage.setItem(SOUND_KEY, "off");
-            } catch {}
-          } else {
-            start();
-            soundBtn.setAttribute("aria-pressed", "true");
-            try {
-              localStorage.setItem(SOUND_KEY, "on");
-            } catch {}
-            chime(440.0);
-          }
-        },
-        true,
-      );
+  function unlockOnFirstGesture() {
+    if (muted) return;
+    if (!ctx) {
+      start();
+      return;
     }
+    if (ctx.state === "suspended") {
+      ctx
+        .resume()
+        .then(() => {
+          active = true;
+          rampGain(TARGET_GAIN, 0.55);
+          emitState();
+        })
+        .catch(() => emitState());
+    }
+  }
+
+  function attachUnlockListeners() {
+    if (unlockAttached) return;
+    unlockAttached = true;
+    const events = ["pointerdown", "touchstart", "keydown", "wheel", "scroll"];
+    const handler = () => {
+      unlockOnFirstGesture();
+      if (ctx && ctx.state === "running") {
+        for (const ev of events) {
+          window.removeEventListener(ev, handler, true);
+        }
+      }
+    };
+    for (const ev of events) {
+      window.addEventListener(ev, handler, { capture: true, passive: true });
+    }
+  }
+
+  window.__POSTLAIN_AUDIO__ = {
+    getState,
+    toggle,
+    subscribe(cb) {
+      if (typeof cb !== "function") return () => {};
+      listeners.add(cb);
+      try {
+        cb(getState());
+      } catch {}
+      return () => {
+        listeners.delete(cb);
+      };
+    },
+  };
+
+  function wire() {
+    // Immediately attempt autoplay on load + arm first-gesture unlock anywhere on page
+    start();
+    attachUnlockListeners();
 
     const mark = document.getElementById("mark");
     if (mark) {
-      mark.addEventListener("pointerdown", () => chime(659.25));
-    }
-
-    const modeBtn = document.getElementById("mode");
-    if (modeBtn) {
-      modeBtn.hidden = false;
-      const labels = ["Tự động", "Sáng", "Tối"];
-      const themes = ["auto", "light", "dark"];
-      const applyTheme = (idx) => {
-        const safeIdx = ((idx % 3) + 3) % 3;
-        document.documentElement.dataset.theme = themes[safeIdx];
-        modeBtn.textContent = labels[safeIdx];
-        modeBtn.setAttribute("aria-label", `Chế độ giao diện: ${labels[safeIdx]}`);
-        try {
-          localStorage.setItem(THEME_KEY, String(safeIdx));
-        } catch {}
-      };
-      let saved = 0;
-      try {
-        saved = Number.parseInt(localStorage.getItem(THEME_KEY) || "0", 10) || 0;
-      } catch {}
-      applyTheme(saved);
-
-      // Own #mode exclusively in capture phase to prevent duplicate listeners
-      modeBtn.addEventListener(
-        "click",
-        (e) => {
-          e.stopImmediatePropagation();
-          saved = (saved + 1) % 3;
-          applyTheme(saved);
-          chime(saved === 1 ? 587.33 : 440.0);
-        },
-        true,
-      );
+      mark.addEventListener("pointerdown", () => {
+        if (!muted) unlockOnFirstGesture();
+        chime(659.25);
+      });
     }
 
     document.addEventListener("visibilitychange", () => {
       if (!ctx) return;
       if (document.hidden) {
         ctx.suspend().catch(() => {});
-      } else if (active) {
-        ctx.resume().catch(() => {});
+      } else if (active && !muted) {
+        ctx
+          .resume()
+          .then(() => emitState())
+          .catch(() => {});
       }
+    });
+
+    window.addEventListener("postlain:theme-change", (e) => {
+      const mode = e && e.detail;
+      chime(mode === "light" ? 587.33 : 440.0);
     });
   }
 
