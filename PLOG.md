@@ -5,6 +5,12 @@
 - Governance sync (2026-12-27): Aligned with `MEMORY.md` (`5fcb052b4ed12854259631ccabc302be5089b6e1`) and 4-tier report (`Code`, `Build/Test`, `Live/Preview`, `Device`).
 - CI Gate (2026-12-27): Added `.github/workflows/ci.yml` and guarded root tests step in `5fcb052b4ed12854259631ccabc302be5089b6e1`; retired legacy `tests/build-sites.test.mjs` (`823f463d`), pruned `tests/platform-engineering.test.mjs` to `auth/lib` guard (`a01eb156`), and added `Verify web/dist surfaces` (`8f1b9b6e`), verified green on run `52098682891` and Cloudflare Pages deployment `d9665c5b`.
 
+## 2026-12-28 | POSTLAIN v4.0 Resonance 3D & Mobile Physics (`S01_MAIN_HOME`)
+- Upgraded `web/public/resonance/resonance.js` (line 3857 only; Three.js r170 lines 1–3856 untouched) with procedural 512x256 equirectangular studio `envMap`, Fresnel rim shader (`onBeforeCompile`), orbital particle field (`Points` `ShaderMaterial`), theme-aware 3-point lighting consolidated into `El()`, damped pointer parallax, mobile DPR/segment guardrails, and spring/momentum/magnetic-detent scroll physics (`[0..6]`, interruptible, `wheel`/`touch*`/`keydown`, `prefers-reduced-motion`, `main.dataset.cur` preserved).
+- Updated `web/src/pages/index.astro` with `overscroll-behavior-y: none` to eliminate mobile rubber-band bounce interfering with custom scroll physics.
+- Verification: `node --check` PASS, `tsc --noEmit` PASS, `biome check src` PASS, `astro build` PASS (7 pages), Reviewer 1 APPROVE, Reviewer 2 APPROVE, Forensic Auditor CLEAN.
+- Pending: Physical mobile device visual & touch-feel check.
+
 ## 2026-12-28 | POSTLAIN v3.0 Resonance product release (`S01_MAIN_HOME`)
 - Shipped v3.0 directly as the live `/` product (no demo docs).
 - Added `web/src/components/ResonanceControls.tsx` (`client:load` React island): minimal icon-only floating pill with 2-state Light/Dark toggle (no `Tự động`) and animated waveform Sound toggle (no visible `"Âm thanh"` label), synced in real time with `window.__POSTLAIN_AUDIO__` and `document.documentElement.dataset.theme`.
