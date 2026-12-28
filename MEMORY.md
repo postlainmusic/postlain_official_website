@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | S01_MAIN_HOME · Mechanics v2 opt-in
+- Hoàn thành: thêm bản xem thử /?mechanics=2 trên Main, tám phiến chiếu phối cảnh, sáu chuyển động, Web Audio theo thao tác. Mặc định vẫn dùng Resonance đã rollback về v4. Không thay lời, các trang con hoặc engine v4.
+- Kiểm tra: harness Chromium với markup Main, không hydration React, ảnh 7 mốc ở 4 viewport và thử touch tiến/lùi, API âm thanh. Chờ CI, Cloudflare và xác nhận trên máy thật.
+- Chưa hoàn thiện: thử chất âm, FPS, thanh URL động và gu hình ảnh trước quyết định thay trang chính.
+
 /2026-12-28 13:05/ | POSTLAIN v5.0 Resonance WOTY Organic Sculpture Upgrade (`S01_MAIN_HOME`)
 - Hoàn thành: Nâng cấp toàn diện `/` (`S01_MAIN_HOME`) lên hệ điêu khắc hữu cơ 3 lớp trong `web/public/resonance/resonance.js`: xóa hoàn toàn các khối thô cũ (`c` 960 hộp, `w` 36 khung chữ nhật, `T`/`U` mặt phẳng sóng + wireframe cam); thay bằng Layer 1 Living Sculptural Core (`SphereGeometry` `64×48` mobile / `96×72` desktop, custom GLSL `ShaderMaterial` với 3D Ashima/Simplex noise, morph smoothstep liên tục across `M ∈ [0,6]`, finite-difference shader normals, Fresnel glass/pearl, thin-film iridescence theo `dark`/`light`, key/rim specular & subsurface pulse), Layer 2 Articulated Kinetic Ribbons (4 `TubeGeometry` trên quỹ đạo `CatmullRomCurve3` có sheen pulse dọc `uv.x`, morph liên tục không cắt cứng `pt = M > 3.85`), và Layer 3 Atmospheric Halo billboard + bụi sao `_pts` sáng theo vận tốc. Làm chậm và mượt nhịp chuyển cảnh (`kSt: 34/56`, `kDp: 9.5/11.5`, idle snap `280ms`, ease `4.2`, overlap `(In-n-0.08)/0.84`, text fade `(abs(g)-0.08)/0.38`, parallax `3.8`, wheel `0.00105`). Sửa mobile framing trên `web/src/pages/index.astro` (`#giving p`, gradient scrim `#future`, safe-area clearance cho `#play h2`/`#future h1`).
 - Tồn đọng: Chờ kiểm tra trực quan & cảm giác vuốt trên thiết bị mobile thật.

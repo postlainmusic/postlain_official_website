@@ -140,3 +140,6 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 - Removed legacy root frontend files (`index.html`, `assets/`, `sites/about`, `sites/artist`, `sites/lostpain`, `sites/privacy`, `sites/terms`, `prototypes/`). Backend (`functions/`, `lib/`, `migrations/`, `sandbox/`) remains intact.
 - Cloudflare Pages `postlain-official-website` builds directly from `web/dist` (`npm ci --prefix web && npm --prefix web run build`).
 - Verified `npm --prefix web run build` (**7/7 pages built in 3.43s, exit 0**).
+
+## 2026-12-29 | S01_MAIN_HOME Mechanics v2
+- Opt in through /?mechanics=2 in web/src/pages/index.astro. Public root retains the reverted Resonance assets. Preview uses projected 3D leaves on Canvas 2D and gesture-driven Web Audio through the current controls. No new route, content or third-party dependencies. Pending device acceptance.

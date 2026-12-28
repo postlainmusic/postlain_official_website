@@ -450,7 +450,480 @@ const jsonLd = {
         background: radial-gradient(ellipse 70% 60% at 47% 105%, #475263, transparent), #060609 !important;
       }
     </style>
-    <script src="/resonance/resonance.js" defer></script>
-    <script src="/resonance/audio-engine.js" defer></script>
+    <style is:inline>
+      html.mechanics, .mechanics body {height:100%;overflow:hidden}
+      .mechanics main {overflow:clip;pointer-events:auto;touch-action:pan-x pinch-zoom}
+      .mechanics #space,.mechanics #world {opacity:1;inset:0;width:100%;height:100%}
+      .mechanics h1,.mechanics h2 {letter-spacing:-.052em;line-height:1.06}
+      .mechanics p {letter-spacing:-.015em;text-wrap:pretty}
+      .mechanics #future {background:linear-gradient(160deg,#040818df,transparent 49%,#040818ef)}
+      .mechanics #giving p {width:min(31vw,27ch)}
+      .mechanics #end h1,.mechanics #end p {left:54%;width:41%}
+      .mechanics-rail {position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:5vw;display:flex;z-index:5}
+      .mechanics-rail button {width:clamp(21px,5vw,30px);height:44px;display:grid;place-items:center}
+      .mechanics-rail button:before {content:"";width:4px;height:4px;border-radius:8px;background:currentColor;opacity:.44}
+      .mechanics-rail [aria-current=true]:before {width:17px;opacity:1;background:#5178ff}
+      @media(max-aspect-ratio:4/5){
+        .mechanics #giving p,.mechanics #end p,.mechanics #artist p,.mechanics #personal p {
+          top:auto;bottom:max(13%,78px);width:86%;left:7%;font-size:min(4vw,2.16svh)
+        }
+        .mechanics #end h1 {left:6%;width:90%}
+        .mechanics #play p {top:21%;font-size:min(4vw,2.16svh)}
+        .mechanics #play h2 {bottom:13%;font-size:min(14vw,7svh)}
+        .mechanics #play h1 {font-size:min(18vw,9svh);top:7%}
+        .mechanics #personal h1 {font-size:min(12vw,6svh)}
+        .mechanics #end a {margin-top:.6em}
+      }
+      @media(min-aspect-ratio:4/5) and (max-height:600px){
+        .mechanics #end h1 {top:11%;font-size:6.9vh}
+        .mechanics #end p {top:37%;font-size:3.3vh}
+        .mechanics #play h2,.mechanics #future h1 {bottom:21%}
+        .mechanics #artist p {bottom:23%;width:26%;font-size:3.15vh}
+        .mechanics #personal p {bottom:24%;font-size:3.1vh}
+        .mechanics #play p {bottom:23%}
+        .mechanics #giving p {top:7%;font-size:3.2vh}
+      }
+      @media(min-aspect-ratio:4/5){
+        .mechanics #artist h1 {font-size:min(7vw,10.3vh);top:5%}
+        .mechanics #artist p {bottom:12%;width:min(29vw,30ch)}
+        .mechanics #play h2 {bottom:15%;font-size:min(6vw,8vh)}
+        .mechanics #personal p {bottom:18%;width:min(34vw,26ch)}
+        .mechanics #giving p {top:8%}
+      }
+      .mechanics #future {background:linear-gradient(165deg,#020615ea,transparent 45%,#02061555 55%,#020615f5)}
+      .mechanics #future p,.mechanics #future h1 {text-shadow:0 2px 15px #030817}
+    </style>
+    <script is:inline>
+(() => {
+  // Mount just one renderer. Classic scripts retain dependency order on the public route.
+  if (new URLSearchParams(location.search).get("mechanics") !== "2") {
+    for (const src of ["/resonance/resonance.js", "/resonance/audio-engine.js"]) {
+      const script = document.createElement("script");
+      script.async = false;
+      script.src = src;
+      document.body.append(script);
+    }
+    return;
+  }
+  const root = document.documentElement, stage = document.querySelector("main");
+  const canvas = document.getElementById("world"), ctx = canvas.getContext("2d");
+  const mark = document.getElementById("mark"), sections = [...stage.querySelectorAll("section")];
+  const letters = [...mark.querySelectorAll("path")].map(node => ({
+    path: new Path2D(node.getAttribute("d")), box: node.getBBox()
+  }));
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (x,a=0,b=1) => Math.min(b,Math.max(a,x));
+  const mix = (a,b,u) => a+(b-a)*u;
+  const ease = x => x*x*(3-2*x);
+  const ramp = (a,b,x) => ease(clamp((x-a)/(b-a)));
+  const {sin,cos,PI,abs} = Math;
+  root.classList.add("mechanics");
+  document.getElementById("load").hidden = true;
+  mark.hidden = true;
+  const rail = document.createElement("div");
+  rail.className = "mechanics-rail";
+  const dots = [mark,...sections].map((el,i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-label",i ? el.querySelector("h1").innerText : "POSTLAIN");
+    btn.onclick = () => go(i);
+    rail.append(btn);
+    return btn;
+  });
+  document.body.append(rail);
+  let W,H,portrait,dpr,position=0,anchor=0,anim,drag,frame=0,prev=0,clock=0;
+  const durations=[1500,1180,1320,1550,1650,1450];
+  function wake(){
+    if(!frame && !document.hidden) frame=requestAnimationFrame(render);
+  }
+  function resize(){
+    const view = window.visualViewport;
+    const normal = view && view.scale === 1;
+    W = Math.round(normal ? view.width : innerWidth);
+    H = Math.round(normal ? view.height : innerHeight);
+    if(!W || !H) return;
+    portrait=W/H<.81;
+    dpr=Math.min(devicePixelRatio,2.75,Math.sqrt(3600000/(W*H)));
+    stage.style.width=W+"px";
+    stage.style.height=H+"px";
+    canvas.width=Math.round(W*dpr);
+    canvas.height=Math.round(H*dpr);
+    ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+    wake();
+  }
+  addEventListener("resize",resize);
+  window.visualViewport?.addEventListener("resize",resize);
+  reduced.addEventListener("change",()=>go(anchor));
+  addEventListener("postlain:theme-change",wake);
+  function go(to){
+    drag=null;
+    anchor=clamp(to,0,6);
+    const delta=abs(position-anchor);
+    const index=clamp(Math.floor(Math.min(position,anchor)),0,5);
+    if(reduced.matches || delta<.001 || delta>1.001){
+      position=anchor;
+      anim=null;
+      prev=position;
+    } else {
+      anim={start:performance.now(),from:position,ms:durations[index]*Math.pow(delta,.7)};
+    }
+    wake();
+  }
+  stage.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary){ if(drag)go(drag.origin); return; }
+    if(e.button!==0 || e.target.closest("button"))return;
+    const origin=Math.round(position);
+    drag={id:e.pointerId,origin,start:position,x:e.clientX,y:e.clientY,last:e.clientY,
+      t:performance.now(),v:0,held:false};
+  });
+  stage.addEventListener("pointermove",e=>{
+    if(!drag || drag.id!==e.pointerId)return;
+    const d=drag,dy=d.y-e.clientY;
+    if(!d.held){
+      if(abs(dy)<12 || abs(dy)<1.4*abs(e.clientX-d.x))return;
+      d.held=true;
+      stage.setPointerCapture(e.pointerId);
+      d.start=position;
+      d.origin=Math.round(position);
+      anim=null;
+    }
+    const t=performance.now(),dt=Math.max(1,t-d.t);
+    d.v=mix(d.v,(d.last-e.clientY)/dt,1-Math.exp(-dt/42));
+    d.last=e.clientY;
+    d.t=t;
+    if(!reduced.matches)position=clamp(d.start+.30*Math.tanh(dy/125),0,6);
+    wake();
+  });
+  function release(e){
+    if(!drag || drag.id!==e.pointerId)return;
+    const d=drag;
+    drag=null;
+    if(!d.held || e.type==="pointercancel"){
+      if(d.held)go(d.origin);
+      return;
+    }
+    const dy=d.y-e.clientY,v=d.v*Math.exp(-(performance.now()-d.t)/70);
+    const commit=abs(dy)>clamp(H*.14,72,112) || (abs(dy)>44 && Math.sign(dy)*v>.65);
+    go(d.origin+(commit ? Math.sign(dy) : 0));
+  }
+  stage.addEventListener("pointerup",release);
+  stage.addEventListener("pointercancel",release);
+  let wheelTime=-Infinity,total=0,spent=false;
+  addEventListener("wheel",e=>{
+    if(e.ctrlKey || abs(e.deltaX)>abs(e.deltaY))return;
+    e.preventDefault();
+    const now=performance.now();
+    if(now-wheelTime>200){spent=false;total=0}
+    wheelTime=now;
+    total+=e.deltaY*(e.deltaMode===1?22:e.deltaMode===2?H:1);
+    if(!spent && abs(total)>30){
+      spent=true;
+      if(!anim || Math.sign(total)!==Math.sign(anchor-position))go(Math.round(position)+Math.sign(total));
+    }
+  },{passive:false});
+  addEventListener("keydown",e=>{
+    if(e.repeat || e.ctrlKey || e.altKey || e.metaKey)return;
+    if(e.key===" " && e.target.closest("button,a"))return;
+    const n={ArrowDown:1,ArrowRight:1,PageDown:1," ":1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1,Home:-6,End:6}[e.key];
+    if(n){e.preventDefault();go(Math.round(position)+n)}
+  });
+
+  // Short, procedurally excited resonators. All nodes share the opt-in master.
+  let audio,out,enabled=false,slide,filter,pan,room,lastHit=-1;
+  const listeners=new Set();
+  const state=()=>({active:enabled,muted:!enabled,ctxState:audio?.state||"suspended"});
+  function emit(){listeners.forEach(fn=>fn(state()))}
+  function initAudio(){
+    audio=new AudioContext();
+    out=audio.createGain();
+    out.gain.value=0;
+    const comp=audio.createDynamicsCompressor();
+    comp.threshold.value=-12;
+    comp.ratio.value=8;
+    out.connect(comp).connect(audio.destination);
+    const noise=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
+    const data=noise.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+    const source=audio.createBufferSource();
+    source.buffer=noise;
+    source.loop=true;
+    filter=audio.createBiquadFilter();
+    filter.type="bandpass";
+    slide=audio.createGain();
+    slide.gain.value=0;
+    pan=audio.createStereoPanner();
+    source.connect(filter).connect(slide).connect(pan).connect(out);
+    source.start();
+    const ir=audio.createBuffer(2,audio.sampleRate*.82,audio.sampleRate);
+    for(let k=0;k<2;k++){
+      const ch=ir.getChannelData(k);
+      for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/ch.length,5);
+    }
+    const tail=audio.createConvolver();
+    tail.buffer=ir;
+    room=audio.createGain();
+    room.gain.value=.15;
+    pan.connect(room).connect(tail).connect(out);
+    audio.onstatechange=emit;
+  }
+  function hit(weight,x,soft){
+    if(!enabled || audio.state!=="running")return;
+    const t=audio.currentTime;
+    if(t-lastHit<.055)return;
+    lastHit=t;
+    const at=audio.createStereoPanner();
+    at.pan.value=clamp(x,-.8,.8);
+    at.connect(out);
+    at.connect(room);
+    const modes=[1,1.61,2.82,4.38,7.51,10.18,13.27,19.32];
+    modes.forEach((ratio,i)=>{
+      const osc=audio.createOscillator(),gain=audio.createGain();
+      const f=(87+(1-weight)*221)*ratio;
+      const decay=(.12+.43*weight)/(1+i*.39)*(soft?.6:1);
+      osc.frequency.setValueAtTime(f*(i?1.015:1.43),t);
+      osc.frequency.exponentialRampToValueAtTime(f,t+.032);
+      const level=(.24+.16*weight)*(.6+.4*abs(cos(i*(x+.5))))/(1+i*(soft?1.65:.74));
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(level,t+(soft?.008:.002));
+      gain.gain.exponentialRampToValueAtTime(.00001,t+decay);
+      osc.connect(gain).connect(at);
+      osc.start(t);
+      osc.stop(t+decay+.01);
+    });
+  }
+  window.__POSTLAIN_AUDIO__={getState:state,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},
+    async toggle(){
+      if(!window.AudioContext)return;
+      if(!audio)initAudio();
+      enabled=!enabled;
+      out.gain.setTargetAtTime(enabled?.65:0,audio.currentTime,.025);
+      if(enabled){await audio.resume();hit(.52,0,true)}
+      else setTimeout(()=>{if(!enabled)audio.suspend()},180);
+      emit();wake();
+    }};
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)audio?.suspend();
+    else {if(enabled)audio.resume();wake()}
+  });
+  const events=[[.28,.21,0],[.73,.64,.48],[1.31,.26,-.6],[1.52,.38,0],[1.76,.86,.65],
+    [2.14,.36,-.5],[2.78,1,.36],[3.34,.4,0],[3.68,.56,-.47],[4.27,.31,.22],[4.64,.88,0]];
+  function sound(p,dt){
+    if(!enabled)return;
+    const speed=clamp(abs(p-prev)/dt*.75),t=audio.currentTime;
+    const space=ramp(4,4.85,p)*(1-ramp(5,6,p));
+    const air=1-.91*Math.exp(-(((p-2.34)/.16)**2));
+    filter.frequency.setTargetAtTime(180+speed*1150*(1-space*.86),t,.036);
+    slide.gain.setTargetAtTime(.23*speed*air*(1-ramp(5,5.8,p)),t,.035);
+    room.gain.setTargetAtTime(.13+space*.82,t,.09);
+    pan.pan.setTargetAtTime(.52*sin(p*PI),t,.05);
+    if(abs(p-prev)<.45)for(const [cue,w,x] of events){
+      if((p>=cue)!==(prev>=cue))hit(w,x,p<prev);
+    }
+  }
+  // Eight rigid leaves. Pose coordinates are camera-space, in units of stage span.
+  function pose(k,i,t){
+    const u=(i-3.5)/3.5,s=Math.sign(u),j=abs(u),b=sin(t*.74+i*.45);
+    // x,y,z, width,height,depth, roll,yaw,pitch
+    switch(k){
+      case 0:return [u*.425,0,0,.112,.169,.04,0,0,0];
+      case 1:return [u*.407,.13-.32*j*j,.085*cos(u*3),.103,.365+.04*b,.091,-.58*u,.63*u+.14,.52*u+.18*b];
+      case 2:return [u*.414,.016*u,-.065*u,.108,.25+.095*j**3,.13,.05,.24,-.39+.045*b];
+      case 3:return [-u*.09,u*.345,-u*.095,.092,.258-.064*u,.15,1.81,.25+.2*u,-.53+.1*b];
+      case 4:return [u*.34+s*.076,.095*s-.17*u,.15*j-.1,.081,.35-.12*j,.084,.42*s,.07+.64*s,.46*u+.09*b];
+      case 5:return [s*(.29+j*.61),.09*u,.38-.84*j,.225,2.25,.41,-.43,.65*s,.19*s];
+      default:return [u*.365,.012*u,.21*u,.104,.036+.014*j,.38,.034,-.23+.025*b,.03*u];
+    }
+  }
+  const bright=["#182337","#51647b","#ecf3fb","#9baabb","#45566a","#d9e3ed","#f8fbff","#8293a9","#273548"];
+  const dark=["#060915","#142036","#738498","#36455b","#0a1220","#667b93","#c2cfdb","#203049","#080d18"];
+  const blue=["#000b56","#0030b6","#538bff","#0b4afa","#001674","#133fe5","#79caff","#0638ed","#020d65"];
+  function metal(x,y,X,Y,palette,shift=0){
+    const grad=ctx.createLinearGradient(x,y,X,Y);
+    palette.forEach((c,i)=>grad.addColorStop(i/8+sin(i*PI/8)*shift,c));
+    return grad;
+  }
+  function polygon(points,fill,line,width=.7){
+    ctx.beginPath();
+    for(const [x,y] of points)ctx.lineTo(x,y);
+    ctx.closePath();
+    ctx.fillStyle=fill;
+    ctx.fill();
+    if(line){ctx.lineWidth=width;ctx.strokeStyle=line;ctx.stroke()}
+  }
+  function leaf(p,i,shine,alpha){
+    const [x,y,z,w,h,d,r,a,b]=p;
+    const C=cos(r),S=sin(r),A=cos(a),B=sin(a),D=cos(b),E=sin(b);
+    function project(U,V,L){
+      const u=U*w,v=V*h,l=L*d;
+      const m=u*A+(v*E+l*D)*B,n=v*D-l*E;
+      const q=2.7/(2.7-z+u*B-(v*E+l*D)*A);
+      return [(x+C*m-S*n)*q,(y+S*m+C*n)*q];
+    }
+    const outline=[[-.5,-.39],[-.47,-.46],[-.34,-.5],[.34,-.5],[.47,-.46],[.5,-.39],
+      [.5,.39],[.47,.46],[.34,.5],[-.34,.5],[-.47,.46],[-.5,.39]];
+    const ring=(l,k=1)=>outline.map(([u,v])=>project(u*k,v*k,l));
+    const front=ring(.5),back=ring(-.5);
+    const color=sin(i*1.7+shine)*.104;
+    const face=(palette)=>metal(...project(-.55,-.43,.5),...project(.41,.58,.5),palette,color);
+    ctx.globalAlpha=alpha;
+    polygon(back,face(dark));
+    for(let j=0;j<12;j++){
+      const n=(j+1)%12;
+      const g=metal(...back[j],...front[n],j===5||j===11?dark:bright,color);
+      polygon([back[j],back[n],front[n],front[j]],g,"#97add550",.0008);
+    }
+    polygon(front,face(bright),"#dce8ff",.001);
+    polygon(ring(.501,.955),face(i===3||i===4?blue:dark),"#071226",.0016);
+    polygon(ring(.502,.904),face(i===3?blue:bright),"#c1d6ea",.001);
+    // Machined channels on the inner faces, with a captive ceramic bearing.
+    for(let j=-2;j<3;j++){
+      const u=j*.098;
+      polygon([[u-.017,-.326],[u+.017,-.326],[u+.017,.075],[u-.017,.075]].map(([u,v])=>project(u,v,.506)),
+        j===0?"#063cdb":"#08142888","#fbffff77",.00055);
+    }
+    for(const [rad,col] of [[.233,face(dark)],[.187,face(bright)],[.14,"#081226"],[.082,face(blue)],[.038,"#c1e3ff"]]){
+      const ring=[];
+      for(let m=0;m<24;m++){
+        const angle=m*PI/12;
+        ring.push(project(rad*cos(angle),.254+rad*Math.min(1.1,w/h)*sin(angle),.51));
+      }
+      polygon(ring,col);
+    }
+  }
+  function draw(p,t){
+    ctx.clearRect(0,0,W,H);
+    const k=clamp(Math.floor(p),0,5),u=p-k;
+    const span=portrait?Math.min(W*.91,H*.54):Math.min(W*.58,H*.66);
+    const sizes=portrait?[1,1,.91,.94,.94,1,.85]:[1,1,1,1,.98,1,.86];
+    const centers=portrait?[.5,.49,.55,.47,.49,.5,.49]:[.5,.55,.48,.5,.57,.5,.5];
+    const xs=portrait?[.5,.5,.5,.5,.5,.5,.5]:[.5,.61,.57,.30,.5,.5,.255];
+    const f=ease(u);
+    const scale=span*mix(sizes[k],sizes[k+1],f);
+    const cx=W*mix(xs[k],xs[k+1],f),cy=H*mix(centers[k],centers[k+1],f);
+    const logoS=Math.min(W*(portrait?.94:.82)/554,H*.23/97);
+    if(p>.04){
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.scale(scale,scale);
+      const shadow=ctx.createRadialGradient(0,0,.01,0,0,.52);
+      shadow.addColorStop(0,"#08163366");shadow.addColorStop(1,"#08163300");
+      ctx.save();
+      ctx.globalAlpha=ramp(.1,.8,p);
+      ctx.translate(0,.37+.11*Math.max(0,1-abs(p-3)));
+      ctx.scale(1,.1);
+      ctx.fillStyle=shadow;
+      ctx.fillRect(-.6,-.6,1.2,1.2);
+      ctx.restore();
+      const parts=letters.map(({box},i)=>{
+        const from=pose(k,i,t),to=pose(k+1,i,t);
+        const side=(i-3.5)/3.5;
+        let phase=f;
+        if(k===0){
+          from[0]=(box.x+box.width/2-269)*logoS/scale;
+          from[3]=box.width*logoS/scale;
+          from[4]=80*logoS/scale;
+          phase=ramp(.1+.18*abs(side),.85+.13*abs(side),u);
+        }
+        if(k===1)phase=ramp(i*.063,.51+i*.063,u);
+        if(k===3)phase=ramp(.19,.93,u);
+        if(k===4)phase=ramp(.1,.94,u);
+        const v=from.map((a,j)=>mix(a,to[j],phase));
+        const pulse=sin(phase*PI);
+        if(k===0){v[7]+=pulse*.91;v[1]+=.068*pulse}
+        if(k===1){v[2]+=.12*pulse;v[8]-=.6*pulse}
+        if(k===2){
+          const angle=ramp(.18,.91,u)*1.81;
+          const radius=side*mix(.414,.357,f);
+          v[0]=cos(angle)*radius+.16*sin(PI*u);
+          v[1]=sin(angle)*radius+.18*sin(PI*u);
+          v[6]=angle+.05*(1-f);
+          v[7]-=.87*pulse;
+        }
+        if(k===3){v[0]+=.071*Math.sign(side)*pulse;v[2]-=.12*pulse}
+        if(k===4){v[2]+=.54*pulse;v[7]+=.31*pulse*Math.sign(side)}
+        if(k===5){v[0]+=.12*side*pulse;v[7]+=pulse*1.01}
+        return {i,v};
+      });
+      parts.sort((a,b)=>a.v[2]-b.v[2]);
+      const opacity=ramp(.07,.34,p);
+      // Cobalt torsion shaft connecting the bearings.
+      const ordered=[...parts].sort((a,b)=>a.i-b.i);
+      ctx.globalAlpha=opacity;
+      for(let i=1;i<8;i++){
+        if(i===4)ctx.globalAlpha=opacity*(1-ramp(3.08,3.4,p)+ramp(5.7,6,p));
+        else ctx.globalAlpha=opacity;
+        const a=ordered[i-1].v,b=ordered[i].v;
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+        ctx.strokeStyle="#0a2379";ctx.lineWidth=.054-.032*ramp(5.5,6,p);ctx.stroke();
+        ctx.strokeStyle="#548cff";ctx.lineWidth=.016;ctx.stroke();
+      }
+      for(const part of parts)leaf(part.v,part.i,t*.58+p*5,opacity);
+      if(p>5.5){
+        ctx.globalAlpha=ramp(5.5,6,p);
+        ctx.beginPath();
+        ctx.moveTo(-.39,-.013);
+        ctx.lineTo(.43,.014);
+        ctx.strokeStyle="#1243fa";
+        ctx.lineWidth=.011;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if(p<.5){
+      ctx.save();
+      ctx.translate(W/2,H/2);
+      ctx.scale(logoS,logoS);
+      ctx.translate(-269,-40);
+      const light=root.dataset.theme==="light";
+      const ink=ctx.createLinearGradient(0,0,538,0);
+      const sheen=.5+.42*sin(.62*t);
+      const base=light?"#08173b":"#e6eeff";
+      ink.addColorStop(0,base);ink.addColorStop(sheen-.075,base);
+      ink.addColorStop(sheen,light?"#2451ab":"#849dda");
+      ink.addColorStop(sheen+.075,base);ink.addColorStop(1,base);
+      ctx.fillStyle=ink;
+      letters.forEach(({box,path},i)=>{
+        const angle=ramp(.045+abs(i-3.5)*.035,.33+abs(i-3.5)*.035,p);
+        const x=box.x+box.width/2;
+        ctx.save();
+        ctx.translate(x,40);
+        ctx.scale(cos(angle*1.57),1);
+        ctx.translate(-x,-40);
+        ctx.globalAlpha=1-angle**3;
+        ctx.fill(path,"evenodd");
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+  }
+  function render(time){
+    frame=0;
+    const dt=clamp((time-clock)/1000,.001,.08);
+    clock=time;
+    if(anim){
+      const u=clamp((time-anim.start)/anim.ms);
+      position=mix(anim.from,anchor,u*u*u*(10+u*(-15+6*u)));
+      if(u>=1)anim=null;
+    }
+    const p=position;
+    stage.dataset.cur=p.toFixed(3);
+    sections.forEach((el,i)=>{
+      const diff=p-i-1;
+      const opacity=1-ramp(.065,.34,abs(diff));
+      el.inert=opacity<.8;
+      el.style.visibility=opacity?"visible":"hidden";
+      el.style.opacity=opacity;
+      el.style.transform="translateY("+(-diff*34)+"px)";
+    });
+    dots.forEach((dot,i)=>dot.setAttribute("aria-current",String(Math.round(p)===i)));
+    draw(p,reduced.matches?0:time/1000);
+    sound(p,dt);
+    prev=p;
+    if(anim || !reduced.matches)wake();
+    else if(enabled)slide.gain.setTargetAtTime(0,audio.currentTime,.03);
+  }
+  resize();
+})();
+    </script>
   </body>
 </html>
