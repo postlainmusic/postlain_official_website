@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-28 04:05/ | Resonance v2.0 mockup spec, warm Web Audio synth, HUD rail & 3D mood polish
+- Hoàn thành: Tạo `docs/RESONANCE_V2_MOCKUP.md` (chẩn đoán v1.0, ghi rõ `FIRECRAWL_API_KEY` đang unset, kiến trúc âm thanh/HUD/3D và rubric `/jury`). Viết lại `web/public/resonance/audio-engine.js` thành tổng hợp âm thanh Dmaj9/pentatonic ấm áp (bỏ noise loop ồn, thêm stereo `ConvolverNode` reverb, `DynamicsCompressorNode` limiter, chime chuông mềm, mặc định OFF, sở hữu duy nhất `#mode`). Cập nhật `web/src/pages/index.astro` (khử lớp xanh khi bấm `#mark`, bỏ `#replay`, gom `#sound` + `#mode` về góc phải dưới). Chỉnh `web/public/resonance/resonance.js` dòng 3857 (`ACESFilmicToneMapping`, bỏ listener `#replay`/`#mode` trùng, ánh sáng thở theo theme).
+- Tồn đọng: Chờ kiểm tra trình duyệt/thiết bị thật; chưa commit/push.
+- Chưa hoàn thiện: Chạy lại `scripts/awwwards-watch.mjs` khi có `FIRECRAWL_API_KEY`.
+
 /2026-12-28 03:52/ | Install 4 Awwwards agent skills in `.agents/skills/`
 - Hoàn thành: Cài 4 skill Awwwards vào `.agents/skills/`: `awwwards-scoring` (`SandroHub013/awwwards-skill`), `awwwards-build` (`juliobsz/skills`), `awwwards-quality-sites` (`MengTo/Skills`), và `awwwards-3d` (`tsogjavklann/awwwards-3d`).
 - Tồn đọng: Không.

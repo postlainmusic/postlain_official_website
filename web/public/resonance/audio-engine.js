@@ -1,48 +1,58 @@
 /**
- * POSTLAIN Resonance — Multi-layered generative Web Audio engine.
- * Replaces the basic white-noise bandpass loop with a scene-reactive
- * sub drone, detuned ambient pad, scroll-velocity shimmer, and tactile chimes.
+ * POSTLAIN Resonance v2.0 — Warm Web Audio ambient synthesizer.
+ * Features:
+ * - Soft harmonic D major 9 / pentatonic chord voicings mapped to scene state
+ * - Slow breathing LFO on a warm low-pass filter (no noisy hiss/shimmer loop)
+ * - Procedural stereo convolution reverb (ConvolverNode)
+ * - Master DynamicsCompressorNode limiter
+ * - Default OFF, gesture-gated, smooth ~1.2s fade-in/out, visibilitychange pause
+ * - Bell-like harmonic chime() routed through reverb (-14 to -18 dB)
+ * - Single owner of #mode (Tự động / Sáng / Tối) theme toggle
  */
 (() => {
+  // D major 9 / pentatonic voicings per scene: [freqs[], lowpassHz]
   const SCENES = [
-    // [rootHz, fifthHz, ninthHz, filterHz]
-    [65.41, 98.0, 146.83, 420], // 0: Signal (C2)
-    [73.42, 110.0, 164.81, 520], // 1: Artist (D2)
-    [82.41, 123.47, 196.0, 680], // 2: Console (E2)
-    [87.31, 130.81, 220.0, 600], // 3: Personal (F2)
-    [98.0, 146.83, 246.94, 480], // 4: LOSTPAIN (G2)
-    [110.0, 164.81, 261.63, 760], // 5: Future (A2)
-    [65.41, 130.81, 196.0, 380], // 6: End (C2)
+    [[146.83, 220.0, 277.18, 329.63], 520], // 0: Signal (Dmaj9)
+    [[146.83, 185.0, 220.0, 329.63], 600], // 1: Artist (Dadd9)
+    [[164.81, 220.0, 246.94, 329.63], 660], // 2: Console (E sus/add)
+    [[123.47, 185.0, 220.0, 293.66], 560], // 3: Personal (Bm7)
+    [[110.0, 164.81, 220.0, 277.18], 500], // 4: LOSTPAIN (A)
+    [[146.83, 220.0, 293.66, 369.99], 700], // 5: Future (D major open)
+    [[146.83, 220.0, 277.18, 329.63], 460], // 6: End (Dmaj9 rest)
   ];
+
+  const SOUND_KEY = "postlain-sound";
+  const THEME_KEY = "postlain-theme";
+  const FADE_SEC = 1.2;
 
   let ctx = null;
   let master = null;
-  let droneOsc = null;
-  let padOscs = [];
+  let limiter = null;
+  let reverbSend = null;
   let padFilter = null;
-  let shimmerGain = null;
-  let shimmerFilter = null;
+  let voices = [];
   let lfo = null;
   let active = false;
-  let lastScroll = 0;
   let rafId = 0;
+  let currentScene = -1;
 
-  function createNoiseBuffer(audioCtx) {
-    const len = audioCtx.sampleRate * 3;
-    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    // Pink-ish noise for smoother air texture
-    let b0 = 0;
-    let b1 = 0;
-    let b2 = 0;
-    for (let i = 0; i < len; i++) {
-      const w = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + w * 0.029;
-      b1 = 0.985 * b1 + w * 0.032;
-      b2 = 0.95 * b2 + w * 0.048;
-      data[i] = (b0 + b1 + b2 + w * 0.05) * 0.45;
+  function createReverbImpulse(audioCtx, durationSec = 2.8, decay = 2.6) {
+    const rate = audioCtx.sampleRate;
+    const length = Math.floor(rate * durationSec);
+    const impulse = audioCtx.createBuffer(2, length, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < length; i++) {
+        const t = i / length;
+        const env = (1 - t) ** decay;
+        // Softly low-passed noise tail for warm room character
+        const raw = Math.random() * 2 - 1;
+        prev = prev * 0.72 + raw * 0.28;
+        data[i] = prev * env * 0.55;
+      }
     }
-    return buf;
+    return impulse;
   }
 
   function start() {
@@ -51,65 +61,90 @@
     if (!AudioCtx) return;
 
     ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    // Master limiter so audio never clips or spikes
+    limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.setValueAtTime(-14, now);
+    limiter.knee.setValueAtTime(18, now);
+    limiter.ratio.setValueAtTime(8, now);
+    limiter.attack.setValueAtTime(0.01, now);
+    limiter.release.setValueAtTime(0.22, now);
+    limiter.connect(ctx.destination);
+
+    // Master gain with smooth ~1.2s fade-in (-18 dB to -24 dB bed target)
     master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 1.1);
-    master.connect(ctx.destination);
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.16, now + FADE_SEC);
+    master.connect(limiter);
 
-    // 1. Sub drone
-    const droneGain = ctx.createGain();
-    droneGain.gain.value = 0.22;
-    const droneFilter = ctx.createBiquadFilter();
-    droneFilter.type = "lowpass";
-    droneFilter.frequency.value = 180;
-    droneOsc = ctx.createOscillator();
-    droneOsc.type = "sine";
-    droneOsc.frequency.value = SCENES[0][0];
-    droneOsc.connect(droneFilter).connect(droneGain).connect(master);
-    droneOsc.start();
+    // Procedural stereo convolution reverb
+    const convolver = ctx.createConvolver();
+    convolver.buffer = createReverbImpulse(ctx, 2.9, 2.7);
+    const reverbWet = ctx.createGain();
+    reverbWet.gain.value = 0.48;
+    reverbSend = ctx.createGain();
+    reverbSend.gain.value = 1.0;
+    reverbSend.connect(convolver).connect(reverbWet).connect(master);
 
-    // 2. Ambient pad (3 harmonic voices with slow LFO filter sweep)
+    // Warm low-pass filter with slow breathing LFO
     padFilter = ctx.createBiquadFilter();
     padFilter.type = "lowpass";
-    padFilter.frequency.value = 460;
-    padFilter.Q.value = 1.4;
-    const padGain = ctx.createGain();
-    padGain.gain.value = 0.085;
-    padFilter.connect(padGain).connect(master);
+    padFilter.frequency.setValueAtTime(SCENES[0][1], now);
+    padFilter.Q.value = 0.9;
 
-    padOscs = SCENES[0].slice(0, 3).map((freq, idx) => {
-      const osc = ctx.createOscillator();
-      osc.type = idx === 0 ? "triangle" : "sine";
-      osc.frequency.value = freq * (idx === 2 ? 2 : 1);
-      osc.detune.value = (idx - 1) * 5.5;
-      osc.connect(padFilter);
-      osc.start();
-      return osc;
-    });
+    const padDry = ctx.createGain();
+    padDry.gain.value = 0.38;
+    const padWet = ctx.createGain();
+    padWet.gain.value = 0.65;
+    padFilter.connect(padDry).connect(master);
+    padFilter.connect(padWet).connect(reverbSend);
 
     lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
     lfo.type = "sine";
-    lfo.frequency.value = 0.14;
-    lfoGain.gain.value = 110;
+    lfo.frequency.value = 0.09;
+    lfoGain.gain.value = 120;
     lfo.connect(lfoGain).connect(padFilter.frequency);
-    lfo.start();
+    lfo.start(now);
 
-    // 3. Scroll-velocity shimmer (pink noise bandpass)
-    const noiseSrc = ctx.createBufferSource();
-    noiseSrc.buffer = createNoiseBuffer(ctx);
-    noiseSrc.loop = true;
-    shimmerFilter = ctx.createBiquadFilter();
-    shimmerFilter.type = "bandpass";
-    shimmerFilter.frequency.value = 900;
-    shimmerFilter.Q.value = 2.2;
-    shimmerGain = ctx.createGain();
-    shimmerGain.gain.value = 0.015;
-    noiseSrc.connect(shimmerFilter).connect(shimmerGain).connect(master);
-    noiseSrc.start();
+    // 4 stereo-detuned harmonic chord voices
+    const baseFreqs = SCENES[0][0];
+    voices = baseFreqs.map((freq, idx) => {
+      const oscA = ctx.createOscillator();
+      const oscB = ctx.createOscillator();
+      oscA.type = idx === 0 ? "triangle" : "sine";
+      oscB.type = "sine";
+      oscA.frequency.setValueAtTime(freq, now);
+      oscB.frequency.setValueAtTime(freq, now);
+      oscA.detune.value = -4.5 + idx * 1.2;
+      oscB.detune.value = 4.5 - idx * 1.1;
+
+      const voiceGain = ctx.createGain();
+      voiceGain.gain.value = idx === 0 ? 0.22 : 0.14;
+
+      const panner =
+        typeof ctx.createStereoPanner === "function"
+          ? ctx.createStereoPanner()
+          : null;
+      if (panner) {
+        panner.pan.value = (idx - 1.5) * 0.28;
+        oscA.connect(voiceGain);
+        oscB.connect(voiceGain);
+        voiceGain.connect(panner).connect(padFilter);
+      } else {
+        oscA.connect(voiceGain);
+        oscB.connect(voiceGain);
+        voiceGain.connect(padFilter);
+      }
+
+      oscA.start(now);
+      oscB.start(now);
+      return { oscA, oscB };
+    });
 
     active = true;
-    lastScroll = window.scrollY;
+    currentScene = 0;
     tick();
   }
 
@@ -118,40 +153,66 @@
     const c = ctx;
     const m = master;
     active = false;
+    currentScene = -1;
     cancelAnimationFrame(rafId);
+
     if (m) {
-      m.gain.cancelScheduledValues(c.currentTime);
-      m.gain.setTargetAtTime(0.0001, c.currentTime, 0.08);
+      const now = c.currentTime;
+      m.gain.cancelScheduledValues(now);
+      m.gain.setValueAtTime(Math.max(0.0001, m.gain.value), now);
+      m.gain.exponentialRampToValueAtTime(0.0001, now + FADE_SEC);
     }
-    setTimeout(() => {
-      try {
-        c.close();
-      } catch {}
-    }, 320);
+
+    setTimeout(
+      () => {
+        try {
+          c.close();
+        } catch {}
+      },
+      Math.round(FADE_SEC * 1000) + 80,
+    );
+
     ctx = null;
     master = null;
-    droneOsc = null;
-    padOscs = [];
+    limiter = null;
+    reverbSend = null;
     padFilter = null;
-    shimmerGain = null;
-    shimmerFilter = null;
+    voices = [];
     lfo = null;
   }
 
-  function chime(freq = 523.25) {
-    if (!ctx || !master || !active) return;
+  // Soft, bell-like harmonic chime routed through stereo reverb (-14 to -18 dB)
+  function chime(freq = 587.33) {
+    if (!ctx || !master || !reverbSend || !active) return;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.008, now + 0.35);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-    osc.connect(g).connect(master);
-    osc.start(now);
-    osc.stop(now + 0.6);
+
+    const partials = [
+      { ratio: 1, gain: 0.14, decay: 1.65 },
+      { ratio: 2, gain: 0.045, decay: 0.95 },
+      { ratio: 3.01, gain: 0.018, decay: 0.55 },
+    ];
+
+    const out = ctx.createGain();
+    out.gain.value = 1.0;
+    const toneFilter = ctx.createBiquadFilter();
+    toneFilter.type = "lowpass";
+    toneFilter.frequency.setValueAtTime(2400, now);
+    out.connect(toneFilter);
+    toneFilter.connect(master);
+    toneFilter.connect(reverbSend);
+
+    partials.forEach((p) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq * p.ratio, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(p.gain, now + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+      osc.connect(g).connect(out);
+      osc.start(now);
+      osc.stop(now + p.decay + 0.05);
+    });
   }
 
   function tick() {
@@ -159,28 +220,33 @@
     const main = document.querySelector("main");
     const cur = main ? Number.parseFloat(main.dataset.cur || "0") : 0;
     const idx = Math.max(0, Math.min(SCENES.length - 1, Math.round(cur)));
-    const scene = SCENES[idx];
-    const now = ctx.currentTime;
 
-    if (droneOsc) droneOsc.frequency.setTargetAtTime(scene[0], now, 0.35);
-    padOscs.forEach((osc, i) => {
-      osc.frequency.setTargetAtTime(scene[i] * (i === 2 ? 2 : 1), now, 0.45);
-    });
-    if (padFilter) padFilter.frequency.setTargetAtTime(scene[3], now, 0.35);
-
-    const vel = Math.abs(window.scrollY - lastScroll);
-    lastScroll = window.scrollY;
-    if (shimmerGain && shimmerFilter) {
-      shimmerGain.gain.setTargetAtTime(Math.min(0.14, 0.015 + vel * 0.0012), now, 0.08);
-      shimmerFilter.frequency.setTargetAtTime(750 + Math.min(2200, vel * 14), now, 0.1);
+    if (idx !== currentScene) {
+      currentScene = idx;
+      const [freqs, filterHz] = SCENES[idx];
+      const now = ctx.currentTime;
+      voices.forEach((v, i) => {
+        const f = freqs[i] || freqs[0];
+        v.oscA.frequency.setTargetAtTime(f, now, 0.85);
+        v.oscB.frequency.setTargetAtTime(f, now, 0.92);
+      });
+      if (padFilter) {
+        padFilter.frequency.setTargetAtTime(filterHz, now, 0.75);
+      }
     }
+
     rafId = requestAnimationFrame(tick);
   }
 
   function wire() {
     const soundBtn = document.getElementById("sound");
     if (soundBtn) {
-      // Override the mockup's basic white-noise click handler
+      // Remember prior choice for UI label; default OFF and always gesture-gated
+      try {
+        localStorage.setItem(SOUND_KEY, "off");
+      } catch {}
+      soundBtn.setAttribute("aria-pressed", "false");
+
       soundBtn.addEventListener(
         "click",
         (e) => {
@@ -188,10 +254,16 @@
           if (active) {
             stop();
             soundBtn.setAttribute("aria-pressed", "false");
+            try {
+              localStorage.setItem(SOUND_KEY, "off");
+            } catch {}
           } else {
             start();
             soundBtn.setAttribute("aria-pressed", "true");
-            chime(392.0);
+            try {
+              localStorage.setItem(SOUND_KEY, "on");
+            } catch {}
+            chime(440.0);
           }
         },
         true,
@@ -205,33 +277,44 @@
 
     const modeBtn = document.getElementById("mode");
     if (modeBtn) {
-      // Make Light / Dark / Auto toggle visible immediately
       modeBtn.hidden = false;
       const labels = ["Tự động", "Sáng", "Tối"];
+      const themes = ["auto", "light", "dark"];
       const applyTheme = (idx) => {
-        const themes = ["auto", "light", "dark"];
-        document.documentElement.dataset.theme = themes[idx];
-        modeBtn.textContent = labels[idx];
+        const safeIdx = ((idx % 3) + 3) % 3;
+        document.documentElement.dataset.theme = themes[safeIdx];
+        modeBtn.textContent = labels[safeIdx];
+        modeBtn.setAttribute("aria-label", `Chế độ giao diện: ${labels[safeIdx]}`);
         try {
-          localStorage.setItem("postlain-theme", String(idx));
+          localStorage.setItem(THEME_KEY, String(safeIdx));
         } catch {}
       };
       let saved = 0;
       try {
-        saved = Number.parseInt(localStorage.getItem("postlain-theme") || "0", 10) || 0;
+        saved = Number.parseInt(localStorage.getItem(THEME_KEY) || "0", 10) || 0;
       } catch {}
-      applyTheme(saved % 3);
-      modeBtn.addEventListener("click", () => {
-        saved = (saved + 1) % 3;
-        applyTheme(saved);
-        chime(saved === 1 ? 587.33 : 440.0);
-      });
+      applyTheme(saved);
+
+      // Own #mode exclusively in capture phase to prevent duplicate listeners
+      modeBtn.addEventListener(
+        "click",
+        (e) => {
+          e.stopImmediatePropagation();
+          saved = (saved + 1) % 3;
+          applyTheme(saved);
+          chime(saved === 1 ? 587.33 : 440.0);
+        },
+        true,
+      );
     }
 
     document.addEventListener("visibilitychange", () => {
       if (!ctx) return;
-      if (document.hidden) ctx.suspend();
-      else if (active) ctx.resume();
+      if (document.hidden) {
+        ctx.suspend().catch(() => {});
+      } else if (active) {
+        ctx.resume().catch(() => {});
+      }
     });
   }
 

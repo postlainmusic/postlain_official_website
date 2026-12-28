@@ -123,6 +123,10 @@ const jsonLd = {
         cursor: pointer;
         text-decoration: none;
         padding: 0;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
       }
       a {
         pointer-events: auto;
@@ -135,7 +139,9 @@ const jsonLd = {
       }
       a:focus-visible,
       button:focus-visible {
-        outline: 3px solid #8095ff;
+        outline: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+        outline-offset: 3px;
+        border-radius: 6px;
       }
       small {
         font: 500 0.71em / 1.4 monospace;
@@ -147,6 +153,14 @@ const jsonLd = {
         height: 23%;
         top: 38.5%;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+        transition: opacity 0.18s ease;
+      }
+      #mark:active {
+        opacity: 0.9;
       }
       svg {
         position: absolute;
@@ -247,20 +261,38 @@ const jsonLd = {
       }
       nav {
         position: fixed;
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        left: 3vw;
-        bottom: max(12px, env(safe-area-inset-bottom));
-        gap: 12px;
+        right: max(18px, 3vw);
+        bottom: max(16px, env(safe-area-inset-bottom));
+        gap: 2px;
+        padding: 0 6px;
         font-size: 12px;
-        letter-spacing: 0;
+        letter-spacing: 0.01em;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+        background: color-mix(in srgb, Canvas 6%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      nav::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(180deg, color-mix(in srgb, currentColor 5%, transparent), transparent);
+        pointer-events: none;
       }
       button {
         min-height: 44px;
-        padding: 0 7px;
+        min-width: 44px;
+        padding: 0 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
       #sound {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 3px;
       }
@@ -298,19 +330,19 @@ const jsonLd = {
       }
       #skip {
         position: fixed;
-        right: 4%;
-        bottom: max(12px, env(safe-area-inset-bottom));
-        color: #bbb;
-      }
-      #mode,
-      #replay {
-        font-size: 11px;
+        left: max(18px, 3vw);
+        bottom: max(16px, env(safe-area-inset-bottom));
+        color: color-mix(in srgb, currentColor 72%, transparent);
       }
       #mode {
+        font-size: 11px;
         letter-spacing: 0.02em;
+        border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent);
       }
       #mark:focus-visible {
-        outline: 2px solid white;
+        outline: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+        outline-offset: 6px;
+        border-radius: 4px;
       }
       #fail {
         position: fixed;
@@ -388,7 +420,8 @@ const jsonLd = {
           height: 135dvh;
         }
         nav {
-          left: 5%;
+          right: 4%;
+          left: auto;
         }
       }
       @media (max-height: 480px) and (orientation: landscape) {
@@ -456,11 +489,10 @@ const jsonLd = {
       </section>
       <div id="load"><canvas id="liquid"></canvas></div>
     </main>
-    <nav>
+    <button id="skip">Bỏ qua</button>
+    <nav aria-label="Điều khiển giao diện">
       <button id="sound" aria-pressed="false"><i></i><i></i><i></i><i></i><span>Âm thanh</span></button>
       <button id="mode" aria-label="Chuyển chế độ Sáng / Tối / Tự động">Tự động</button>
-      <button id="replay" hidden>Phát lại</button>
-      <button id="skip">Bỏ qua</button>
     </nav>
     <small id="fail"></small>
     <style is:inline>
@@ -477,10 +509,6 @@ const jsonLd = {
       }
       html[data-theme="dark"] #space {
         background: radial-gradient(ellipse 70% 60% at 47% 105%, #475263, transparent), #060609 !important;
-      }
-      #mode {
-        display: inline-flex !important;
-        align-items: center;
       }
     </style>
     <script src="/resonance/resonance.js" defer></script>

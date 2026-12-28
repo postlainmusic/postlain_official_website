@@ -5,6 +5,12 @@
 - Governance sync (2026-12-27): Aligned with `MEMORY.md` (`5fcb052b4ed12854259631ccabc302be5089b6e1`) and 4-tier report (`Code`, `Build/Test`, `Live/Preview`, `Device`).
 - CI Gate (2026-12-27): Added `.github/workflows/ci.yml` and guarded root tests step in `5fcb052b4ed12854259631ccabc302be5089b6e1`; retired legacy `tests/build-sites.test.mjs` (`823f463d`), pruned `tests/platform-engineering.test.mjs` to `auth/lib` guard (`a01eb156`), and added `Verify web/dist surfaces` (`8f1b9b6e`), verified green on run `52098682891` and Cloudflare Pages deployment `d9665c5b`.
 
+## 2026-12-28 | Resonance v2.0 demo/mockup update (`S01_MAIN_HOME`)
+- Added `docs/RESONANCE_V2_MOCKUP.md` documenting v1.0 diagnosis, Firecrawl key status (`UNSET`), v2.0 audio/HUD/3D architecture, and Awwwards `/jury` rubric.
+- Overhauled `web/public/resonance/audio-engine.js` with a warm Dmaj9/pentatonic Web Audio synthesizer, procedural stereo `ConvolverNode` reverb, `DynamicsCompressorNode` limiter, soft harmonic bell `chime()`, gesture-gated default-OFF lifecycle, and exclusive `#mode` ownership.
+- Updated `web/src/pages/index.astro`: removed `#replay`, suppressed `#mark` blue tap highlight/selection/focus overlay, and moved `#sound` + `#mode` into a quiet bottom-right utility rail (≥44px touch targets, no `!important` visibility hacks).
+- Refined `web/public/resonance/resonance.js` (line 3857 only; Three.js r170 lines 1–3856 untouched): removed `#replay` and competing `#mode` handlers, added `ACESFilmicToneMapping` (exposure `1.12`), and added theme-reactive breathing light modulation.
+
 ## 2026-12-25 | Main `/` WOTY master plan implementation
 Executed the approved POSTLAIN `/` Main WOTY master plan across copy, choreography, telemetry, accessibility, and SEO:
 - `web/src/content/main.vi.ts`: updated to conceptual Vietnamese 6-beat copy; removed stale song title, lineage, and `96% / 4% / 6%` numbers from `/`.
