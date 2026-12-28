@@ -143,3 +143,6 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 
 ## 2026-12-29 | S01_MAIN_HOME Mechanics v2
 - Opt in through /?mechanics=2 in web/src/pages/index.astro. Public root retains the reverted Resonance assets. Preview uses projected 3D leaves on Canvas 2D and gesture-driven Web Audio through the current controls. No new route, content or third-party dependencies. Pending device acceptance.
+
+## 2026-12-29 | S01_MAIN_HOME material pass
+- Replaced the opt-in Canvas renderer with a material callback on the existing Main-only Resonance scene. Preserved the SVG scan, 320 columns, 36 nested frames, terrain and scene transforms. Preview only, no new surface or copy.

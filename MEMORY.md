@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | S01_MAIN_HOME · Material study
+- Hoàn thành: thay hẳn bản tám phiến bằng chính mô hình Resonance v4 trong /?mechanics=2. Giữ điều hướng và âm thanh thử nghiệm. Bổ sung vật liệu theo lớp, phản chiếu, sắc độ chiều sâu và độ mịn ống. Trang mặc định không kích hoạt chế độ thử.
+- Kiểm tra: Chromium SwiftShader với 7 cảnh tĩnh trên mobile sáng/tối, desktop sáng và khởi động WebGL mặc định. Chờ chủ dự án duyệt cảm giác trên máy thật.
+- Chưa hoàn thiện: đo hiệu năng GPU điện thoại trước quyết định đưa vào trang chính.
+
 /2026-12-29/ | S01_MAIN_HOME · Mechanics v2 opt-in
 - Hoàn thành: thêm bản xem thử /?mechanics=2 trên Main, tám phiến chiếu phối cảnh, sáu chuyển động, Web Audio theo thao tác. Mặc định vẫn dùng Resonance đã rollback về v4. Không thay lời, các trang con hoặc engine v4.
 - Kiểm tra: harness Chromium với markup Main, không hydration React, ảnh 7 mốc ở 4 viewport và thử touch tiến/lùi, API âm thanh. Chờ CI, Cloudflare và xác nhận trên máy thật.

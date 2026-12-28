@@ -492,6 +492,10 @@ const jsonLd = {
       }
       .mechanics #future {background:linear-gradient(165deg,#020615ea,transparent 45%,#02061555 55%,#020615f5)}
       .mechanics #future p,.mechanics #future h1 {text-shadow:0 2px 15px #030817}
+      @media(max-aspect-ratio:4/5){
+        html.mechanics[data-theme="dark"] #giving {background:linear-gradient(transparent 57%,#150c09ba 80%,#150c09cb)}
+        html.mechanics[data-theme="light"] #giving {background:linear-gradient(transparent 60%,#fff3e84a)}
+      }
     </style>
     <script is:inline>
 (() => {
@@ -506,11 +510,8 @@ const jsonLd = {
     return;
   }
   const root = document.documentElement, stage = document.querySelector("main");
-  const canvas = document.getElementById("world"), ctx = canvas.getContext("2d");
+  let paint,fit;
   const mark = document.getElementById("mark"), sections = [...stage.querySelectorAll("section")];
-  const letters = [...mark.querySelectorAll("path")].map(node => ({
-    path: new Path2D(node.getAttribute("d")), box: node.getBBox()
-  }));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (x,a=0,b=1) => Math.min(b,Math.max(a,x));
   const mix = (a,b,u) => a+(b-a)*u;
@@ -519,7 +520,8 @@ const jsonLd = {
   const {sin,cos,PI,abs} = Math;
   root.classList.add("mechanics");
   document.getElementById("load").hidden = true;
-  mark.hidden = true;
+  mark.style.opacity="1";
+  mark.inert=true;
   const rail = document.createElement("div");
   rail.className = "mechanics-rail";
   const dots = [mark,...sections].map((el,i) => {
@@ -531,7 +533,7 @@ const jsonLd = {
     return btn;
   });
   document.body.append(rail);
-  let W,H,portrait,dpr,position=0,anchor=0,anim,drag,frame=0,prev=0,clock=0;
+  let W,H,position=0,anchor=0,anim,drag,frame=0,prev=0,clock=0;
   const durations=[1500,1180,1320,1550,1650,1450];
   function wake(){
     if(!frame && !document.hidden) frame=requestAnimationFrame(render);
@@ -542,13 +544,9 @@ const jsonLd = {
     W = Math.round(normal ? view.width : innerWidth);
     H = Math.round(normal ? view.height : innerHeight);
     if(!W || !H) return;
-    portrait=W/H<.81;
-    dpr=Math.min(devicePixelRatio,2.75,Math.sqrt(3600000/(W*H)));
     stage.style.width=W+"px";
     stage.style.height=H+"px";
-    canvas.width=Math.round(W*dpr);
-    canvas.height=Math.round(H*dpr);
-    ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+    fit?.();
     wake();
   }
   addEventListener("resize",resize);
@@ -720,182 +718,92 @@ const jsonLd = {
       if((p>=cue)!==(prev>=cue))hit(w,x,p<prev);
     }
   }
-  // Eight rigid leaves. Pose coordinates are camera-space, in units of stage span.
-  function pose(k,i,t){
-    const u=(i-3.5)/3.5,s=Math.sign(u),j=abs(u),b=sin(t*.74+i*.45);
-    // x,y,z, width,height,depth, roll,yaw,pitch
-    switch(k){
-      case 0:return [u*.425,0,0,.112,.169,.04,0,0,0];
-      case 1:return [u*.407,.13-.32*j*j,.085*cos(u*3),.103,.365+.04*b,.091,-.58*u,.63*u+.14,.52*u+.18*b];
-      case 2:return [u*.414,.016*u,-.065*u,.108,.25+.095*j**3,.13,.05,.24,-.39+.045*b];
-      case 3:return [-u*.09,u*.345,-u*.095,.092,.258-.064*u,.15,1.81,.25+.2*u,-.53+.1*b];
-      case 4:return [u*.34+s*.076,.095*s-.17*u,.15*j-.1,.081,.35-.12*j,.084,.42*s,.07+.64*s,.46*u+.09*b];
-      case 5:return [s*(.29+j*.61),.09*u,.38-.84*j,.225,2.25,.41,-.43,.65*s,.19*s];
-      default:return [u*.365,.012*u,.21*u,.104,.036+.014*j,.38,.034,-.23+.025*b,.03*u];
+  // Use the original instancing, logo scan, deformation curves and camera.
+  // Shader variation follows individual leaves rather than screen coordinates.
+  const reveal={value:0};
+  function surface({slices,frames,terrain,wire,environment,texture}){
+    const softbox=(x,y,w,h,tint)=>{
+      const light=environment.createLinearGradient(x,y,x+w,y);
+      light.addColorStop(0,"transparent");
+      light.addColorStop(.22,tint);
+      light.addColorStop(.78,tint);
+      light.addColorStop(1,"transparent");
+      environment.fillStyle=light;
+      environment.fillRect(x,y,w,h);
+    };
+    softbox(52,39,54,145,"#f9f6ed");
+    softbox(315,38,86,76,"#deedff");
+    softbox(427,72,13,104,"#779aff");
+    softbox(162,163,127,8,"#faece0");
+    texture.needsUpdate=true;
+    function finish(mat,frame){
+      const base=mat.onBeforeCompile;
+      mat.customProgramCacheKey=()=>frame?"postlain-frame-3":"postlain-slice-3";
+      mat.onBeforeCompile=(shader,renderer)=>{
+        base.call(mat,shader,renderer);
+        shader.uniforms.uReveal=reveal;
+        shader.uniforms.uFrame={value:frame?1:0};
+        shader.vertexShader="varying float vLayer;\nvarying vec3 vLocal;\n"+shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\nvLayer=float(gl_InstanceID);vLocal=position;"
+        );
+        shader.fragmentShader="varying float vLayer;\nvarying vec3 vLocal;\nuniform float uReveal;uniform float uFrame;\n"+shader.fragmentShader;
+        shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
+          #include <color_fragment>
+          float layer=floor(vLayer+0.5);
+          float frameDepth=layer/35.0;
+          float ribbonDepth=mod(layer,320.0)/319.0;
+          float inset=mix(abs(ribbonDepth-.5)*.55,frameDepth,uFrame);
+          float trim=1.0-step(.5,mod(layer,mix(23.0,11.0,uFrame)));
+          float enamel=1.0-step(.5,mod(layer+2.0,mix(13.0,7.0,uFrame)));
+          float satin=step(.5,mod(floor(layer/mix(12.0,4.0,uFrame)),2.0));
+          float axis=mix(vLocal.y,vLocal.z*14.7,uFrame);
+          float phase=axis*185.0+layer*7.13;
+          float fine=sin(phase)*(1.0-smoothstep(.4,3.0,fwidth(phase)));
+          float edge=smoothstep(.38,.495,abs(axis));
+          float inlay=1.0-smoothstep(.006,.014+fwidth(axis),abs(abs(axis)-.398));
+          inlay*=1.0-smoothstep(.01,.075,fwidth(axis));
+          vec3 baseTone=diffuseColor.rgb;
+          vec3 pearl=vec3(.65,.73,.84);
+          vec3 steel=vec3(.34,.42,.54);
+          vec3 cobalt=vec3(.012,.053,.69);
+          vec3 treated=mix(baseTone,mix(steel,pearl,satin),mix(.37,.12,uFrame));
+          treated=mix(treated,uFrame>.5?pearl:cobalt,trim);
+          treated=mix(treated,mix(baseTone,cobalt,.52),enamel);
+          treated=mix(treated,pearl,edge*.22+inlay*.43);
+          diffuseColor.rgb=mix(baseTone,treated*(1.0+fine*.055)*(1.0-.48*inset),max(uFrame,uReveal));
+        `).replace("#include <roughnessmap_fragment>",`
+          #include <roughnessmap_fragment>
+          roughnessFactor=clamp(mix(.31,.43,satin)-trim*.15-enamel*.1-edge*.12+fine*.03,.11,.5);
+        `).replace("#include <metalnessmap_fragment>",`
+          #include <metalnessmap_fragment>
+          metalnessFactor=mix(mix(.7,.38,satin),.12,enamel);
+          metalnessFactor=mix(.26,mix(metalnessFactor,.85,trim+inlay*(1.0-trim)),max(uFrame,uReveal));
+        `);
+        shader.uniforms.uRimStrength.value=frame?.24:.18;
+      };
+      mat.envMapIntensity=1.38;
+      mat.needsUpdate=true;
     }
+    finish(slices,false);
+    finish(frames,true);
+    terrain.roughness=.58;
+    terrain.metalness=.28;
+    wire.opacity=.068;
   }
-  const bright=["#182337","#51647b","#ecf3fb","#9baabb","#45566a","#d9e3ed","#f8fbff","#8293a9","#273548"];
-  const dark=["#060915","#142036","#738498","#36455b","#0a1220","#667b93","#c2cfdb","#203049","#080d18"];
-  const blue=["#000b56","#0030b6","#538bff","#0b4afa","#001674","#133fe5","#79caff","#0638ed","#020d65"];
-  function metal(x,y,X,Y,palette,shift=0){
-    const grad=ctx.createLinearGradient(x,y,X,Y);
-    palette.forEach((c,i)=>grad.addColorStop(i/8+sin(i*PI/8)*shift,c));
-    return grad;
-  }
-  function polygon(points,fill,line,width=.7){
-    ctx.beginPath();
-    for(const [x,y] of points)ctx.lineTo(x,y);
-    ctx.closePath();
-    ctx.fillStyle=fill;
-    ctx.fill();
-    if(line){ctx.lineWidth=width;ctx.strokeStyle=line;ctx.stroke()}
-  }
-  function leaf(p,i,shine,alpha){
-    const [x,y,z,w,h,d,r,a,b]=p;
-    const C=cos(r),S=sin(r),A=cos(a),B=sin(a),D=cos(b),E=sin(b);
-    function project(U,V,L){
-      const u=U*w,v=V*h,l=L*d;
-      const m=u*A+(v*E+l*D)*B,n=v*D-l*E;
-      const q=2.7/(2.7-z+u*B-(v*E+l*D)*A);
-      return [(x+C*m-S*n)*q,(y+S*m+C*n)*q];
+  window.__resonancePreview={
+    surface,
+    ready(draw,resizeScene){
+      paint=(p,t,light)=>{reveal.value=ramp(.06,.72,p);draw(p,t,light)};
+      fit=resizeScene;
+      resize();
+    },
+    failed(err){
+      console.error("Resonance preview unavailable",err);
+      stage.dataset.fallback="true";
+      wake();
     }
-    const outline=[[-.5,-.39],[-.47,-.46],[-.34,-.5],[.34,-.5],[.47,-.46],[.5,-.39],
-      [.5,.39],[.47,.46],[.34,.5],[-.34,.5],[-.47,.46],[-.5,.39]];
-    const ring=(l,k=1)=>outline.map(([u,v])=>project(u*k,v*k,l));
-    const front=ring(.5),back=ring(-.5);
-    const color=sin(i*1.7+shine)*.104;
-    const face=(palette)=>metal(...project(-.55,-.43,.5),...project(.41,.58,.5),palette,color);
-    ctx.globalAlpha=alpha;
-    polygon(back,face(dark));
-    for(let j=0;j<12;j++){
-      const n=(j+1)%12;
-      const g=metal(...back[j],...front[n],j===5||j===11?dark:bright,color);
-      polygon([back[j],back[n],front[n],front[j]],g,"#97add550",.0008);
-    }
-    polygon(front,face(bright),"#dce8ff",.001);
-    polygon(ring(.501,.955),face(i===3||i===4?blue:dark),"#071226",.0016);
-    polygon(ring(.502,.904),face(i===3?blue:bright),"#c1d6ea",.001);
-    // Machined channels on the inner faces, with a captive ceramic bearing.
-    for(let j=-2;j<3;j++){
-      const u=j*.098;
-      polygon([[u-.017,-.326],[u+.017,-.326],[u+.017,.075],[u-.017,.075]].map(([u,v])=>project(u,v,.506)),
-        j===0?"#063cdb":"#08142888","#fbffff77",.00055);
-    }
-    for(const [rad,col] of [[.233,face(dark)],[.187,face(bright)],[.14,"#081226"],[.082,face(blue)],[.038,"#c1e3ff"]]){
-      const ring=[];
-      for(let m=0;m<24;m++){
-        const angle=m*PI/12;
-        ring.push(project(rad*cos(angle),.254+rad*Math.min(1.1,w/h)*sin(angle),.51));
-      }
-      polygon(ring,col);
-    }
-  }
-  function draw(p,t){
-    ctx.clearRect(0,0,W,H);
-    const k=clamp(Math.floor(p),0,5),u=p-k;
-    const span=portrait?Math.min(W*.91,H*.54):Math.min(W*.58,H*.66);
-    const sizes=portrait?[1,1,.91,.94,.94,1,.85]:[1,1,1,1,.98,1,.86];
-    const centers=portrait?[.5,.49,.55,.47,.49,.5,.49]:[.5,.55,.48,.5,.57,.5,.5];
-    const xs=portrait?[.5,.5,.5,.5,.5,.5,.5]:[.5,.61,.57,.30,.5,.5,.255];
-    const f=ease(u);
-    const scale=span*mix(sizes[k],sizes[k+1],f);
-    const cx=W*mix(xs[k],xs[k+1],f),cy=H*mix(centers[k],centers[k+1],f);
-    const logoS=Math.min(W*(portrait?.94:.82)/554,H*.23/97);
-    if(p>.04){
-      ctx.save();
-      ctx.translate(cx,cy);
-      ctx.scale(scale,scale);
-      const shadow=ctx.createRadialGradient(0,0,.01,0,0,.52);
-      shadow.addColorStop(0,"#08163366");shadow.addColorStop(1,"#08163300");
-      ctx.save();
-      ctx.globalAlpha=ramp(.1,.8,p);
-      ctx.translate(0,.37+.11*Math.max(0,1-abs(p-3)));
-      ctx.scale(1,.1);
-      ctx.fillStyle=shadow;
-      ctx.fillRect(-.6,-.6,1.2,1.2);
-      ctx.restore();
-      const parts=letters.map(({box},i)=>{
-        const from=pose(k,i,t),to=pose(k+1,i,t);
-        const side=(i-3.5)/3.5;
-        let phase=f;
-        if(k===0){
-          from[0]=(box.x+box.width/2-269)*logoS/scale;
-          from[3]=box.width*logoS/scale;
-          from[4]=80*logoS/scale;
-          phase=ramp(.1+.18*abs(side),.85+.13*abs(side),u);
-        }
-        if(k===1)phase=ramp(i*.063,.51+i*.063,u);
-        if(k===3)phase=ramp(.19,.93,u);
-        if(k===4)phase=ramp(.1,.94,u);
-        const v=from.map((a,j)=>mix(a,to[j],phase));
-        const pulse=sin(phase*PI);
-        if(k===0){v[7]+=pulse*.91;v[1]+=.068*pulse}
-        if(k===1){v[2]+=.12*pulse;v[8]-=.6*pulse}
-        if(k===2){
-          const angle=ramp(.18,.91,u)*1.81;
-          const radius=side*mix(.414,.357,f);
-          v[0]=cos(angle)*radius+.16*sin(PI*u);
-          v[1]=sin(angle)*radius+.18*sin(PI*u);
-          v[6]=angle+.05*(1-f);
-          v[7]-=.87*pulse;
-        }
-        if(k===3){v[0]+=.071*Math.sign(side)*pulse;v[2]-=.12*pulse}
-        if(k===4){v[2]+=.54*pulse;v[7]+=.31*pulse*Math.sign(side)}
-        if(k===5){v[0]+=.12*side*pulse;v[7]+=pulse*1.01}
-        return {i,v};
-      });
-      parts.sort((a,b)=>a.v[2]-b.v[2]);
-      const opacity=ramp(.07,.34,p);
-      // Cobalt torsion shaft connecting the bearings.
-      const ordered=[...parts].sort((a,b)=>a.i-b.i);
-      ctx.globalAlpha=opacity;
-      for(let i=1;i<8;i++){
-        if(i===4)ctx.globalAlpha=opacity*(1-ramp(3.08,3.4,p)+ramp(5.7,6,p));
-        else ctx.globalAlpha=opacity;
-        const a=ordered[i-1].v,b=ordered[i].v;
-        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
-        ctx.strokeStyle="#0a2379";ctx.lineWidth=.054-.032*ramp(5.5,6,p);ctx.stroke();
-        ctx.strokeStyle="#548cff";ctx.lineWidth=.016;ctx.stroke();
-      }
-      for(const part of parts)leaf(part.v,part.i,t*.58+p*5,opacity);
-      if(p>5.5){
-        ctx.globalAlpha=ramp(5.5,6,p);
-        ctx.beginPath();
-        ctx.moveTo(-.39,-.013);
-        ctx.lineTo(.43,.014);
-        ctx.strokeStyle="#1243fa";
-        ctx.lineWidth=.011;
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-    if(p<.5){
-      ctx.save();
-      ctx.translate(W/2,H/2);
-      ctx.scale(logoS,logoS);
-      ctx.translate(-269,-40);
-      const light=root.dataset.theme==="light";
-      const ink=ctx.createLinearGradient(0,0,538,0);
-      const sheen=.5+.42*sin(.62*t);
-      const base=light?"#08173b":"#e6eeff";
-      ink.addColorStop(0,base);ink.addColorStop(sheen-.075,base);
-      ink.addColorStop(sheen,light?"#2451ab":"#849dda");
-      ink.addColorStop(sheen+.075,base);ink.addColorStop(1,base);
-      ctx.fillStyle=ink;
-      letters.forEach(({box,path},i)=>{
-        const angle=ramp(.045+abs(i-3.5)*.035,.33+abs(i-3.5)*.035,p);
-        const x=box.x+box.width/2;
-        ctx.save();
-        ctx.translate(x,40);
-        ctx.scale(cos(angle*1.57),1);
-        ctx.translate(-x,-40);
-        ctx.globalAlpha=1-angle**3;
-        ctx.fill(path,"evenodd");
-        ctx.restore();
-      });
-      ctx.restore();
-    }
-  }
+  };
   function render(time){
     frame=0;
     const dt=clamp((time-clock)/1000,.001,.08);
@@ -916,13 +824,22 @@ const jsonLd = {
       el.style.transform="translateY("+(-diff*34)+"px)";
     });
     dots.forEach((dot,i)=>dot.setAttribute("aria-current",String(Math.round(p)===i)));
-    draw(p,reduced.matches?0:time/1000);
+    if(paint){
+      paint(p,reduced.matches?0:time*.00067,root.dataset.theme==="light");
+      mark.style.opacity="0";
+    } else {
+      mark.style.opacity=String(1-ramp(0,.6,p));
+    }
     sound(p,dt);
     prev=p;
     if(anim || !reduced.matches)wake();
     else if(enabled)slide.gain.setTargetAtTime(0,audio.currentTime,.03);
   }
   resize();
+  const engine=document.createElement("script");
+  engine.src="/resonance/resonance.js?surface=3";
+  engine.onerror=window.__resonancePreview.failed;
+  document.body.append(engine);
 })();
     </script>
   </body>
