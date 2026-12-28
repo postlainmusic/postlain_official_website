@@ -241,7 +241,7 @@ const jsonLd = {
         width: 27ch;
       }
       #future {
-        background: linear-gradient(140deg, #06091388, transparent 43%, #070a13db);
+        background: linear-gradient(150deg, #060913c2 0%, rgba(6, 9, 19, 0.28) 44%, #070a13e8 100%);
         color: white;
       }
       #future p {
@@ -314,7 +314,7 @@ const jsonLd = {
           font-size: 18vw;
         }
         #play h2 {
-          bottom: 16%;
+          bottom: max(16%, calc(env(safe-area-inset-bottom) + 84px));
           font-size: 14vw;
         }
         #play p {
@@ -335,13 +335,14 @@ const jsonLd = {
           font-size: 10vw;
         }
         #giving p {
-          width: 71%;
-          top: 30%;
+          width: 82%;
+          top: auto;
+          bottom: max(12%, calc(env(safe-area-inset-bottom) + 56px));
           right: 7%;
         }
         #future h1 {
           font-size: 12vw;
-          bottom: 14%;
+          bottom: max(14%, calc(env(safe-area-inset-bottom) + 84px));
         }
         #future p {
           top: 11%;
