@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-28 03:41/ | Deploy POSTLAIN Resonance WebGL mockup to `/`
+- Hoàn thành: Tách font (`web/public/resonance/font-m.ttf`, 65 KB) và Three.js bundle (`web/public/resonance/resonance.js`, 511 KB) từ mockup `POSTLAIN-Resonance-z77nt8.html`; thay `web/src/pages/index.astro` bằng giao diện mockup đầy đủ (đổi link tuyệt đối sang `/artist/`, `/launcher/`, `/lostpain/`, `/about/`, giữ metadata SEO/JSON-LD/prefetch, không chạm `S00_CORE_SHELL`).
+- Tồn đọng: Chờ `npm ci --prefix web && npm --prefix web run build` hoàn tất và kiểm tra trực quan/thiết bị thật.
+- Chưa hoàn thiện: Chưa commit/push/deploy lên Cloudflare Pages.
+
 /2026-12-27 12:18/ | Step Summary + artifact pruning in visual-capture
 - Hoàn thành: Thêm bước tổng hợp `report.json` ra `GITHUB_STEP_SUMMARY` + `artifacts/visual/summary.md`, xóa bớt ảnh PNG không lỗi (giữ ảnh lỗi/`fatal` + log/JSON) và giảm `retention-days` từ 7 xuống 3 trong `.github/workflows/ci.yml`.
 - Tồn đọng: Chưa kiểm chứng run GitHub Actions mới sau khi commit.

@@ -1,646 +1,468 @@
 ---
-import { MAIN_COPY } from "@/content/main.vi";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
+const title = "POSTLAIN / Signal";
+const description =
+  "POSTLAIN — nghệ sĩ indie người Việt, ứng dụng POSTLAIN Launcher cho Android và cam kết cộng đồng LOSTPAIN.";
+const canonical = "https://postlain.com/";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "POSTLAIN",
+  url: "https://postlain.com/",
+  sameAs: [
+    "https://artist.postlain.com/",
+    "https://launcher.postlain.com/",
+    "https://lostpain.postlain.com/",
+  ],
+};
 ---
 
-<BaseLayout title={MAIN_COPY.title} description={MAIN_COPY.description}>
-  <a class="skip" href="#morph-runway">{MAIN_COPY.skip}</a>
-  <span class="edge-progress" aria-hidden="true"></span>
-
-  <header class="main-header">
-    <a class="header-brand tap-target" href="/" aria-label="POSTLAIN">
-      <img src="/assets/brand-p-64.webp" alt="" width="18" height="18" decoding="async" />
-      <span>POSTLAIN</span>
-    </a>
-  </header>
-
-  <main id="morph-runway" class="morph-runway">
-    <div class="morph-stage">
-      <!-- S1: Exact POSTLAIN vector wordmark paths -->
-      <div class="origin-svg-wrap" id="origin-wrap">
-        <h1 class="origin-h1" aria-label="POSTLAIN">
-          <svg class="origin-svg" viewBox={WORDMARK_VIEWBOX} width="554" height="97" aria-hidden="true">
-            {WORDMARK_LETTERS.map((l) => <path data-letter={l.id} fill-rule="evenodd" d={l.d} />)}
-          </svg>
-        </h1>
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/webp" href="/assets/brand-p-64.webp" />
+    <link rel="preload" href="/resonance/font-m.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="prefetch" href="/artist/" />
+    <link rel="prefetch" href="/launcher/" />
+    <link rel="prefetch" href="/lostpain/" />
+    <link rel="prefetch" href="/about/" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <style is:inline>
+      @font-face {
+        font-family: M;
+        src: url("/resonance/font-m.ttf") format("truetype");
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+        scrollbar-width: none;
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+      body {
+        margin: 0;
+        height: 980vh;
+        font: 500 clamp(16px, 1.3vw, 24px) / 1.42 M, system-ui;
+        color: #f6f7fa;
+        background: #080a10;
+        letter-spacing: -0.026em;
+      }
+      body:has(#load:not([hidden])) {
+        background: black;
+      }
+      main,
+      canvas,
+      #load,
+      #mark,
+      section,
+      #space {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      main {
+        height: 100dvh;
+        overflow: visible;
+        background: black;
+      }
+      main > canvas,
+      main > section,
+      #space,
+      #load,
+      #liquid,
+      #mark {
+        position: absolute;
+      }
+      #space {
+        inset: -12vh -2vw;
+        width: 104vw;
+        height: 124dvh;
+        background: radial-gradient(ellipse 70% 60% at 47% 105%, #475263, transparent), #060609;
+      }
+      section,
+      #space,
+      #mark {
+        opacity: 0;
+      }
+      #world {
+        opacity: 0;
+      }
+      h1,
+      p,
+      h2 {
+        margin: 0;
+        position: absolute;
+        font-weight: 550;
+      }
+      h1,
+      h2 {
+        font-size: min(9vw, 14vh);
+        line-height: 1.04;
+        letter-spacing: -0.077em;
+      }
+      a,
+      button {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        padding: 0;
+      }
+      a {
+        pointer-events: auto;
+        display: inline-block;
+        transition: letter-spacing 0.45s, color 0.4s;
+      }
+      a:hover {
+        letter-spacing: -0.045em;
+        color: #657bf4;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid #8095ff;
+      }
+      small {
+        font: 500 0.71em / 1.4 monospace;
+        letter-spacing: 0.035em;
+      }
+      #mark {
+        width: 82%;
+        left: 9%;
+        height: 23%;
+        top: 38.5%;
+        cursor: pointer;
+      }
+      svg {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+        inset: 0;
+      }
+      #artist h1 {
+        top: 7%;
+        left: 5%;
+        font-size: min(8.6vw, 13vh);
+      }
+      #artist p {
+        bottom: 8%;
+        right: 6%;
+        width: 31ch;
+      }
+      #artist p a,
+      #giving p a {
+        font-weight: 800;
+      }
+      #play h1 {
+        font-size: 11vw;
+        left: 4%;
+        top: 6%;
+      }
+      #play p {
+        left: 6%;
+        bottom: 11%;
+        width: 22ch;
+      }
+      #play h2 {
+        font-size: 7vw;
+        bottom: 5%;
+        right: 5%;
+      }
+      #personal h1 {
+        right: 6%;
+        top: 14%;
+        font-size: 8vw;
+        text-align: right;
+      }
+      #personal p {
+        right: 6%;
+        bottom: 15%;
+        width: 26ch;
+        text-align: right;
+      }
+      #giving h1 {
+        font-size: 6.2vw;
+        left: 6%;
+        top: 11%;
+        width: 14ch;
+      }
+      #giving p {
+        top: 14%;
+        right: 8%;
+        width: 27ch;
+      }
+      #future {
+        background: linear-gradient(140deg, #06091388, transparent 43%, #070a13db);
+        color: white;
+      }
+      #future p {
+        top: 9%;
+        left: 6%;
+        width: 26ch;
+      }
+      #future h1 {
+        font-size: 7.6vw;
+        bottom: 8%;
+        right: 6%;
+        text-align: right;
+      }
+      #end {
+        text-align: left;
+      }
+      #end h1 {
+        left: 49%;
+        width: 49%;
+        top: 28%;
+        font-size: min(5vw, 9vh);
+      }
+      #end p {
+        top: 58%;
+        left: 49%;
+        width: min(40vw, 37ch);
+        transform: none;
+      }
+      #end a {
+        margin-top: 1.2em;
+        font-weight: 800;
+      }
+      #artist p a:hover,
+      #personal p a:hover,
+      #giving p a:hover {
+        letter-spacing: inherit;
+      }
+      nav {
+        position: fixed;
+        display: flex;
+        align-items: center;
+        left: 3vw;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        gap: 12px;
+        font-size: 12px;
+        letter-spacing: 0;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 7px;
+      }
+      #sound {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      i {
+        display: block;
+        background: currentColor;
+        height: 5px;
+        width: 2px;
+      }
+      i:nth-child(2) {
+        height: 13px;
+      }
+      i:nth-child(3) {
+        height: 9px;
+      }
+      #sound[aria-pressed="true"] i {
+        animation: beat 0.52s infinite alternate;
+      }
+      #sound i:nth-child(2) {
+        animation-delay: -0.33s;
+      }
+      #sound i:nth-child(4) {
+        animation-delay: -0.11s;
+      }
+      @keyframes beat {
+        to {
+          transform: scaleY(1.9);
+        }
+      }
+      #sound span {
+        margin-left: 6px;
+      }
+      #load {
+        background: #000;
+      }
+      #skip {
+        position: fixed;
+        right: 4%;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        color: #bbb;
+      }
+      #mode,
+      #replay {
+        font-size: 11px;
+      }
+      #mode {
+        letter-spacing: 0.02em;
+      }
+      #mark:focus-visible {
+        outline: 2px solid white;
+      }
+      #fail {
+        position: fixed;
+        top: 1%;
+        left: 5%;
+      }
+      @media (max-aspect-ratio: 4/5) {
+        body {
+          font-size: clamp(14px, 4.1vw, 20px);
+        }
+        #mark {
+          width: 94%;
+          left: 3%;
+        }
+        #artist h1 {
+          font-size: min(13.4vw, 7.6svh);
+          top: 8%;
+        }
+        #artist p {
+          width: 79%;
+          bottom: 13%;
+          right: 7%;
+        }
+        #play h1 {
+          top: 9%;
+          font-size: 18vw;
+        }
+        #play h2 {
+          bottom: 16%;
+          font-size: 14vw;
+        }
+        #play p {
+          bottom: auto;
+          top: 25%;
+          width: 25ch;
+        }
+        #personal h1 {
+          top: 8%;
+          font-size: 12vw;
+        }
+        #personal p {
+          bottom: 13%;
+          width: 76%;
+        }
+        #giving h1 {
+          top: 8%;
+          font-size: 10vw;
+        }
+        #giving p {
+          width: 71%;
+          top: 30%;
+          right: 7%;
+        }
+        #future h1 {
+          font-size: 12vw;
+          bottom: 14%;
+        }
+        #future p {
+          top: 11%;
+          width: 70%;
+        }
+        #end h1 {
+          width: 92%;
+          left: 6%;
+          top: 9%;
+          font-size: 10vw;
+        }
+        #end p {
+          left: 8%;
+          width: 84%;
+          top: auto;
+          bottom: 12%;
+        }
+        #space {
+          height: 135dvh;
+        }
+        nav {
+          left: 5%;
+        }
+      }
+      @media (max-height: 480px) and (orientation: landscape) {
+        body {
+          font-size: 13px;
+        }
+        #artist p {
+          width: 24ch;
+        }
+        #end p {
+          top: 54%;
+        }
+        #play h1 {
+          font-size: 8vw;
+        }
+        #play p {
+          bottom: 19%;
+        }
+        nav {
+          bottom: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="space"></div>
+      <canvas id="world"></canvas>
+      <div id="mark" role="button" tabindex="0" aria-label="POSTLAIN · Nhiễu tín hiệu">
+        <svg viewBox="-8 -8 554 97" fill="currentColor" fill-rule="evenodd" aria-label="POSTLAIN">
+          <path d="M 0 1.1191406 L 0 79.519531 L 14.560547 79.519531 L 14.560547 56.896484 L 32.255859 56.896484 C 39.199859 56.896484 45.136453 55.775156 50.064453 53.535156 C 55.067153 51.295156 58.911609 48.085597 61.599609 43.904297 C 64.287609 39.722997 65.632812 34.757113 65.632812 29.007812 C 65.632812 23.258513 64.287609 18.292628 61.599609 14.111328 C 58.911609 9.9299981 55.067153 6.7204687 50.064453 4.4804688 C 45.136453 2.2404688 39.199859 1.1191406 32.255859 1.1191406 L 0 1.1191406 z M 14.560547 13.439453 L 31.583984 13.439453 C 38.005284 13.439453 42.82055 14.784656 46.03125 17.472656 C 49.31655 20.160656 50.960938 24.005113 50.960938 29.007812 C 50.960938 33.935813 49.31655 37.782222 46.03125 40.544922 C 42.82055 43.232922 38.005284 44.576172 31.583984 44.576172 L 14.560547 44.576172 L 14.560547 13.439453 z "></path>
+          <path d="M 113.41016 0 C 107.36216 0 101.76178 1.0074375 96.609375 3.0234375 C 91.457375 5.0394375 86.977922 7.8764862 83.169922 11.535156 C 79.361922 15.119156 76.412966 19.376687 74.322266 24.304688 C 72.231666 29.157988 71.185547 34.496313 71.185547 40.320312 C 71.185547 46.144312 72.231666 51.519266 74.322266 56.447266 C 76.412966 61.300566 79.361922 65.558097 83.169922 69.216797 C 86.977922 72.800797 91.457375 75.599234 96.609375 77.615234 C 101.76178 79.631234 107.39848 80.640625 113.52148 80.640625 C 119.56948 80.640625 125.13294 79.631234 130.21094 77.615234 C 135.36294 75.599234 139.84239 72.800797 143.65039 69.216797 C 147.45839 65.632797 150.40705 61.375266 152.49805 56.447266 C 154.58805 51.519266 155.63477 46.144312 155.63477 40.320312 C 155.63477 34.496312 154.58805 29.157987 152.49805 24.304688 C 150.40705 19.376687 147.45839 15.119156 143.65039 11.535156 C 139.84239 7.8764862 135.36294 5.0394375 130.21094 3.0234375 C 125.13294 1.0074375 119.53216 0 113.41016 0 z M 113.41016 12.767578 C 117.36716 12.767578 121.02672 13.439203 124.38672 14.783203 C 127.74672 16.127203 130.65709 18.068722 133.12109 20.607422 C 135.58509 23.071422 137.48998 25.98375 138.83398 29.34375 C 140.25198 32.62905 140.96289 36.288312 140.96289 40.320312 C 140.96289 44.352312 140.25198 48.048203 138.83398 51.408203 C 137.48998 54.693503 135.58509 57.605831 133.12109 60.144531 C 130.65709 62.608531 127.74672 64.511469 124.38672 65.855469 C 121.02672 67.199469 117.36716 67.871094 113.41016 67.871094 C 109.45216 67.871094 105.79359 67.199469 102.43359 65.855469 C 99.073194 64.511469 96.161266 62.608531 93.697266 60.144531 C 91.233266 57.605831 89.291747 54.656875 87.873047 51.296875 C 86.529047 47.936875 85.857422 44.277612 85.857422 40.320312 C 85.857422 36.288312 86.529047 32.62905 87.873047 29.34375 C 89.291747 25.98375 91.233266 23.071422 93.697266 20.607422 C 96.235966 18.068722 99.147894 16.127203 102.43359 14.783203 C 105.79359 13.439203 109.45216 12.767578 113.41016 12.767578 z "></path>
+          <path d="M 193.24219 0 C 186.07419 -2.6645353e-15 180.13955 1.0827169 175.43555 3.2480469 C 170.80655 5.3387169 167.33453 8.1757656 165.01953 11.759766 C 162.77953 15.269066 161.6582 19.152203 161.6582 23.408203 C 161.6582 27.589503 162.51737 31.024891 164.23438 33.712891 C 165.95138 36.400891 168.15575 38.564331 170.84375 40.207031 C 173.60675 41.775031 176.62906 43.083606 179.91406 44.128906 C 183.27406 45.099606 186.59781 45.956425 189.88281 46.703125 C 193.24281 47.449825 196.26708 48.271969 198.95508 49.167969 C 201.71808 49.989269 203.95878 51.147325 205.67578 52.640625 C 207.39278 54.059325 208.25195 55.962262 208.25195 58.351562 C 208.25195 60.292862 207.65398 62.047234 206.45898 63.615234 C 205.26398 65.108534 203.39837 66.303219 200.85938 67.199219 C 198.32038 68.095219 194.99762 68.544922 190.89062 68.544922 C 186.03762 68.544922 181.29697 67.722778 176.66797 66.080078 C 172.03897 64.437378 168.15553 62.383922 165.01953 59.919922 L 159.97852 71.232422 C 163.26352 73.995122 167.70664 76.272453 173.30664 78.064453 C 178.90664 79.781753 184.76763 80.640625 190.89062 80.640625 C 198.05862 80.640625 203.99522 79.594606 208.69922 77.503906 C 213.40322 75.338606 216.87523 72.501487 219.11523 68.992188 C 221.43023 65.408188 222.58789 61.52505 222.58789 57.34375 C 222.58789 53.23705 221.72872 49.840344 220.01172 47.152344 C 218.36872 44.464344 216.16534 42.335578 213.40234 40.767578 C 210.71434 39.199578 207.69008 37.931638 204.33008 36.960938 C 201.04508 35.990238 197.72328 35.131466 194.63228 34.384766 C 191.00328 33.563466 187.94269 32.741222 185.17969 31.919922 C 182.49169 31.098622 180.28731 29.979247 178.57031 28.560547 C 176.92731 27.067247 176.10742 25.125628 176.10742 22.736328 C 176.10742 20.720328 176.66711 18.927375 177.78711 17.359375 C 178.98211 15.791375 180.81139 14.523434 183.27539 13.552734 C 185.81439 12.582034 189.09886 12.095703 193.13086 12.095703 C 196.56586 12.095703 200.14981 12.618762 203.88281 13.664062 C 207.61581 14.634763 211.23709 16.165159 214.74609 18.255859 L 219.33984 6.9433594 C 215.90484 4.7033594 211.87119 2.9876388 207.24219 1.7929688 C 202.61319 0.59830275 197.94619 0 193.24219 0 z "></path>
+          <path d="M 221.37109 1.1191406 L 221.37109 13.439453 L 247.35547 13.439453 L 247.35547 79.519531 L 261.91406 79.519531 L 261.91406 13.439453 L 287.89844 13.439453 L 287.89844 1.1191406 L 221.37109 1.1191406 z "></path>
+          <path d="M 294.3457 1.1191406 L 294.3457 79.519531 L 349.89844 79.519531 L 349.89844 67.199219 L 308.90625 67.199219 L 308.90625 1.1191406 L 294.3457 1.1191406 z "></path>
+          <path d="M 381.21484 1.1191406 L 345.93359 79.519531 L 360.94141 79.519531 L 368.70508 61.376953 L 407.91797 61.376953 L 415.71094 79.519531 L 430.94141 79.519531 L 395.55078 1.1191406 L 381.21484 1.1191406 z M 388.27539 15.640625 L 403.01172 49.951172 L 373.59375 49.951172 L 388.27539 15.640625 z "></path>
+          <path d="M 436.43359 1.1191406 L 436.43359 79.519531 L 450.99219 79.519531 L 450.99219 1.1191406 L 436.43359 1.1191406 z "></path>
+          <path d="M 467.71875 1.1191406 L 467.71875 79.519531 L 482.16602 79.519531 L 482.16602 26.439453 L 525.39844 79.519531 L 537.38281 79.519531 L 537.38281 1.1191406 L 522.93359 1.1191406 L 522.93359 54.201172 L 479.70117 1.1191406 L 467.71875 1.1191406 z "></path>
+        </svg>
       </div>
-
-      <!-- Single persistent object (move-then-morph) -->
-      <div class="object-anchor" id="obj-anchor">
-        <div class="morph-core" id="morph-core">
-          <!-- S2: Vinyl / CD + Rigged Tonearm -->
-          <div class="m-layer" id="l-vinyl">
-            <div class="vinyl-disc" id="vinyl-disc"></div>
-            <svg class="tonearm-svg" viewBox="0 0 300 300" fill="none" aria-hidden="true">
-              <g class="tonearm-rig" id="tonearm-rig">
-                <circle cx="256" cy="46" r="16" fill="#181818" stroke="rgba(242,239,233,0.4)" stroke-width="1.4" />
-                <path d="M256 46 L216 174 L192 202" stroke="#ece8df" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
-                <rect x="182" y="196" width="17" height="26" rx="3" transform="rotate(-24 190 209)" fill="#141414" stroke="rgba(242,239,233,0.65)" />
-              </g>
-            </svg>
-          </div>
-
-          <!-- S3: Real HTML DualSense Controller -->
-          <div class="m-layer" id="l-console">
-            <div class="console-wrap">
-              <div class="console-menu" role="listbox" aria-label="Chọn hành động Console">
-                <button type="button" class="console-opt is-selected" data-idx="0" data-href={MAIN_COPY.console.goHref}>
-                  {MAIN_COPY.console.goLabel}
-                </button>
-                <button type="button" class="console-opt" data-idx="1" data-href={MAIN_COPY.console.downloadHref}>
-                  {MAIN_COPY.console.downloadLabel}
-                </button>
-              </div>
-              <div class="dualsense-body">
-                <div class="ds-side">
-                  <div class="dpad">
-                    <button type="button" class="ds-btn up" data-act="up" aria-label="Lên">▲</button>
-                    <button type="button" class="ds-btn left" data-act="up" aria-label="Trái">◀</button>
-                    <button type="button" class="ds-btn right" data-act="down" aria-label="Phải">▶</button>
-                    <button type="button" class="ds-btn down" data-act="down" aria-label="Xuống">▼</button>
-                  </div>
-                  <button type="button" class="stick" data-act="down" aria-label="Analog trái"></button>
-                </div>
-                <div class="ds-center">
-                  <div class="touchpad" aria-hidden="true"></div>
-                  <div class="sys-row">
-                    <button type="button" class="sys-btn" data-act="confirm">SELECT</button>
-                    <button type="button" class="sys-btn" data-act="confirm">PLAY</button>
-                  </div>
-                </div>
-                <div class="ds-side">
-                  <div class="dpad">
-                    <button type="button" class="ds-btn round up" data-act="confirm" aria-label="Tam giác">△</button>
-                    <button type="button" class="ds-btn round left" data-act="confirm" aria-label="Vuông">□</button>
-                    <button type="button" class="ds-btn round right" data-act="confirm" aria-label="Tròn">○</button>
-                    <button type="button" class="ds-btn round down" data-act="confirm" aria-label="Chéo">×</button>
-                  </div>
-                  <button type="button" class="stick" data-act="confirm" aria-label="Analog phải"></button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- S4: iPhone silhouette with 2 real app links -->
-          <div class="m-layer" id="l-phone">
-            <div class="iphone">
-              <div class="island" aria-hidden="true"></div>
-              <div class="app-grid">
-                <a class="app-tile" href={MAIN_COPY.personal.app1Href}>
-                  <span class="app-icon">H</span>
-                  <span class="app-name">{MAIN_COPY.personal.app1Label}</span>
-                </a>
-                <a class="app-tile" href={MAIN_COPY.personal.app2Href}>
-                  <span class="app-icon">K</span>
-                  <span class="app-name">{MAIN_COPY.personal.app2Label}</span>
-                </a>
-              </div>
-              <div class="home-bar" aria-hidden="true"></div>
-            </div>
-          </div>
-
-          <!-- S5: TRUE Heart silhouette (no circle wrapper) -->
-          <div class="m-layer" id="l-heart">
-            <svg class="heart-svg" viewBox="0 0 120 110" aria-hidden="true">
-              <defs>
-                <linearGradient id="hGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#f2efe9" />
-                  <stop offset="56%" stop-color="#7c7972" />
-                  <stop offset="100%" stop-color="#141312" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M60 99 C55 94 10 65 10 35 C10 17 24 6 40 6 C50 6 56 12 60 21 C64 12 70 6 80 6 C96 6 110 17 110 35 C110 65 65 94 60 99 Z"
-                fill="url(#hGrad)"
-                stroke="rgba(242,239,233,0.72)"
-                stroke-width="1.2"
-              />
-            </svg>
-          </div>
-
-          <!-- Bridge: Falling Coin -->
-          <div class="m-layer" id="l-coin">
-            <div class="coin" aria-hidden="true">P</div>
-          </div>
-
-          <!-- S6: About Star -->
-          <div class="m-layer" id="l-star">
-            <svg class="star-svg" viewBox="0 0 120 120" aria-hidden="true">
-              <path d="M60 4 C64 40 80 56 116 60 C80 64 64 80 60 116 C56 80 40 64 4 60 C40 56 56 40 60 4 Z" fill="#f2efe9" />
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- Separated ĐẠI / TIỂU Typographic Monograph (ZERO kickers) -->
-      <div class="typo-big" id="big1">{MAIN_COPY.music.big[0]}<br />{MAIN_COPY.music.big[1]}</div>
-      <div class="typo-small" id="sm1">
-        {MAIN_COPY.music.small}<br />
-        <a class="typo-link" href={MAIN_COPY.music.href}>{MAIN_COPY.music.linkLabel}</a>
-      </div>
-
-      <div class="typo-big" id="big2">{MAIN_COPY.console.big[0]}<br />{MAIN_COPY.console.big[1]}</div>
-      <div class="typo-small" id="sm2">{MAIN_COPY.console.small}</div>
-
-      <div class="typo-big" id="big3">{MAIN_COPY.personal.big[0]}<br />{MAIN_COPY.personal.big[1]}</div>
-      <div class="typo-small" id="sm3">{MAIN_COPY.personal.small}</div>
-
-      <div class="typo-big" id="big4">{MAIN_COPY.charity.big[0]}<br />{MAIN_COPY.charity.big[1]}</div>
-      <div class="typo-small" id="sm4">
-        {MAIN_COPY.charity.small}<br />
-        <a class="typo-link" href={MAIN_COPY.charity.href}>{MAIN_COPY.charity.linkLabel}</a>
-      </div>
-
-      <div class="typo-big" id="big5">{MAIN_COPY.about.big[0]}<br />{MAIN_COPY.about.big[1]}</div>
-      <div class="typo-small" id="sm5">
-        {MAIN_COPY.about.small}<br />
-        <a class="typo-link" href={MAIN_COPY.about.href}>{MAIN_COPY.about.linkLabel}</a>
-      </div>
-    </div>
-
-    <div class="snap-stops" aria-hidden="true">
-      <div class="snap-stop" data-stop="0"></div>
-      <div class="snap-stop" data-stop="1"></div>
-      <div class="snap-stop" data-stop="2"></div>
-      <div class="snap-stop" data-stop="3"></div>
-      <div class="snap-stop" data-stop="4"></div>
-      <div class="snap-stop" data-stop="5"></div>
-    </div>
-  </main>
-
-  <footer class="void-footer">
-    <span>{MAIN_COPY.footer.copyright}</span>
-    <div class="void-footer__links">
-      <a class="tap-target" href="/privacy/">{MAIN_COPY.footer.privacy}</a>
-      <a class="tap-target" href="/terms/">{MAIN_COPY.footer.terms}</a>
-    </div>
-  </footer>
-</BaseLayout>
-
-<script>
-  import "@/scripts/main";
-</script>
-
-<style is:global>
-  @layer pages {
-    html {
-      background: var(--bg-void);
-      scroll-snap-type: y mandatory;
-      overscroll-behavior-y: none;
-      scrollbar-width: none;
-    }
-    html::-webkit-scrollbar {
-      display: none;
-      width: 0;
-      height: 0;
-    }
-
-    .main-header {
-      position: fixed;
-      inset: 0 0 auto 0;
-      z-index: var(--z-header);
-      height: 60px;
-      display: flex;
-      align-items: center;
-      padding: 0 var(--gutter);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 720ms var(--ease-out-expo);
-    }
-    html.is-ready .main-header {
-      opacity: 1;
-    }
-    .main-header > * {
-      pointer-events: auto;
-    }
-    .header-brand {
-      gap: 10px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.24em;
-      color: rgba(242, 239, 233, 0.88);
-    }
-
-    .edge-progress {
-      position: fixed;
-      inset: 0 0 auto 0;
-      height: 1px;
-      z-index: var(--z-progress);
-      background: rgba(242, 239, 233, 0.44);
-      transform-origin: left;
-      transform: scaleX(var(--scene-p, 0));
-      pointer-events: none;
-    }
-
-    .morph-runway {
-      position: relative;
-      height: 600svh;
-      z-index: var(--z-content);
-    }
-
-    .morph-stage {
-      position: fixed;
-      inset: 0;
-      height: 100dvh;
-      width: 100%;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .snap-stops {
-      position: relative;
-      height: 100%;
-      pointer-events: none;
-    }
-    .snap-stop {
-      height: 100svh;
-      width: 100%;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-
-    /* S1 wordmark */
-    .origin-svg-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      display: grid;
-      place-items: center;
-      pointer-events: none;
-      will-change: opacity;
-    }
-    .origin-h1 {
-      margin: 0;
-      line-height: 0;
-    }
-    .origin-svg {
-      width: min(82vw, 560px);
-      height: auto;
-      overflow: visible;
-    }
-    .origin-svg path {
-      fill: var(--ink-light);
-      transform-box: fill-box;
-      transform-origin: center;
-      will-change: transform;
-    }
-
-    /* Persistent object */
-    .object-anchor {
-      position: fixed;
-      left: 0;
-      top: 0;
-      z-index: 12;
-      pointer-events: none;
-      will-change: transform;
-    }
-    .morph-core {
-      position: relative;
-      transform: translate(-50%, -50%);
-      display: grid;
-      place-items: center;
-      will-change: width, height, border-radius, background, box-shadow;
-    }
-    .m-layer {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      pointer-events: none;
-      will-change: opacity, transform;
-    }
-
-    /* S2: Vinyl + Rigged Tonearm */
-    .vinyl-disc {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: radial-gradient(
-        circle at 50% 50%,
-        #f2efe9 0 3px,
-        #202020 3px 26%,
-        #0b0b0b 26.5% 28%,
-        repeating-radial-gradient(circle at 50% 50%, #171717 0 2px, #090909 2px 5px)
-      );
-      border: 1px solid rgba(242, 239, 233, 0.3);
-      box-shadow: 0 30px 72px rgba(0, 0, 0, 0.9);
-      animation: vinyl-spin 9s linear infinite;
-      animation-play-state: paused;
-    }
-    .vinyl-disc.is-spinning {
-      animation-play-state: running;
-    }
-    @keyframes vinyl-spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .tonearm-svg {
-      position: absolute;
-      inset: -12% -12% 0 0;
-      width: 112%;
-      height: 112%;
-      pointer-events: none;
-    }
-    .tonearm-rig {
-      transform-origin: 256px 46px;
-      will-change: transform;
-    }
-
-    /* S3: DualSense */
-    .console-wrap {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      pointer-events: auto;
-    }
-    .console-menu {
-      position: absolute;
-      bottom: calc(100% + 14px);
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      white-space: nowrap;
-    }
-    .console-opt {
-      background: transparent;
-      border: 0;
-      color: var(--ink-muted);
-      cursor: pointer;
-      padding: 2px 6px;
-    }
-    .console-opt.is-selected {
-      color: var(--ink-light);
-    }
-    .console-opt.is-selected::before {
-      content: "> ";
-    }
-    .console-opt:not(.is-selected)::before {
-      content: "  ";
-      white-space: pre;
-    }
-    .dualsense-body {
-      width: 100%;
-      height: 100%;
-      border-radius: 42px 42px 64px 64px;
-      background: linear-gradient(155deg, #2a2c33 0%, #101114 54%, #1c1e24 100%);
-      border: 1px solid rgba(242, 239, 233, 0.3);
-      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.9), inset 0 2px 14px rgba(242, 239, 233, 0.08);
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      padding: 0 clamp(14px, 3.5vw, 28px);
-      gap: 8px;
-    }
-    .ds-side {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 24px);
-      grid-template-rows: repeat(3, 24px);
-      gap: 2px;
-    }
-    .ds-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 5px;
-      background: #17181c;
-      border: 1px solid rgba(242, 239, 233, 0.32);
-      color: var(--ink-light);
-      font-size: 9px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-    }
-    .ds-btn:active {
-      background: var(--ink-light);
-      color: var(--bg-void);
-    }
-    .ds-btn.round {
-      border-radius: 50%;
-      font-size: 11px;
-    }
-    .up { grid-column: 2; grid-row: 1; }
-    .left { grid-column: 1; grid-row: 2; }
-    .right { grid-column: 3; grid-row: 2; }
-    .down { grid-column: 2; grid-row: 3; }
-    .stick {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 38% 32%, #484a52, #101114 72%);
-      border: 2px solid rgba(242, 239, 233, 0.34);
-      cursor: pointer;
-    }
-    .stick:active {
-      transform: scale(0.9);
-    }
-    .ds-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-    .touchpad {
-      width: clamp(56px, 14vw, 96px);
-      height: 40px;
-      border-radius: 8px;
-      background: #0c0d10;
-      border: 1px solid rgba(242, 239, 233, 0.2);
-    }
-    .sys-row {
-      display: flex;
-      gap: 6px;
-    }
-    .sys-btn {
-      font-family: var(--font-mono);
-      font-size: 0.54rem;
-      letter-spacing: 0.1em;
-      padding: 5px 8px;
-      border-radius: 999px;
-      background: rgba(242, 239, 233, 0.08);
-      border: 1px solid rgba(242, 239, 233, 0.32);
-      color: var(--ink-light);
-      cursor: pointer;
-    }
-    .sys-btn:active {
-      background: var(--ink-light);
-      color: var(--bg-void);
-    }
-
-    /* S4: iPhone */
-    .iphone {
-      width: 100%;
-      height: 100%;
-      border-radius: 38px;
-      background: linear-gradient(160deg, #1d1e22, #09090b);
-      border: 2px solid rgba(242, 239, 233, 0.32);
-      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.9), inset 0 0 0 4px #050505;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      pointer-events: auto;
-    }
-    .island {
-      width: 58px;
-      height: 15px;
-      border-radius: 999px;
-      background: #000;
-    }
-    .app-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .app-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      color: var(--ink-light);
-      text-decoration: none;
-    }
-    .app-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 13px;
-      border: 1px solid rgba(242, 239, 233, 0.34);
-      background: linear-gradient(145deg, rgba(242, 239, 233, 0.16), rgba(242, 239, 233, 0.03));
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-    .app-name {
-      font-family: var(--font-mono);
-      font-size: 0.56rem;
-      text-align: center;
-    }
-    .home-bar {
-      width: 64px;
-      height: 3px;
-      border-radius: 99px;
-      background: rgba(242, 239, 233, 0.34);
-    }
-
-    /* S5 -> Coin -> S6 */
-    .heart-svg {
-      width: 100%;
-      height: 100%;
-      filter: drop-shadow(0 24px 52px rgba(242, 239, 233, 0.16));
-    }
-    .coin {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 32%, #f5e6bf 0%, #c8a45c 52%, #5c4820 100%);
-      border: 2px solid rgba(245, 230, 191, 0.85);
-      display: grid;
-      place-items: center;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 1.2rem;
-      color: #1c1608;
-    }
-    .star-svg {
-      width: 100%;
-      height: 100%;
-      filter: drop-shadow(0 22px 52px rgba(242, 239, 233, 0.24));
-    }
-
-    /* Separated ĐẠI / TIỂU Typographic Monograph */
-    .typo-big,
-    .typo-small {
-      position: fixed;
-      z-index: 20;
-      pointer-events: none;
-      opacity: 0;
-      will-change: opacity;
-    }
-    .typo-big {
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: -0.048em;
-      line-height: 0.9;
-      font-size: clamp(2rem, 7vw, 5.2rem);
-    }
-    .typo-small {
-      font-family: var(--font-mono);
-      font-size: clamp(0.66rem, 1.05vw, 0.8rem);
-      line-height: 1.65;
-      color: var(--ink-muted);
-      max-width: 28ch;
-      pointer-events: auto;
-    }
-    .typo-link {
-      display: inline-block;
-      margin-top: 8px;
-      color: var(--ink-light);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(242, 239, 233, 0.28);
-      padding-bottom: 2px;
-    }
-
-    #big1 { left: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); }
-    #sm1  { right: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); text-align: right; }
-
-    #big2 { left: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); }
-    #sm2  { right: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); text-align: right; }
-
-    #big3 { right: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); text-align: right; }
-    #sm3  { left: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); }
-
-    #big4 { left: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); }
-    #sm4  { right: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); text-align: right; }
-
-    #big5 { right: clamp(20px, 4.5vw, 56px); bottom: clamp(64px, 12svh, 112px); text-align: right; }
-    #sm5  { left: clamp(20px, 4.5vw, 56px); top: clamp(68px, 10svh, 88px); }
-
-    .void-footer {
-      position: fixed;
-      inset: auto 0 0 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px var(--gutter) calc(16px + env(safe-area-inset-bottom, 0px));
-      background: rgba(8, 8, 8, 0.86);
-      border-top: 1px solid rgba(242, 239, 233, 0.08);
-      font-family: var(--font-mono);
-      font-size: 0.6rem;
-      letter-spacing: 0.08em;
-      color: rgba(242, 239, 233, 0.56);
-      opacity: clamp(0, calc((var(--scene-p, 0) - 0.9) * 12), 1);
-    }
-    .void-footer__links {
-      display: flex;
-      gap: 14px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-snap-type: none; }
-      .vinyl-disc { animation: none; }
-    }
-  }
-  </style>
-</BaseLayout>
+      <section id="artist">
+        <h1>Có một đoạn<br />phải nghe lại.</h1>
+        <p>POSTLAIN bắt đầu làm nhạc từ năm 2018. Gặp <a href="/artist/">nghệ sĩ indie người Việt</a> qua những bản thu.</p>
+      </section>
+      <section id="play">
+        <h1>Console</h1>
+        <p>Cũng chiếc điện thoại dùng để nghe nhạc. Đặt ngang, kết nối tay cầm để chọn game.</p>
+        <h2>Hai tay.</h2>
+      </section>
+      <section id="personal">
+        <h1>Một tay.<br />Personal</h1>
+        <p>Xoay dọc để dùng ứng dụng hằng ngày bằng cảm ứng. Hai cách dùng, cùng một <a href="/launcher/"><b>POSTLAIN Launcher</b></a> đang phát triển cho Android.</p>
+      </section>
+      <section id="giving">
+        <h1>Doanh thu<br />đi về đâu?</h1>
+        <p>POSTLAIN dành một phần cho các hoạt động hỗ trợ cộng đồng. Cam kết cá nhân ấy mang tên <a href="/lostpain/">LOSTPAIN.</a></p>
+      </section>
+      <section id="future">
+        <p>Hôm nay, Launcher bắt đầu trên Android. Bước tiếp theo là đưa cả game lẫn công việc lên nhiều nền tảng.</p>
+        <h1><a href="/launcher/">Sau chiếc<br />điện thoại.</a></h1>
+      </section>
+      <section id="end">
+        <h1>Vì sao một nghệ sĩ<br />lại làm ứng dụng?</h1>
+        <p>Từ một bài hát bạn nghe lại đến một công cụ bạn mở mỗi ngày, điều POSTLAIN quan tâm là lý do bạn quay lại.<br /><a href="/about/">Đọc câu chuyện của POSTLAIN</a></p>
+      </section>
+      <div id="load"><canvas id="liquid"></canvas></div>
+    </main>
+    <nav>
+      <button id="sound" aria-pressed="false"><i></i><i></i><i></i><i></i><span>Âm thanh</span></button>
+      <button id="mode" hidden>Tự động</button>
+      <button id="replay" hidden>Phát lại</button>
+      <button id="skip">Bỏ qua</button>
+    </nav>
+    <small id="fail"></small>
+    <script src="/resonance/resonance.js" defer></script>
+  </body>
+</html>
