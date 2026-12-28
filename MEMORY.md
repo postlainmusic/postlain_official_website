@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | S01_MAIN_HOME · Intro and material motion
+- Hoàn thành: phục hồi shader liquid gốc và nhịp đen 1,5 giây, bỏ thanh chấm, thêm tách lớp đàn hồi cho 320 lát và 36 khung, thay âm quét bằng sáu đoạn hiệu ứng theo chuyển động.
+- Kiểm tra: Chromium SwiftShader đã đi qua mở đầu, 6 thao tác tiến, 1 lùi và 6 vị trí phát khác nhau. Không thêm nhạc, không đổi nội dung.
+- Chưa hoàn thiện: đánh giá chất âm và hiệu năng thiết bị thật.
+
 /2026-12-29/ | S01_MAIN_HOME · Production
 - Hoàn thành: đưa bản vật liệu Resonance lên / theo yêu cầu owner. Bỏ nhánh preview, không tải audio-engine.js cũ. Một hệ Web Audio cho âm nền, chuyển động và sáu chuyển cảnh. Tự khởi động khi được phép, mở khi tương tác, nhớ lựa chọn tắt.
 - Kiểm tra: Chromium hai chính sách autoplay, tín hiệu âm nền, vuốt WebGL tiến/lùi, lưu mute sau reload.

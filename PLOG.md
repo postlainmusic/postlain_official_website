@@ -149,3 +149,6 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 
 ## 2026-12-29 | S01_MAIN_HOME production
 - Main now serves the layered Resonance material pass directly without query routing. The existing control island uses one Web Audio graph including the atmosphere and transition sounds, with persistent mute and gesture resume. No changes to subpages.
+
+## 2026-12-29 | S01_MAIN_HOME intro, layer separation and sound
+- Restored liquid preloader on Main, removed preview rail and added damped instance movement. web/public/resonance/layers-v4.mp3 is an original 7.2 s effect sprite (five synthesized Foley gestures and one filtered-air segment). Sound follows motion, preserves explicit mute and falls back to filtered texture if decoding fails.

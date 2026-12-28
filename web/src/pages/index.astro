@@ -459,10 +459,6 @@ const jsonLd = {
       .mechanics #future {background:linear-gradient(160deg,#040818df,transparent 49%,#040818ef)}
       .mechanics #giving p {width:min(31vw,27ch)}
       .mechanics #end h1,.mechanics #end p {left:54%;width:41%}
-      .mechanics-rail {position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:5vw;display:flex;z-index:5}
-      .mechanics-rail button {width:clamp(21px,5vw,30px);height:44px;display:grid;place-items:center}
-      .mechanics-rail button:before {content:"";width:4px;height:4px;border-radius:8px;background:currentColor;opacity:.44}
-      .mechanics-rail [aria-current=true]:before {width:17px;opacity:1;background:#5178ff}
       @media(max-aspect-ratio:4/5){
         .mechanics #giving p,.mechanics #end p,.mechanics #artist p,.mechanics #personal p {
           top:auto;bottom:max(13%,78px);width:86%;left:7%;font-size:min(4vw,2.16svh)
@@ -509,20 +505,51 @@ const jsonLd = {
   const ramp = (a,b,x) => ease(clamp((x-a)/(b-a)));
   const {sin,cos,PI,abs} = Math;
   root.classList.add("mechanics");
-  document.getElementById("load").hidden = true;
-  mark.style.opacity="1";
+  const loader=document.getElementById("load"),world=document.getElementById("world");
+  const space=document.getElementById("space");
+  let intro=!reduced.matches,liquid,loadStart=0,fullAt=0;
   mark.inert=true;
-  const rail = document.createElement("div");
-  rail.className = "mechanics-rail";
-  const dots = [mark,...sections].map((el,i) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.setAttribute("aria-label",i ? el.querySelector("h1").innerText : "POSTLAIN");
-    btn.onclick = () => go(i);
-    rail.append(btn);
-    return btn;
-  });
-  document.body.append(rail);
+  function finishIntro(){
+    intro=false;
+    loader.hidden=true;
+    world.style.opacity=space.style.opacity="1";
+    stage.dataset.intro="done";
+    mark.style.opacity=paint?"0":"1";
+  }
+  function opening(time){
+    if(!intro)return false;
+    if(reduced.matches || time>12000+started){finishIntro();return false}
+    if(!liquid)return true;
+    if(!loadStart)loadStart=time;
+    const elapsed=(time-loadStart)/1000;
+    if(paint && elapsed>=1.56 && !fullAt)fullAt=time;
+    const r=fullAt?(time-fullAt)/1000:-1;
+    if(r<1.85){
+      stage.dataset.intro="liquid";
+      liquid(elapsed,clamp(elapsed/1.56),clamp((r-.55)/1.3));
+      if(paint && r>=0 && !world.dataset.warm){
+        paint(0,0,root.dataset.theme==="light");
+        world.dataset.warm="1";
+      }
+      return true;
+    }
+    loader.hidden=true;
+    stage.dataset.intro=r<3.35?"black":"reveal";
+    if(r>=3.35){
+      const fade=ramp(3.35,4.4,r);
+      world.style.opacity=String(fade);
+      world.style.transform="scale("+(1+.09*(1-fade))+")";
+      paint(0,time*.00067,root.dataset.theme==="light");
+    }
+    space.style.opacity=String(ramp(4.32,5.56,r));
+    if(r>=5.56){finishIntro();return false}
+    return true;
+  }
+  const started=performance.now();
+  if(intro){
+    stage.dataset.intro="loading";
+    world.style.opacity=space.style.opacity=mark.style.opacity="0";
+  }else finishIntro();
   let W,H,position=0,anchor=0,anim,drag,frame=0,prev=0,clock=0;
   const durations=[1500,1180,1320,1550,1650,1450];
   function wake(){
@@ -544,6 +571,7 @@ const jsonLd = {
   reduced.addEventListener("change",()=>go(anchor));
   addEventListener("postlain:theme-change",wake);
   function go(to){
+    if(intro && !reduced.matches)return;
     drag=null;
     anchor=clamp(to,0,6);
     const delta=abs(position-anchor);
@@ -558,6 +586,7 @@ const jsonLd = {
     wake();
   }
   stage.addEventListener("pointerdown",e=>{
+    if(intro)return;
     if(!e.isPrimary){ if(drag)go(drag.origin); return; }
     if(e.button!==0 || e.target.closest("button"))return;
     const origin=Math.round(position);
@@ -637,6 +666,7 @@ const jsonLd = {
   }
   function initAudio(){
     audio=new AudioContext();
+    loadFoley();
     const comp=audio.createDynamicsCompressor();
     comp.threshold.value=-14;
     comp.ratio.value=5;
@@ -684,7 +714,7 @@ const jsonLd = {
       breathe(band.frequency,.019+hz*.000021,hz*.16);
       source.connect(band).connect(gain(airCut,level));
     }
-    for(const [hz,level] of [[67,.052],[67.19,.034],[134.3,.031],[201.1,.017],[335.8,.009]]){
+    for(const [hz,level] of [[99,.026],[99.08,.018],[198.3,.016],[296.8,.008]]){
       const osc=audio.createOscillator(),amp=gain(airCut,level);
       osc.frequency.value=hz;
       breathe(osc.detune,.011+hz*.0001,4);
@@ -727,51 +757,85 @@ const jsonLd = {
     else {startAudio();wake()}
   });
   window.addEventListener("pageshow",()=>{startAudio();wake()});
-  function bloom(id,reverse){
-    const [low,high,duration,spread]=[
-      [130,520,1.14,.36],[235,82,.84,.56],[124,328,.73,.74],
-      [195,71,1.19,.48],[92,655,1.46,.85],[262,106,1.38,.22]
-    ][id];
-    const t=audio.currentTime;
-    const at=audio.createStereoPanner();
-    const dir=reverse?-1:1;
-    at.pan.setValueAtTime(-dir*spread,t);
-    at.pan.linearRampToValueAtTime(dir*spread,t+duration);
+  // Six individual, gaplessly decoded surface sounds, 1.2 s apart.
+  let samples,voice,lastFoley=-10;
+  const file=fetch("/resonance/layers-v4.mp3").then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+  function loadFoley(){
+    file.then(data=>data && audio.decodeAudioData(data)).then(buffer=>{ samples=buffer }).catch(()=>{});
+  }
+  function releaseVoice(){
+    if(!voice)return;
+    voice.level.gain.setTargetAtTime(0,audio.currentTime,.036);
+    voice.node.stop(audio.currentTime+.18);
+    voice=null;
+  }
+  function playSurface(id,dir){
+    if(!samples || audio.currentTime-lastFoley<.13)return;
+    releaseVoice();
+    const node=audio.createBufferSource(),at=audio.createStereoPanner(),level=gain(at,0);
+    node.buffer=samples;
+    node.connect(level);
     at.connect(out);
     at.connect(room);
-    // A soft sweep through the material, without percussive clicks.
-    for(const [ratio,level,delay] of [[1,.084,0],[2.013,.029,.045],[3.98,.009,.095]]){
-      const osc=audio.createOscillator(),amp=gain(at,0),begin=t+delay;
-      osc.frequency.setValueAtTime((reverse?high:low)*ratio,begin);
-      osc.frequency.exponentialRampToValueAtTime((reverse?low:high)*ratio,begin+duration*.72);
-      amp.gain.linearRampToValueAtTime(0,begin);
-      amp.gain.linearRampToValueAtTime(level,begin+duration*.22);
-      amp.gain.exponentialRampToValueAtTime(.00001,begin+duration);
-      osc.connect(amp);
-      osc.start(begin);
-      osc.stop(begin+duration+.01);
-    }
+    const vol=[1.26,1.14,.89,1.32,.42,1.24][id];
+    const pitch=[1.04,1.12,.79,.91,.84,.78][id]*(dir<0?.9:1);
+    voice={node,level,at,vol,pitch,dir};
+    node.onended=()=>{if(voice?.node===node)voice=null};
+    lastFoley=audio.currentTime;
+    node.playbackRate.value=pitch;
+    node.start(lastFoley,id*1.2,1.14);
   }
   function sound(p,dt){
-    if(muted || audio?.state!=="running" || (p===prev && previousBand===p))return;
-    const speed=clamp(abs(p-prev)/dt*.75),t=audio.currentTime;
-    const space=ramp(4,4.85,p)*(1-ramp(5,6,p));
-    const i=Math.min(5,Math.floor(p)),u=ease(p-i);
-    const tone=[880,1540,690,1090,545,2150,740];
-    airCut.frequency.setTargetAtTime(mix(tone[i],tone[i+1],u),t,.22);
-    bed.gain.setTargetAtTime(.83-.24*speed+.07*space,t,.16);
-    filter.frequency.setTargetAtTime(210+speed*1520*(1-space*.8),t,.065);
-    slide.gain.setTargetAtTime(.27*speed,t,.07);
-    room.gain.setTargetAtTime(.24+space*.71,t,.12);
-    pan.pan.setTargetAtTime(.57*sin(p*PI),t,.07);
-    if(!reduced.matches && anim && abs(anchor-anim.from)>.5 && !anim.voiced && abs(p-anim.from)>.09){
+    if(muted || audio?.state!=="running")return;
+    const t=audio.currentTime,energy=layers.energy;
+    if(abs(p-prev)<.00001 && energy<.002 && !voice && previousBand===p)return;
+    const id=Math.min(5,Math.floor(p)),u=ease(p-id);
+    const tone=[700,1190,590,820,465,1330,640];
+    const depth=ramp(4,4.8,p)*(1-ramp(5,6,p));
+    airCut.frequency.setTargetAtTime(mix(tone[id],tone[id+1],u),t,.32);
+    bed.gain.setTargetAtTime(.65-.18*energy,t,.24);
+    filter.frequency.setTargetAtTime([830,1220,345,1650,285,510][id]*(.75+energy*.42),t,.08);
+    slide.gain.setTargetAtTime([.059,.076,.1,.029,.14,.052][id]*energy,t,.06);
+    pan.pan.setTargetAtTime(.3*layers.tilt,t,.08);
+    room.gain.setTargetAtTime(.22+depth*.6,t,.14);
+    if(!reduced.matches && anim && !anim.voiced && abs(anchor-anim.from)>.45 &&
+        abs(p-anim.from)>.016 && samples){
       anim.voiced=true;
-      bloom(Math.min(5,Math.min(Math.round(anim.from),anchor)),p<prev);
+      playSurface(Math.min(Math.round(anim.from),anchor),Math.sign(anchor-anim.from));
     }
-    previousBand=p===prev?p:-1;
+    if(voice){
+      if(drag?.held && (p-prev)*voice.dir<-.001)releaseVoice();
+      else{
+        voice.level.gain.setTargetAtTime(voice.vol*clamp(.12+energy*1.15+layers.spread*.25),t,.064);
+        voice.node.playbackRate.setTargetAtTime(voice.pitch*(.91+.16*energy),t,.09);
+        voice.at.pan.setTargetAtTime((u-.5)*.75,t,.09);
+      }
+    }
+    previousBand=energy<.002?p:-1;
   }
   // Use the original instancing, logo scan, deformation curves and camera.
   // Shader variation follows individual leaves rather than screen coordinates.
+  // Each leaf trails the driver slightly. The envelope returns to zero at
+  // authored keyframes so neither the logo nor the settled silhouettes drift.
+  const layers={spread:0,tilt:0,energy:0,edge:0};
+  let displacement=0,velocity=0;
+  function motion(p,dt){
+    const id=clamp(Math.floor(p),0,5);
+    const fraction=p-id;
+    const amount=sin(PI*fraction);
+    const rate=clamp((p-prev)/dt,-2,2);
+    const target=rate*amount;
+    const count=Math.ceil(dt*120),h=dt/count;
+    for(let step=0;step<count;step++){
+      velocity+=((target-displacement)*108-velocity*16)*h;
+      displacement+=velocity*h;
+    }
+    const strength=[.65,.83,1,.81,1.12,.73][id];
+    layers.spread=reduced.matches?0:strength*amount*(.48*amount+.52*clamp(abs(displacement)));
+    layers.tilt=amount*clamp(displacement,-1,1);
+    layers.energy=clamp(abs(velocity)*.058+abs(rate)*.32+abs(displacement)*.26);
+    layers.edge=fraction;
+  }
   const reveal={value:0};
   function surface({slices,frames,terrain,wire,environment,texture}){
     const softbox=(x,y,w,h,tint)=>{
@@ -845,14 +909,16 @@ const jsonLd = {
   }
   window.__resonancePreview={
     surface,
+    loading(fn){liquid=fn;wake()},
     ready(draw,resizeScene){
-      paint=(p,t,light)=>{reveal.value=ramp(.06,.72,p);draw(p,t,light)};
+      paint=(p,t,light)=>{reveal.value=ramp(.06,.72,p);draw(p,t,light,layers)};
       fit=resizeScene;
       resize();
     },
     failed(err){
       console.error("Resonance unavailable",err);
       stage.dataset.fallback="true";
+      finishIntro();
       wake();
     }
   };
@@ -860,6 +926,7 @@ const jsonLd = {
     frame=0;
     const dt=clamp((time-clock)/1000,.001,.08);
     clock=time;
+    if(opening(time)){wake();return}
     if(anim){
       const u=clamp((time-anim.start)/anim.ms);
       position=mix(anim.from,anchor,u*u*u*(10+u*(-15+6*u)));
@@ -875,7 +942,7 @@ const jsonLd = {
       el.style.opacity=opacity;
       el.style.transform="translateY("+(-diff*34)+"px)";
     });
-    dots.forEach((dot,i)=>dot.setAttribute("aria-current",String(Math.round(p)===i)));
+    motion(p,dt);
     if(paint){
       paint(p,reduced.matches?0:time*.00067,root.dataset.theme==="light");
       mark.style.opacity="0";
@@ -890,7 +957,7 @@ const jsonLd = {
   resize();
   startAudio();
   const engine=document.createElement("script");
-  engine.src="/resonance/resonance.js?surface=3";
+  engine.src="/resonance/resonance.js?surface=4";
   engine.onerror=window.__resonancePreview.failed;
   document.body.append(engine);
 })();
