@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-28 03:52/ | Install 4 Awwwards agent skills in `.agents/skills/`
+- Hoàn thành: Cài 4 skill Awwwards vào `.agents/skills/`: `awwwards-scoring` (`SandroHub013/awwwards-skill`), `awwwards-build` (`juliobsz/skills`), `awwwards-quality-sites` (`MengTo/Skills`), và `awwwards-3d` (`tsogjavklann/awwwards-3d`).
+- Tồn đọng: Không.
+- Chưa hoàn thiện: Áp dụng chấm điểm `/jury` và kiểm tra thực tế trên điện thoại.
+
 /2026-12-28 03:51/ | Firecrawl v2 Awwwards watcher + Light/Dark mode + Web Audio synth
 - Hoàn thành: Kết nối Firecrawl `/v2/scrape` thành công (cào 27.838 ký tự Awwwards Sites of the Day 12/2026), thêm `scripts/awwwards-watch.mjs` (đọc `FIRECRAWL_API_KEY` từ env, không lưu key vào repo). Thêm `web/public/resonance/audio-engine.js` (sub drone + ambient pad 3 giọng + LFO filter + pink-noise shimmer theo tốc độ cuộn + chime tương tác). Mở cố định nút `#mode` (`Tự động` / `Sáng` / `Tối`) lưu `localStorage` và CSS `data-theme`.
 - Tồn đọng: Kiểm tra âm thanh & chế độ Sáng/Tối trên thiết bị thật sau deploy.
