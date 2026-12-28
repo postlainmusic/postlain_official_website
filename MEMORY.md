@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-28 03:51/ | Firecrawl v2 Awwwards watcher + Light/Dark mode + Web Audio synth
+- Hoàn thành: Kết nối Firecrawl `/v2/scrape` thành công (cào 27.838 ký tự Awwwards Sites of the Day 12/2026), thêm `scripts/awwwards-watch.mjs` (đọc `FIRECRAWL_API_KEY` từ env, không lưu key vào repo). Thêm `web/public/resonance/audio-engine.js` (sub drone + ambient pad 3 giọng + LFO filter + pink-noise shimmer theo tốc độ cuộn + chime tương tác). Mở cố định nút `#mode` (`Tự động` / `Sáng` / `Tối`) lưu `localStorage` và CSS `data-theme`.
+- Tồn đọng: Kiểm tra âm thanh & chế độ Sáng/Tối trên thiết bị thật sau deploy.
+- Chưa hoàn thiện: Chưa nối cron/CI tự động chạy `scripts/awwwards-watch.mjs`.
+
 /2026-12-28 03:41/ | Deploy POSTLAIN Resonance WebGL mockup to `/`
 - Hoàn thành: Tách font (`web/public/resonance/font-m.ttf`, 65 KB) và Three.js bundle (`web/public/resonance/resonance.js`, 511 KB) từ mockup `POSTLAIN-Resonance-z77nt8.html`; thay `web/src/pages/index.astro` bằng giao diện mockup đầy đủ (đổi link tuyệt đối sang `/artist/`, `/launcher/`, `/lostpain/`, `/about/`, giữ metadata SEO/JSON-LD/prefetch, không chạm `S00_CORE_SHELL`).
 - Tồn đọng: Chờ `npm ci --prefix web && npm --prefix web run build` hoàn tất và kiểm tra trực quan/thiết bị thật.

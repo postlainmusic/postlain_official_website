@@ -458,11 +458,32 @@ const jsonLd = {
     </main>
     <nav>
       <button id="sound" aria-pressed="false"><i></i><i></i><i></i><i></i><span>Âm thanh</span></button>
-      <button id="mode" hidden>Tự động</button>
+      <button id="mode" aria-label="Chuyển chế độ Sáng / Tối / Tự động">Tự động</button>
       <button id="replay" hidden>Phát lại</button>
       <button id="skip">Bỏ qua</button>
     </nav>
     <small id="fail"></small>
+    <style is:inline>
+      html[data-theme="light"] body {
+        background: #f5f5f7 !important;
+        color: #101319 !important;
+      }
+      html[data-theme="light"] #space {
+        background: radial-gradient(ellipse 70% 60% at 47% 105%, #d6dbe6, transparent), #f4f5f8 !important;
+      }
+      html[data-theme="dark"] body {
+        background: #060609 !important;
+        color: #f7f8fc !important;
+      }
+      html[data-theme="dark"] #space {
+        background: radial-gradient(ellipse 70% 60% at 47% 105%, #475263, transparent), #060609 !important;
+      }
+      #mode {
+        display: inline-flex !important;
+        align-items: center;
+      }
+    </style>
     <script src="/resonance/resonance.js" defer></script>
+    <script src="/resonance/audio-engine.js" defer></script>
   </body>
 </html>
