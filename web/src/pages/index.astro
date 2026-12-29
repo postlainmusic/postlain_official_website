@@ -30,7 +30,9 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://postlain.com/releases/sky.webp" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://postlain.com/releases/sky.webp" />
     <link rel="icon" type="image/webp" href="/assets/brand-p-64.webp" />
     <link rel="preload" href="/resonance/font-m.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="prefetch" href="/artist/" />
@@ -1052,9 +1054,33 @@ const jsonLd = {
       sub.start(t);sub.stop(t+1.5);
     }catch{}
   }
-  window.__POSTLAIN_AUDIO__={getState:state,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},
+  let bgEnabled=true,motionEnabled=true;
+  try{bgEnabled=localStorage.getItem("postlain_audio_bg")!=="0"}catch{}
+  try{motionEnabled=localStorage.getItem("postlain_audio_motion")!=="0"}catch{}
+  const baseState=state;
+  const fullState=()=>({...baseState(),bgEnabled,motionEnabled});
+  const baseEmit=emit;
+  emit=()=>{listeners.forEach(fn=>fn(fullState()));window.dispatchEvent(new CustomEvent("postlain:audio-state",{detail:fullState()}))};
+  function syncBgGain(){
+    if(!trackEl)return;
+    trackEl.muted=muted || !bgEnabled;
+  }
+  window.__POSTLAIN_AUDIO__={getState:fullState,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},
+    setLayer(layer,enabled){
+      const val=Boolean(enabled);
+      if(layer==="bg"){
+        bgEnabled=val;
+        try{localStorage.setItem("postlain_audio_bg",val?"1":"0")}catch{}
+        syncBgGain();
+      }else if(layer==="motion"){
+        motionEnabled=val;
+        try{localStorage.setItem("postlain_audio_motion",val?"1":"0")}catch{}
+      }
+      if(!muted && (bgEnabled || motionEnabled))startAudio();
+      emit();
+    },
     toggle(){
-      muted=state().active;
+      muted=fullState().active;
       try {localStorage.setItem(preference,muted?"1":"0")} catch {}
       if(muted){
         clearTrackLoop();
@@ -1065,7 +1091,11 @@ const jsonLd = {
           audio?.suspend().catch(emit);
         },160);
         emit();
-      }else startAudio();
+      }else{
+        if(!bgEnabled && !motionEnabled){bgEnabled=true;motionEnabled=true}
+        syncBgGain();
+        startAudio();
+      }
     }
   };
   function unlock(e){
@@ -1297,22 +1327,33 @@ const jsonLd = {
     const sync=()=>{window.__POSTLAIN_LOAD_PCT__=clamp(0.05+fp*0.35+rp*0.60);};
     if(document.fonts?.ready)document.fonts.ready.then(()=>{fp=1;sync();}).catch(()=>{fp=1;sync();});
     else{fp=1;sync();}
+    const injectScript=(src,revoke)=>{
+      const engine=document.createElement("script");
+      engine.src=src;
+      engine.onload=()=>{if(revoke)URL.revokeObjectURL(src)};
+      engine.onerror=()=>{if(revoke)URL.revokeObjectURL(src);window.__resonancePreview.failed()};
+      document.body.append(engine);
+    };
     fetch("/resonance/resonance.js?surface=5").then(r=>{
-      if(!r.body||!r.headers.get("content-length")){rp=1;sync();return;}
+      if(!r.ok)throw new Error("load failed");
+      if(!r.body){rp=1;sync();return r.blob().then(b=>injectScript(URL.createObjectURL(b),true));}
       const total=Number(r.headers.get("content-length"))||520328;
       const reader=r.body.getReader();
+      const chunks=[];
       let got=0;
       const pump=()=>reader.read().then(({done,value})=>{
-        if(done){rp=1;sync();return;}
+        if(done){
+          rp=1;sync();
+          const blob=new Blob(chunks,{type:"text/javascript"});
+          injectScript(URL.createObjectURL(blob),true);
+          return;
+        }
+        chunks.push(value);
         got+=value.byteLength;rp=clamp(got/total);sync();return pump();
-      }).catch(()=>{rp=1;sync();});
+      });
       return pump();
-    }).catch(()=>{rp=1;sync();});
+    }).catch(()=>{rp=1;sync();injectScript("/resonance/resonance.js?surface=5",false);});
   }
-  const engine=document.createElement("script");
-  engine.src="/resonance/resonance.js?surface=5";
-  engine.onerror=window.__resonancePreview.failed;
-  document.body.append(engine);
 })();
     </script>
   </body>
