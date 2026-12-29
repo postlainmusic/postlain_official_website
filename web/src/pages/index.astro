@@ -693,7 +693,7 @@ const jsonLd = {
         setGlow(0,.82);
         return true;
       }
-      // Phase 3 (3.1s - 4.5s): Monochrome emergence
+      // Phase 3 (3.1s - 4.3s): Monochrome emergence
       if(!liquid)return true;
       const liqT=st-3.1;
       const e=clamp(liqT/1.55);
@@ -1165,7 +1165,7 @@ const jsonLd = {
     layers.roll=arc*[.012,-.038,.104,-.046,.071,-.028][id]*(.65+.35*fraction);
   }
   const reveal={value:0};
-  function surface({slices,frames,terrain,wire,environment,textures}){
+  function surface({slices,frames,terrain,wire,environment,texture}){
     const softbox=(x,y,w,h,tint)=>{
       const light=environment.createLinearGradient(x,y,x+w,y);
       light.addColorStop(0,"transparent");
@@ -1201,7 +1201,7 @@ const jsonLd = {
           float trim=1.0-step(.5,mod(layer,mix(23.0,11.0,uFrame)));
           float enamel=1.0-step(.5,mod(layer+2.0,mix(13.0,7.0,uFrame)));
           float satin=step(.5,mod(floor(layer/mix(12.0,4.0,uFrame)),2.0));
-          float axis=mix(vLocal.y,vLocal.x*14.7,uFrame);
+          float axis=mix(vLocal.y,vLocal.z*14.7,uFrame);
           float phase=axis*185.0+layer*7.13;
           float fine=sin(phase)*(1.0-smoothstep(.4,3.0,fwidth(phase)));
           float edge=smoothstep(.38,.495,abs(axis));
