@@ -1,0 +1,33 @@
+name: Apply index.astro WOTY Preloader & Kinetic Sound patch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/patch-index-woty-v2.cjs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Apply patch
+        run: node scripts/patch-index-woty-v2.cjs
+      - name: Commit patched index.astro
+        run: |
+          if git diff --quiet web/src/pages/index.astro; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "postlainmusic"
+          git config user.email "postlain.music@gmail.com"
+          git add web/src/pages/index.astro
+          git commit -m "feat(main): remove rim circle, add object touch vs outside enter, 1s black holds, and kinetic sound"
+          git push origin main
