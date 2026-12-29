@@ -167,3 +167,5 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 - 2026-12-29: web/public/resonance/studio.js owns projected filaments, chapter controls and scene cleanup for six editions and the 404 canvas. Native HTML remains available if scripts fail. The intro keeps underlying links inert and prepares route documents and large images before reveal.
 
 - 2026-12-29: contact-v5.mp3 in web/public/resonance is a 157484-byte original sound-effect sprite. Main owns its decode and the live world while visiting an edition. Studio retains standalone direct navigation and reduced-motion behavior.
+
+- 2026-12-29: web/public/resonance/afterglow.mp3 supplies the standalone wordmark and background sound effect. Studio no longer creates outbound end slides.

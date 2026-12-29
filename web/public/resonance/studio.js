@@ -130,23 +130,12 @@ window.postlainStudio=(page,initial,save)=>{
    scene(title,...page.querySelectorAll('.pledge>p'));
  }else scene(title);
  parts.forEach(p=>scene(p));
- const last=scene(footer);
- last.classList.add('finale');
- const home=create('homeword','a');home.href='/';home.textContent='POSTLAIN';
- const links=create('outbound','nav');links.setAttribute('aria-label','Khám phá tiếp');
- for(const [path,name] of Object.entries({artist:'Bản thu',launcher:'Launcher',lostpain:'LOSTPAIN',about:'Câu chuyện'})){
-   if(path===kind)continue;
-   const a=document.createElement('a');a.href='/'+path+'/';a.textContent=name+' ↗';links.append(a);
+ if(legal){
+   const support=footer?.querySelector('p:has(a[href^="mailto:"])');
+   if(support)parts.at(-1).append(support);
  }
- footer.querySelector('a[href="/"]')?.remove();
- last.prepend(home,links);
- const prior=create('prior','button'),next=create('next','button'),ticks=create('ticks'),readout=create('readout','output');
- prior.textContent='←';next.textContent='→';
+ const prior=create('prior','button'),next=create('next','button');
  prior.setAttribute('aria-label','Cảnh trước');next.setAttribute('aria-label','Cảnh tiếp');
- const labels=scenes.map((s,i)=>s.querySelector('h1,h2')?.textContent||'Khám phá tiếp');
- const marks=scenes.map((s,i)=>{
-   const b=document.createElement('button');b.setAttribute('aria-label',labels[i]);b.onclick=()=>show(i);ticks.append(b);return b;
- });
  bar.append(prior,next);
  prior.textContent='↑';next.textContent='↓';
  bar.setAttribute('aria-label','Điều hướng');
@@ -211,12 +200,11 @@ window.postlainStudio=(page,initial,save)=>{
    const dir=n>active?1:-1,old=active;
    active=n;save(n);
    const end=n===scenes.length-1;
-   body.dataset.scene=n;body.style.setProperty('--open',(n*(kind==='terms'?7:32))+'deg');body.classList.toggle('closing',end);
-   visual.set(n,end?'end':kind);
-   scenes.forEach((s,i)=>{s.hidden=i!==n;marks[i].setAttribute('aria-current',String(i===n))});
+   body.dataset.scene=n;body.style.setProperty('--open',(n*(kind==='terms'?7:32))+'deg');
+   visual.set(n,kind);
+   scenes.forEach((s,i)=>{s.hidden=i!==n});
    const visible=scenes[n];visible.scrollTop=0;
-   readout.textContent=two(n+1)+' / '+two(scenes.length);
-   next.textContent=end?'↺':'↓';next.setAttribute('aria-label',end?'Xem lại':'Cảnh tiếp');
+   next.disabled=end;
    prior.disabled=n===0;
    if(!first){
      window.dispatchEvent(new CustomEvent('postlain:turn',{detail:{direction:dir}}));
@@ -226,10 +214,9 @@ window.postlainStudio=(page,initial,save)=>{
      const tilt=kind==='artist'?6*dir:0;
      animate(visible,[{clipPath:'inset('+(dir>0?'0 0 100%':'100% 0 0')+' 0)',transform:'translateY('+dir*16+'px) rotate('+tilt+'deg)'},{clipPath:'inset(0 0 0 0)',transform:'none'}],legal?370:760);
    }
-   if(end)last.querySelectorAll('a').forEach((a,i)=>animate(a,[{translate:'0 24px',opacity:0},{translate:'0 -3px',opacity:1,offset:.73},{translate:'0 0',opacity:1}],520+i*85));
    if(kind==='launcher'){
      const phone=q('.device');
-     phone.style.transform=['rotateY(-23deg) rotateZ(-14deg)','rotateY(0deg) rotateZ(0deg) scale(1.1)','rotateY(12deg) rotateZ(90deg) scale(.91)','rotateY(-38deg) rotateZ(90deg) scale(.77)'][n]||'none';
+     phone.style.transform=['rotateY(-23deg) rotateZ(-14deg)','rotateY(0deg) rotateZ(0deg) scale(1.1)','rotateY(12deg) rotateZ(90deg) scale(.91)','rotateY(-8deg) rotateZ(90deg) scale(.87)'][n]||'none';
    }
    if(kind==='lostpain'){
      const piece=q('.part'),ring=q('.alloy svg');
@@ -256,7 +243,7 @@ window.postlainStudio=(page,initial,save)=>{
    if(legal||kind==='artist')folio.textContent=n?legal?two(n):n===1?'2018':'2023':'';
    if(folio.textContent)animate(folio,[{opacity:0,scale:'.78'},{opacity:1,scale:'1'}]);
  }
- prior.onclick=()=>show(active-1);next.onclick=()=>show((active+1)%scenes.length);
+ prior.onclick=()=>show(active-1);next.onclick=()=>show(active+1);
  function turn(dir){
    const now=performance.now(),s=scenes[active];
    if(now<locked)return false;

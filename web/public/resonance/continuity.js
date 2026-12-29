@@ -97,10 +97,10 @@
     if(!stage)return;
     const kind=route.split('/')[1], portrait=innerWidth/innerHeight<.8;
     if(!kind){
-      delete stage.dataset.away;
+      delete stage.dataset.away;delete stage.dataset.chapter;
       stage.style.removeProperty('--flight');stage.style.removeProperty('--finish');
     }else{
-      stage.dataset.away=kind;
+      stage.dataset.away=kind;stage.dataset.chapter=String(chapter);
       const destination=({artist:1,launcher:chapter===1?2:3,lostpain:4,about:6})[kind];
       const source=destination??Number(stage.dataset.cur);
       const transforms={
@@ -233,6 +233,7 @@
     navigate(location.pathname,e.state||{});
   });
   window.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && document.querySelector('.resonance-controls--sound[data-open="true"]'))return;
     if(e.key==='Escape' && stage && current && depth)history.go(-depth);
   });
 })();

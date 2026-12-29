@@ -4,6 +4,10 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Sound and layout review
+- Right-side motion glass controls, explicit per-layer mute and no foreground sculpture at initial choice. New original afterglow.mp3 on the post-load wordmark. Main closing text only. Six edition routes now stop at the final real chapter, retaining legal support contact. Launcher GPU handoff and bounded install layout.
+- Pending live browser check and physical Android audio listening.
+
 /2026-12-29/ | Flight review
 - Cloudflare success, Firecrawl: audio sprite ready, links in scene 6, verified return from LOSTPAIN to 6, live world on About, Artist, Launcher. Extended edge masks, corrected device orientation, balanced mobile credits and added chapter-specific seals.
 - Device listening and hardware FPS pending.

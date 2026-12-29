@@ -446,8 +446,8 @@ const jsonLd = {
         }
       }
     </style>
-    <script is:inline defer src="/resonance/studio.js?v=6"></script>
-    <script is:inline defer src="/resonance/continuity.js?v=6"></script>
+    <script is:inline defer src="/resonance/studio.js?v=7"></script>
+    <script is:inline defer src="/resonance/continuity.js?v=7"></script>
     <style is:inline>
       #end #credits {
         position:absolute;bottom:max(3.5svh,env(safe-area-inset-bottom));left:5%;width:90%;
@@ -455,18 +455,14 @@ const jsonLd = {
         column-gap:clamp(12px,3.8vw,84px);font:500 clamp(13px,1.12vw,21px)/1.2 M,system-ui;
         letter-spacing:0;text-align:center;pointer-events:auto;
       }
-      #end #credits a {display:block;margin:0;padding:11px 0;text-decoration:none;font-weight:500;opacity:0;transform:translateY(18px)}
-      #end.landed #credits a {animation:land .68s both;animation-delay:calc(var(--beat)*78ms)}
+      #end #credits > * {display:block;margin:0;padding:11px 0;text-decoration:none;font-weight:500;opacity:0;transform:translateY(18px)}
+      #end.landed #credits > * {animation:land .68s both;animation-delay:calc(var(--beat)*78ms)}
       #end #credits a:hover{text-decoration:underline;text-underline-offset:5px}
       @keyframes land{0%{opacity:0;transform:translateY(22px)}50%{opacity:1;transform:translateY(-5px)}75%{transform:translateY(2px)}100%{transform:none;opacity:1}}
       @media(max-width:640px){
         .mechanics #end p{bottom:max(17%,104px)}
-        #end #credits {bottom:max(1.6svh,env(safe-area-inset-bottom));column-gap:5vw}
-        #end #credits a{padding:8px 0}
-        #end #credits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 4px;max-width:360px;left:50%;transform:translateX(-50%)}
-        #end #credits a{grid-column:span 2}
-        #end #credits a:nth-child(4){grid-column:1/4;text-align:right;padding-right:1em}
-        #end #credits a:nth-child(5){grid-column:4/7;text-align:left;padding-left:1em}
+        #end #credits {bottom:max(2svh,env(safe-area-inset-bottom));gap:0 3.3vw;width:96%;left:2%;font-size:clamp(11px,3.05vw,14px)}
+        #end #credits a{padding:13px 0}
       }
       main[data-away] > section{visibility:hidden!important}
       .mechanics #world {transform-origin:50% 50%}
@@ -475,11 +471,26 @@ const jsonLd = {
       main[data-away="lostpain"] #world,main[data-away="launcher"] #world{mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 61%,transparent 92%);mask-composite:intersect}
       main[data-away="lostpain"] #world{mask-image:linear-gradient(90deg,transparent,#000 10%,#000 86%,transparent),linear-gradient(transparent,#000 14%,#000 61%,transparent 88%)}
       main[data-away="about"] #world{filter:brightness(.72)}
+      main[data-away="launcher"] #world{animation:seat-device 1.2s cubic-bezier(.2,.7,.2,1) both}
+      @keyframes seat-device{0%,24%{opacity:1}100%{opacity:0;visibility:hidden}}
+      @media(prefers-reduced-motion:reduce){main[data-away="launcher"] #world{animation:none;visibility:hidden}}
       main[data-away] #space{opacity:1!important}
-      .intro-sound-choice{background:radial-gradient(ellipse at center,transparent 10%,#05050980 80%);font-family:M,system-ui;isolation:isolate}
-      .intro-sound-choice:before{content:"POSTLAIN";position:absolute;top:8svh;font-size:clamp(15px,1.45vw,24px);letter-spacing:-.04em}
-      .intro-sound-choice>div:first-child{position:absolute;bottom:27svh;font-size:clamp(17px,1.8vw,32px)!important;letter-spacing:-.025em!important;opacity:1!important;text-align:center}
-      .intro-sound-choice>div:last-child{position:absolute;bottom:12svh;gap:clamp(30px,7vw,105px)!important}
+      main:not([data-intro="done"])~astro-island .resonance-controls, body:has(#load:not([hidden])) .resonance-controls{visibility:hidden;pointer-events:none}
+      #load[data-phase="choice"] canvas{visibility:hidden}
+      .intro-sound-choice{
+        background:radial-gradient(ellipse 90% 72% at 50% 47%,#151622 0%,#08080e 56%,#030306);
+        font-family:M,system-ui;isolation:isolate;overflow:hidden;gap:clamp(20px,5.5svh,60px)!important
+      }
+      .intro-sound-choice:before,.intro-sound-choice:after{
+        content:"";position:absolute;z-index:-1;width:145vmax;height:78vmax;border-radius:50%;
+        background:radial-gradient(ellipse closest-side,transparent 88%,#756aa210 93%,#9aaffc36 97%,#cfdbff73 98.6%,#9276f522 99%,transparent);
+        filter:blur(6px);animation:drift 14s ease-in-out infinite alternate;pointer-events:none
+      }
+      .intro-sound-choice:before{bottom:73%;left:-45%;rotate:-13deg}
+      .intro-sound-choice:after{top:74%;right:-44%;rotate:-12deg;filter:blur(9px) hue-rotate(34deg);animation-delay:-9s}
+      @keyframes drift{from{transform:translateY(-3svh) scale(.97)}to{transform:translateY(3svh) scale(1.04)}}
+      .intro-sound-choice>div:first-child{font-size:clamp(20px,3vw,54px)!important;letter-spacing:-.035em!important;opacity:1!important;text-align:center;max-width:90vw;line-height:1.23}
+      .intro-sound-choice>div:last-child{gap:clamp(26px,6vw,110px)!important}
       .intro-sound-choice button{flex-direction:column;gap:10px;width:108px!important;height:80px!important;opacity:.92!important}
       .intro-sound-choice button:after{content:attr(aria-label);font-size:15px;letter-spacing:-.01em}
       .intro-sound-choice button:hover:after{color:#c2cafa}
@@ -490,8 +501,18 @@ const jsonLd = {
       [aria-label="Âm thanh"] .choice-wave i{animation:breath 1.8s ease-in-out infinite alternate;animation-delay:calc(var(--beat)*-.32s)}
       .intro-sound-choice button:hover .choice-wave i{animation-duration:.65s}
       @keyframes breath{from{transform:scaleY(1.4)}to{transform:scaleY(var(--height))}}
-      @media(max-height:490px){.intro-sound-choice>div:last-child{bottom:2svh}.intro-sound-choice>div:first-child{bottom:28svh}}
-      @media(prefers-reduced-motion:reduce){#end.landed #credits a{opacity:1;transform:none;animation:none}.mechanics #world{transition:none}.choice-wave i{animation:none!important}}
+      .resonance-controls--sound{position:fixed;z-index:65;top:max(8px,env(safe-area-inset-top));right:max(10px,2.5vw);height:44px;border-radius:99px;overflow:hidden;pointer-events:auto}
+      .resonance-controls--sound[data-open=true]{background:#191a237a;backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:inset 0 0 0 1px #ffffff26,inset 0 1px 1px #ffffff26,0 6px 24px #0002}
+      html[data-theme=light] .resonance-controls--sound[data-open=true]{background:#ffffff86;box-shadow:inset 0 0 0 1px #17203118,inset 0 1px 1px #fff,0 5px 20px #14214513}
+      .resonance-controls--sound button{padding:0;width:44px;height:44px;display:grid;place-items:center;outline-offset:-4px;border-radius:50%}
+      .resonance-controls--sound svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+      .sound-trigger,.sound-layers{position:absolute;inset:0 0 auto auto}
+      .sound-layers{width:96px;display:flex;justify-content:space-evenly}
+      .sound-layers button[aria-pressed=false]{opacity:.64}
+      .resonance-controls--sound[data-open=true] .sound-trigger{pointer-events:none}
+      @media(max-width:540px){body:has(.resonance-controls--sound[data-open=true]) #postlain-edition{--nav-visibility:hidden}}
+      @media(prefers-reduced-motion:reduce){.intro-sound-choice:before,.intro-sound-choice:after{animation:none}}
+      @media(prefers-reduced-motion:reduce){#end.landed #credits > *{opacity:1;transform:none;animation:none}.mechanics #world{transition:none}.choice-wave i{animation:none!important}}
     </style>
   </head>
   <body>
@@ -535,7 +556,7 @@ const jsonLd = {
         <h2>Vì sao một nghệ sĩ<br />lại làm ứng dụng?</h2>
         <p>Từ một bài hát bạn nghe lại đến một công cụ bạn mở mỗi ngày, điều POSTLAIN quan tâm là lý do bạn quay lại.<br /><a href="/about/">Đọc câu chuyện của POSTLAIN</a></p>
         <footer id="credits" aria-label="Liên kết cuối trang">
-          <a href="/artist/">Âm nhạc</a><a href="/launcher/">Launcher</a><a href="/lostpain/">LOSTPAIN</a><a href="/privacy/">Quyền riêng tư</a><a href="/terms/">Điều khoản</a>
+          <span>© 2026 POSTLAIN</span><a href="/terms/">Điều khoản</a><a href="/privacy/">Quyền riêng tư</a>
         </footer>
       </section>
       <div id="load" data-phase="rim">
@@ -620,7 +641,7 @@ const jsonLd = {
   const loader=document.getElementById("load"),world=document.getElementById("world");
   const liquidEl=document.getElementById("liquid"),rimGlow=document.getElementById("rim-glow");
   const space=document.getElementById("space");
-  document.querySelectorAll('#credits a').forEach((a,i)=>a.style.setProperty('--beat',i));
+  document.querySelectorAll('#credits > *').forEach((a,i)=>a.style.setProperty('--beat',i));
   const endScene=document.getElementById('end');
   let restore=0,queued,introLoadBus;
   try {
@@ -631,13 +652,14 @@ const jsonLd = {
   stage.addEventListener("click",e=>{
     if(!e.defaultPrevented && e.target.closest("section a"))try{sessionStorage.setItem("postlain.scene",String(Math.round(position)))}catch{}
   });
-  let intro=!restore && !reduced.matches,liquid,loadStart=0,fullAt=0,entered=false,touchAt=0,touchX=0,touchY=0,enterPlayed=false;
+  let intro=!restore && !reduced.matches,liquid,loadStart=0,fullAt=0,entered=restore>0||reduced.matches,touchAt=0,touchX=0,touchY=0,enterPlayed=false;
   let soundChosenAt=0,rimPlayed=false,arrivalPlayed=false;
   let seqStart=0,gateReady=false,choiceMade=!intro;
   window.__POSTLAIN_INTRO_CHOICE__=(withSound)=>{
     if(choiceMade)return;
     soundChosenAt=performance.now();choiceMade=true;
     muted=!withSound;
+    if(withSound && !bgEnabled && !motionEnabled){bgEnabled=true;motionEnabled=true}
     try{localStorage.setItem(preference,muted?"1":"0")}catch{}
     seqStart=0;
     if(withSound)startAudio();
@@ -729,13 +751,8 @@ const jsonLd = {
     if(!choiceMade){
       loader.dataset.phase="choice";
       stage.dataset.intro="choice";
-      if(liquid){
-        setLiquid3D(-48,8,0,innerWidth<650?.76:.88,1);
-        liquidEl.style.translate="0 -10svh";
-        setLiquidMask("none","saturate(.62) brightness(1.22)");
-        liquid(time*.00056,.68,0);
-      }
-      setGlow(.18,.8);
+      setLiquid3D(-80,10,0,.82,0);
+      setGlow(0,.8);
       return true;
     }
     if(liquidEl)liquidEl.style.translate="";
@@ -870,6 +887,10 @@ const jsonLd = {
     loader.dataset.phase="done";
     stage.dataset.intro=r<2.9?"black":"reveal";
     if(r>=2.9){
+      if(!arrivalPlayedOnce){
+        arrivalPlayedOnce=true;
+        contact(arrivalBuffer?'wordmark':'release');
+      }
       const fade=ramp(2.9,3.7,r);
       world.style.opacity=String(fade);
       world.style.transform="scale("+(1+.09*(1-fade))+")";
@@ -1046,6 +1067,9 @@ const jsonLd = {
     // Separate the transport fades from side-chain attenuation.
     underlay=gain(out,.34);
     fxBus=gain(out,motionEnabled?1:0);
+    arrivalBytes.then(bytes=>bytes && audio.decodeAudioData(bytes)).then(buffer=>{
+      arrivalBuffer=buffer;
+    }).catch(()=>{});
     cueBytes.then(bytes=>bytes && audio.decodeAudioData(bytes.slice(0))).then(buffer=>{
       if(buffer){foley=buffer;stage.dataset.foley='ready'}
     }).catch(()=>{stage.dataset.foley='unavailable'});
@@ -1088,16 +1112,19 @@ const jsonLd = {
       wake();
     }catch(err){console.warn("Audio unavailable",err)}
   }
-  let foley,fxBus,underlay,lastContact=-500,direction=1;
+  let arrivalBuffer,arrivalPlayedOnce=false,foley,fxBus,underlay,lastContact=-500,direction=1;
+  const arrivalBytes=fetch('/resonance/afterglow.mp3',{signal:window.AbortSignal?.timeout?.(10000)})
+    .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   const cueBytes=fetch('/resonance/contact-v5.mp3',{signal:window.AbortSignal?.timeout?.(10000)})
     .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   const cues={rim:[0,1.65,.64],appear:[1.75,1.46,.88],touch:[3.31,.46,.84],
     load:[3.87,2.62,.71],release:[6.59,1.38,.92],turn:[8.07,.83,.94],return:[9,.68,.85]};
   function contact(kind){
-    if(muted||!motionEnabled||!audio||!foley||document.hidden)return;
-    const [offset,duration,level]=cues[kind],t=audio.currentTime;
+    const buffer=kind==='wordmark'?arrivalBuffer:foley;
+    if(muted||!motionEnabled||!audio||!buffer||document.hidden)return;
+    const [offset,duration,level]=kind==='wordmark'?[0,buffer.duration,.95]:cues[kind],t=audio.currentTime;
     const sample=audio.createBufferSource(),pan=audio.createStereoPanner(),env=gain(fxBus,level);
-    sample.buffer=foley;
+    sample.buffer=buffer;
     const width=kind==='rim'?.66:kind==='turn'?.33:.09;
     pan.pan.setValueAtTime(-width*direction,t);
     pan.pan.linearRampToValueAtTime(width*direction,t+duration*.88);
@@ -1141,17 +1168,25 @@ const jsonLd = {
   window.__POSTLAIN_AUDIO__={getState:fullState,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},
     setLayer(layer,enabled){
       const val=Boolean(enabled);
+      if(val && muted){
+        muted=false;
+        bgEnabled=false;motionEnabled=false;
+        try{localStorage.setItem(preference,"0")}catch{}
+      }
       if(layer==="bg"){
         bgEnabled=val;
-        try{localStorage.setItem("postlain_audio_bg",val?"1":"0")}catch{}
         syncBgGain();
       }else if(layer==="motion"){
         motionEnabled=val;
-        if(fxBus)fxBus.gain.setTargetAtTime(val?1:0,audio.currentTime,.035);
         if(!val)stopIntroLoad();
-        try{localStorage.setItem("postlain_audio_motion",val?"1":"0")}catch{}
       }
+      if(fxBus)fxBus.gain.setTargetAtTime(motionEnabled?1:0,audio.currentTime,.035);
+      try{
+        localStorage.setItem("postlain_audio_motion",motionEnabled?"1":"0");
+        localStorage.setItem("postlain_audio_bg",bgEnabled?"1":"0");
+      }catch{}
       if(!muted && (bgEnabled || motionEnabled))startAudio();
+      if(val && layer==="motion")contact("turn");
       emit();
     },
     toggle(){
@@ -1327,7 +1362,7 @@ const jsonLd = {
       travel.at=mix(travel.from,travel.to,t*t*(3-2*t));
       if(paint)paint(travel.at,reduced.matches?0:time*.00067,root.dataset.theme==="light");
       if(stage.inert||t<1){
-        if(!document.hidden&&!reduced.matches&&(!stage.inert||!['terms','privacy'].includes(stage.dataset.away)))frame=requestAnimationFrame(render);
+        if(!document.hidden&&!reduced.matches&&(!stage.inert||(!['terms','privacy'].includes(stage.dataset.away)&&(stage.dataset.away!=='launcher'||t<1))))frame=requestAnimationFrame(render);
         return;
       }
       travel=null;
@@ -1335,7 +1370,7 @@ const jsonLd = {
     if(stage.inert)return;
     const dt=clamp((time-clock)/1000,.001,.08);
     clock=time;
-    if(opening(time)){wake();return}
+    if(opening(time)){if(choiceMade)wake();return}
     if(anim){
       const u=clamp((time-anim.start)/anim.ms);
       position=mix(anim.from,anchor,u*u*u*(10+u*(-15+6*u)));

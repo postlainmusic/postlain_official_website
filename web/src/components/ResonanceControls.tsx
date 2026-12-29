@@ -51,56 +51,6 @@ function applyTheme(next: ThemeMode): void {
   window.dispatchEvent(new CustomEvent("postlain:theme-change", { detail: next }));
 }
 
-function SpringSwitch({ checked, isLight }: { checked: boolean; isLight: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      style={{
-        position: "relative",
-        display: "inline-flex",
-        alignItems: "center",
-        width: "32px",
-        minWidth: "32px",
-        height: "18px",
-        minHeight: "18px",
-        padding: "2px",
-        boxSizing: "border-box",
-        borderRadius: "999px",
-        background: checked
-          ? isLight
-            ? "rgba(16, 19, 25, 0.9)"
-            : "rgba(247, 248, 252, 0.92)"
-          : isLight
-            ? "rgba(16, 19, 25, 0.16)"
-            : "rgba(247, 248, 252, 0.18)",
-        transition: "background 0.25s ease",
-        flexShrink: 0,
-      }}
-    >
-      <motion.span
-        layout
-        transition={{ type: "spring", stiffness: 520, damping: 32 }}
-        style={{
-          display: "block",
-          width: "14px",
-          minWidth: "14px",
-          height: "14px",
-          minHeight: "14px",
-          borderRadius: "999px",
-          marginLeft: checked ? "auto" : "0px",
-          background: checked
-            ? isLight
-              ? "#f7f8fc"
-              : "#0b0d12"
-            : isLight
-              ? "rgba(16, 19, 25, 0.52)"
-              : "rgba(247, 248, 252, 0.62)",
-        }}
-      />
-    </span>
-  );
-}
-
 const bareBtnStyle = {
   background: "transparent",
   border: "none",
@@ -222,7 +172,8 @@ export default function ResonanceControls() {
     const api = window.__POSTLAIN_AUDIO__;
     if (!api) return;
     const current = api.getState();
-    const currentVal = layer === "bg" ? current.bgEnabled !== false : current.motionEnabled !== false;
+    const currentVal =
+      !current.muted && (layer === "bg" ? current.bgEnabled !== false : current.motionEnabled !== false);
     if (api.setLayer) {
       api.setLayer(layer, !currentVal);
     }
@@ -230,14 +181,13 @@ export default function ResonanceControls() {
   }, []);
 
   const isLight = theme === "light";
-  const bgOn = audio.bgEnabled !== false;
-  const motionOn = audio.motionEnabled !== false;
+  const bgOn = !audio.muted && audio.bgEnabled !== false;
+  const motionOn = !audio.muted && audio.motionEnabled !== false;
   const isPlaying = audio.active && !audio.muted && audio.ctxState === "running" && (bgOn || motionOn);
   const fg = isLight ? "#101319" : "#f7f8fc";
 
   return (
     <>
-      {/* Initial black screen sound choice: label above + 2 pure icons (no text, no dot) */}
       <AnimatePresence>
         {showChoice && (
           <motion.div
@@ -268,7 +218,7 @@ export default function ResonanceControls() {
                 userSelect: "none",
               }}
             >
-              Bạn muốn nghe cùng POSTLAIN?
+              Bạn muốn trải nghiệm thế nào?
             </div>
 
             <div
@@ -347,205 +297,89 @@ export default function ResonanceControls() {
         )}
       </AnimatePresence>
 
-      {/* TOP LEFT: Bare minimalist sound icon (no circle) + clean spring switch popover */}
-      <div
+      <motion.div
         ref={soundWrapRef}
         className="resonance-controls resonance-controls--sound"
-        style={{
-          position: "fixed",
-          left: "max(18px, 3vw)",
-          top: "max(16px, env(safe-area-inset-top))",
-          zIndex: 60,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          gap: "10px",
-          color: fg,
-          pointerEvents: "auto",
+        data-open={menuOpen}
+        style={{ color: fg }}
+        initial={false}
+        animate={{ width: menuOpen ? 96 : 44 }}
+        transition={{ type: "spring", stiffness: 390, damping: 31 }}
+        onBlur={(event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+            setMenuOpen(false);
+          }
         }}
       >
-        <motion.button
-          type="button"
-          onClick={() => setMenuOpen((o) => !o)}
-          aria-label={isPlaying ? "Cài đặt âm thanh (đang bật)" : "Cài đặt âm thanh (đang tắt)"}
-          aria-expanded={menuOpen}
-          aria-haspopup="menu"
-          whileHover={{ opacity: 1, scale: 1.08 }}
-          whileTap={{ scale: 0.9 }}
-          transition={{ type: "spring", stiffness: 460, damping: 28 }}
-          style={{
-            ...bareBtnStyle,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: "28px",
-            height: "28px",
-            opacity: isPlaying ? 0.9 : 0.55,
-          }}
-        >
-          <span
-            aria-hidden="true"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "2.5px",
-              height: "14px",
-            }}
-          >
-            {[0.48, 1, 0.7].map((baseScale, idx) => (
-              <motion.span
-                key={baseScale}
-                animate={
-                  isPlaying
-                    ? {
-                        scaleY: [baseScale, 1.15, 0.34, 0.92, baseScale],
-                        opacity: 1,
-                      }
-                    : { scaleY: 0.28, opacity: 0.65 }
-                }
-                transition={
-                  isPlaying
-                    ? {
-                        duration: 0.9 + idx * 0.16,
-                        repeat: Number.POSITIVE_INFINITY,
-                        ease: "easeInOut",
-                        delay: idx * 0.08,
-                      }
-                    : { duration: 0.22, ease: "easeOut" }
-                }
-                style={{
-                  display: "block",
-                  width: "1.8px",
-                  height: "14px",
-                  borderRadius: "2px",
-                  backgroundColor: "currentColor",
-                  transformOrigin: "center",
-                }}
-              />
-            ))}
-          </span>
-        </motion.button>
-
-        <AnimatePresence>
-          {menuOpen && (
+        <AnimatePresence initial={false}>
+          {menuOpen ? (
             <motion.div
-              role="menu"
-              aria-label="Lớp âm thanh"
-              initial={{ opacity: 0, y: -6, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, scale: 0.96 }}
-              transition={{ type: "spring", stiffness: 460, damping: 32 }}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "12px",
-                padding: "12px 14px",
-                borderRadius: "14px",
-                border: isLight
-                  ? "1px solid rgba(16, 19, 25, 0.12)"
-                  : "1px solid rgba(247, 248, 252, 0.12)",
-                background: isLight ? "rgba(245, 245, 247, 0.78)" : "rgba(12, 14, 20, 0.76)",
-                backdropFilter: "blur(18px)",
-                WebkitBackdropFilter: "blur(18px)",
-                boxSizing: "border-box",
-              }}
+              key="layers"
+              className="sound-layers"
+              initial={{ x: 36, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 42, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 440, damping: 32 }}
             >
-              {/* Background audio switch */}
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-label="Âm nền"
-                aria-checked={bgOn}
-                onClick={() => handleToggleLayer("bg")}
-                style={{
-                  ...bareBtnStyle,
-                  display: "flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "16px",
-                  width: "68px",
-                  height: "20px",
-                }}
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  style={{
-                    width: "15px",
-                    height: "15px",
-                    minWidth: "15px",
-                    display: "block",
-                    flexShrink: 0,
-                    opacity: bgOn ? 0.92 : 0.36,
-                    transition: "opacity 0.2s ease",
-                  }}
-                >
-                  <path d="M9 18V5l12-2v13" />
-                  <circle cx="6" cy="18" r="3" />
-                  <circle cx="18" cy="16" r="3" />
-                </svg>
-                <SpringSwitch checked={bgOn} isLight={isLight} />
-              </button>
-
-              {/* Motion audio switch */}
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-label="Âm chuyển động"
-                aria-checked={motionOn}
-                onClick={() => handleToggleLayer("motion")}
-                style={{
-                  ...bareBtnStyle,
-                  display: "flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "16px",
-                  width: "68px",
-                  height: "20px",
-                }}
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  style={{
-                    width: "15px",
-                    height: "15px",
-                    minWidth: "15px",
-                    display: "block",
-                    flexShrink: 0,
-                    opacity: motionOn ? 0.92 : 0.36,
-                    transition: "opacity 0.2s ease",
-                  }}
-                >
-                  <circle cx="12" cy="12" r="2.5" />
-                  <path d="M6.8 6.8a7.4 7.4 0 0 0 0 10.4" />
-                  <path d="M17.2 6.8a7.4 7.4 0 0 1 0 10.4" />
-                </svg>
-                <SpringSwitch checked={motionOn} isLight={isLight} />
-              </button>
+              {(["bg", "motion"] as const).map((layer) => {
+                const on = layer === "bg" ? bgOn : motionOn;
+                return (
+                  <motion.button
+                    type="button"
+                    key={layer}
+                    aria-label={layer === "bg" ? "Âm nền" : "Âm chuyển động"}
+                    aria-pressed={on}
+                    whileTap={{ scale: 0.78 }}
+                    whileHover={{ scale: 1.09 }}
+                    onClick={() => handleToggleLayer(layer)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      {layer === "bg" ? (
+                        <path d="M9 17V6l11-2v11M9 10l11-2M9 17a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0" />
+                      ) : (
+                        <path d="M12 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 1 1 0-3M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" />
+                      )}
+                      <motion.path
+                        d="M3 3L21 21"
+                        initial={false}
+                        animate={{ pathLength: on ? 0 : 1, opacity: on ? 0 : 1 }}
+                        transition={{ duration: 0.21 }}
+                        strokeWidth="2.3"
+                      />
+                    </svg>
+                  </motion.button>
+                );
+              })}
             </motion.div>
+          ) : (
+            <motion.button
+              key="open"
+              className="sound-trigger"
+              type="button"
+              aria-label="Cài đặt âm thanh"
+              aria-expanded={menuOpen}
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 8 }}
+              whileTap={{ scale: 0.84 }}
+              onClick={() => setMenuOpen(true)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {[4, 9, 14, 19].map((x) => (
+                  <motion.path
+                    key={x}
+                    d={`M${x} 4v16`}
+                    animate={{ scaleY: isPlaying ? [0.32, 1, 0.32] : 0.32 }}
+                    transition={{ repeat: isPlaying ? Infinity : 0, duration: 1.25, delay: x / 25 }}
+                  />
+                ))}
+                {!isPlaying && <path d="M3 3L21 21" />}
+              </svg>
+            </motion.button>
           )}
         </AnimatePresence>
-      </div>
+      </motion.div>
 
-      {/* TOP RIGHT: Bare minimalist light / dark icon (no circle) */}
       <motion.button
         type="button"
         className="resonance-controls resonance-controls--theme"
@@ -558,7 +392,7 @@ export default function ResonanceControls() {
         style={{
           ...bareBtnStyle,
           position: "fixed",
-          right: "max(18px, 3vw)",
+          left: "max(18px, 3vw)",
           top: "max(16px, env(safe-area-inset-top))",
           zIndex: 60,
           display: "inline-flex",
