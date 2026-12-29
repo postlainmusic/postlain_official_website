@@ -447,7 +447,7 @@ const jsonLd = {
       }
     </style>
     <script is:inline defer src="/resonance/studio.js?v=8"></script>
-    <script is:inline defer src="/resonance/continuity.js?v=8"></script>
+    <script is:inline defer src="/resonance/navigation-9.js"></script>
     <style is:inline>
       #end #credits {
         position:absolute;bottom:max(3.5svh,env(safe-area-inset-bottom));left:5%;width:90%;
@@ -1422,7 +1422,7 @@ const jsonLd = {
     if(loading.editions<1){stage.dataset.cache='partial';loading.editions=1;measure()}
   },18000);
   const engine=document.createElement("script");
-  engine.src="/resonance/resonance.js?surface=8";
+  engine.src="/resonance/resonance.js?surface=9";
   engine.onerror=window.__resonancePreview.failed;
   document.body.append(engine);
 })();

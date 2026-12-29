@@ -4,6 +4,9 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Console navigation cache
+- Use a distinct navigation asset path after a browser returned the old handler on the versioned URL. Turn the paired LOSTPAIN frames inward at their base.
+
 /2026-12-29/ | Continuous object transitions
 - Smooth SVG at rest, wave slices follow the rounded Console perimeter, then the frame stack rotates and opens in pairs for LOSTPAIN. Removed the terrain and radial chart. Added Console chapter entry and a black interval for the sound choice.
 

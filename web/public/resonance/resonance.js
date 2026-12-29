@@ -3878,10 +3878,10 @@ if(w.visible){
   const turn=V*Ui/2+(.12+N*.45+.05*re(x*.5))*fan;
   l.position.set(B*(W?0:.14-.31*V)+.35*N*fan,(W?-.27+.4*V:.06)+.28*N*fan,1.55-N*2.4*fan);
   const unit=W?G*1.08:.74;
-  l.position.lerp(_tmpVec.set(side*unit*(.69-.32*depth+breath),unit*(.18-.32*depth),(.5-depth)*1.26),bloom);
+  l.position.lerp(_tmpVec.set(side*unit*(.73-.34*depth+breath),unit*(.18-.32*depth),(.5-depth)*1.26),bloom);
   l.rotation.set(Ke(.31*re(N*2+x*.36)*fan,.32*side*re(depth*3+x*.4),bloom),
     Ke(.46*re(N*2.3+x*.31)*fan,side*(.44+depth*.8),bloom),
-    Ke(turn,Ui*.5+side*(.61+breath+.32*depth),bloom));
+    Ke(turn,Ui*.5-side*(.61+breath+.32*depth),bloom));
   l.scale.setScalar($*(1-.36*N*fan)*open);
   l.scale.lerp(_tmpVec.set(unit*(1-.24*depth),unit*(.69-.25*depth),unit),bloom);
   if(M>4){
