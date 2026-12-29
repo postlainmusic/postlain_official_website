@@ -10,7 +10,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 
   <header><a href="/">← POSTLAIN</a><span>POSTLAIN Launcher</span></header>
   <main>
-  <article class="sky">
+  <div class="demonstration"><div class="orbit" aria-hidden="true"><div class="device"></div></div><article class="sky">
     <h1>Hai tay chơi.<br/>Một tay dùng.</h1>
     <p>POSTLAIN Launcher cho Android</p>
     <a class="download" href="/download" download>Tải APK ↓</a>
@@ -18,21 +18,11 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
   </article>
   <section><h2>Console</h2><p>Đặt điện thoại nằm ngang. Kết nối tay cầm để duyệt thư viện và chọn trò chơi đã cài.</p></section>
   <section><h2>Personal</h2><p>Cầm máy theo chiều dọc. Dùng ngón tay để tìm và mở ứng dụng hằng ngày trên màn hình chính.</p></section>
-  <section><h2>Cài trên Android</h2><div><ol><li>Tải APK từ trang này và mở tệp vừa tải.</li><li>Nếu Android hỏi, cho phép trình duyệt cài ứng dụng từ nguồn này. Tắt lại quyền sau khi cài xong.</li><li>Chọn Cài đặt, sau đó mở POSTLAIN Launcher.</li></ol>
+  </div>
+  <section id="install"><h2>Cài trên Android</h2><div><ol><li>Tải APK từ trang này và mở tệp vừa tải.</li><li>Nếu Android hỏi, cho phép trình duyệt cài ứng dụng từ nguồn này. Tắt lại quyền sau khi cài xong.</li><li>Chọn Cài đặt, sau đó mở POSTLAIN Launcher.</li></ol>
   <details id="digest" hidden><summary>Mã kiểm tra SHA-256</summary><code></code></details></div></section>
   <nav><a href="/artist/">Các bản thu</a><a href="/lostpain/">LOSTPAIN</a><a href="/about/">Câu chuyện</a></nav>
-  <script>
-    async function release(){
-      const res=await fetch("/latest.json",{cache:"no-store"});
-      if(!res.ok)throw Error();
-      const data=await res.json();
-      if(data.package!=="com.postlain.launcher" || !data.version || !(data.size>0) || !/^[a-f0-9]{64}$/i.test(data.sha256))throw Error();
-      document.querySelector("#release")!.textContent="Bản "+data.version+" · "+(data.size/1e6).toLocaleString("vi-VN",{maximumFractionDigits:2})+" MB";
-      document.querySelector("code")!.textContent=data.sha256;
-      document.querySelector("#digest")!.removeAttribute("hidden");
-    }
-    release().catch(()=>{document.querySelector("#release")!.textContent="Chưa đọc được thông tin phiên bản"});
-  </script>
+
 </main>
   <footer><a href="/">Về POSTLAIN</a><a href="/privacy/">Quyền riêng tư</a><a href="/terms/">Điều khoản</a></footer>
 </BaseLayout>

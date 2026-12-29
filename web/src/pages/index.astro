@@ -449,6 +449,7 @@ const jsonLd = {
         }
       }
     </style>
+    <script is:inline defer src="/resonance/continuity.js?v=1"></script>
   </head>
   <body>
     <main>
@@ -580,7 +581,7 @@ const jsonLd = {
     sessionStorage.removeItem("postlain.scene");
   }catch{}
   stage.addEventListener("click",e=>{
-    if(e.target.closest("section a"))try{sessionStorage.setItem("postlain.scene",String(Math.round(position)))}catch{}
+    if(!e.defaultPrevented && e.target.closest("section a"))try{sessionStorage.setItem("postlain.scene",String(Math.round(position)))}catch{}
   });
   let intro=!restore && !reduced.matches,liquid,loadStart=0,fullAt=0,entered=false,touchAt=0,touchX=0,touchY=0,enterPlayed=false;
   let seqStart=0,gateReady=false,choiceMade=!intro;
@@ -815,7 +816,7 @@ const jsonLd = {
   let W,H,position=restore,anchor=restore,anim,drag,frame=0,prev=restore,clock=0;
   const durations=[1680,1510,1640,1780,1910,1720];
   function wake(){
-    if(!frame && !document.hidden) frame=requestAnimationFrame(render);
+    if(!stage.inert && !frame && !document.hidden) frame=requestAnimationFrame(render);
   }
   function resize(){
     const view = window.visualViewport;
@@ -828,6 +829,7 @@ const jsonLd = {
     fit?.();
     wake();
   }
+  addEventListener("postlain:resume",resize);
   addEventListener("resize",resize);
   window.visualViewport?.addEventListener("resize",resize);
   reduced.addEventListener("change",()=>go(anchor));
@@ -889,6 +891,7 @@ const jsonLd = {
   stage.addEventListener("pointercancel",release);
   let wheelTime=-Infinity,total=0,spent=false;
   addEventListener("wheel",e=>{
+    if(stage.inert)return;
     if(e.ctrlKey || abs(e.deltaX)>abs(e.deltaY))return;
     e.preventDefault();
     const now=performance.now();
@@ -901,6 +904,7 @@ const jsonLd = {
     }
   },{passive:false});
   addEventListener("keydown",e=>{
+    if(stage.inert)return;
     if(e.repeat || e.ctrlKey || e.altKey || e.metaKey)return;
     if(e.key===" " && e.target.closest("button,a"))return;
     const n={ArrowDown:1,ArrowRight:1,PageDown:1," ":1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1,Home:-6,End:6}[e.key];
@@ -1307,6 +1311,7 @@ const jsonLd = {
   };
   function render(time){
     frame=0;
+    if(stage.inert)return;
     const dt=clamp((time-clock)/1000,.001,.08);
     clock=time;
     if(opening(time)){wake();return}

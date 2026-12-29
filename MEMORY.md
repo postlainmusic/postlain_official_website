@@ -4,6 +4,10 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Big Update · Continuity
+- Main giữ WebGL, âm thanh, theme và lịch sử khi mở sáu trang nội bộ. Trang trực tiếp giữ HTML, link APK, chính sách. Artist kéo bìa, Launcher xoay vật thể với sky.webp, LOSTPAIN 6%, About đổi L/P, mục lục và tiến độ đọc. 404 đã xác minh HTTP qua Firecrawl trước đợt này.
+- Chưa có tư liệu màn hình APK được xác minh. Cần kiểm tra triển khai và hiệu năng máy thật.
+
 /2026-12-29/ | 404 · Signal
 - Firecrawl: 4 trang con + privacy, terms. URL sai trả Main 200. Thêm web/public/404.html, mắt đĩa thay số 0, đường về Main, hỗ trợ giảm chuyển động.
 - Chờ xác minh bản triển khai và thiết bị. Hướng chuyển cảnh của 6 trang còn ở bước thiết kế.
