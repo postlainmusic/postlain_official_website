@@ -102,7 +102,7 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
 
 @media(max-width:760px){
  .demonstration section,.pledge section,.origins section{padding-bottom:21svh}
- .edition article.sky{min-height:48svh;padding-top:3svh}
+ .edition:not(.live) article.sky{min-height:48svh;padding-top:3svh}
  .sky h1{font-size:min(10.5vw,6.3svh)}
 }
 @media(prefers-reduced-motion:reduce){.device{transform:none}.part{transform:translate(14px,-3px)}}
@@ -153,7 +153,7 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
 .theatre .finale footer,.theatre .finale footer p{font-size:13px;opacity:.84}
 .theatre .outbound a{font-size:clamp(16px,1.7vw,32px)}
 .theatre .outbound a:hover{transform:translateY(-5px)}
-.artist .theatre .turntable{position:absolute;width:min(32vw,54svh);left:51%;top:50%;margin:0;transform:translateY(-47%)}
+.artist .theatre .turntable{position:absolute;width:min(29vw,54svh);left:50%;top:50%;margin:0;transform:translateY(-47%)}
 .artist .theatre .sleeves{touch-action:pan-x pinch-zoom}
 .artist .theatre .cue{margin:0;gap:.6em}
 .artist .theatre nav{width:43%;justify-content:start;margin:1.5em 0 0;padding:0;gap:0 1.2em}
@@ -200,6 +200,22 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
 @media(prefers-reduced-motion:reduce){.theatre *{transition:none!important;animation:none!important}}
 
 .theatre .scene{overflow-x:hidden}
+.theatre .scene:focus{outline:0}
+.theatre .scene:focus-visible a:focus-visible{outline:2px solid currentColor}
+@media(max-height:595px) and (min-width:750px){
+ .theatre .scene{padding-block:8px}
+ .theatre .deck{inset-block:54px}
+ .theatre h1,.theatre h2{font-size:min(6vw,10svh)}
+ .theatre .scrub,.theatre header{height:54px}
+}
+@media(max-width:749px) and (max-height:690px){
+ .theatre .scene{padding-block:8px}
+ .theatre .download{padding:.48em 1em}
+ .theatre .scrub{gap:3px}
+ .theatre .scene>p{font-size:15px}
+ .theatre .scene>.lead{font-size:18px}
+ .theatre .scene .sky h1{font-size:min(10vw,5.9svh)}
+}
 .theatre .scene:has(.sleeves){touch-action:pan-x pan-y pinch-zoom}
 .theatre .sleeves strong span{white-space:nowrap}
 .theatre .sleeves strong{text-wrap:balance}

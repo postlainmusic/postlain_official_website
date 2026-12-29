@@ -4,6 +4,10 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Studio mobile acceptance
+- Firecrawl: repeated silent keyboard Enter and sound-on click both restored 0. Launcher 5 scenes, /download plus digest, Privacy direct chapter and Main restored 3. Desktop 6 destinations 200, missing URL 404. Removed mobile fallback hero padding from enhanced layout.
+- Not measured on physical KL7; studio mix still needs device listening.
+
 /2026-12-29/ | Firecrawl review
 - Main with sound → scene 0, 6 inert story sections, one renderer fetch, cache ready. Liquid phase to release 2686ms. Verified 404 and 5 edition decks. Launcher install needs its download link cloned before removing sky. Corrected that ordering, touch and disc overflow.
 - Pending recheck of Launcher, physical device and listening.
