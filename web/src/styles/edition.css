@@ -198,3 +198,9 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
  .theatre .finale footer{gap:0 1em}
 }
 @media(prefers-reduced-motion:reduce){.theatre *{transition:none!important;animation:none!important}}
+
+.theatre .scene{overflow-x:hidden}
+.theatre .scene:has(.sleeves){touch-action:pan-x pan-y pinch-zoom}
+.theatre .sleeves strong span{white-space:nowrap}
+.theatre .sleeves strong{text-wrap:balance}
+.theatre .next,.theatre .prior{color:var(--ink)}

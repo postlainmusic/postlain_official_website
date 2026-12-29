@@ -4,6 +4,10 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Firecrawl review
+- Main with sound → scene 0, 6 inert story sections, one renderer fetch, cache ready. Liquid phase to release 2686ms. Verified 404 and 5 edition decks. Launcher install needs its download link cloned before removing sky. Corrected that ordering, touch and disc overflow.
+- Pending recheck of Launcher, physical device and listening.
+
 /2026-12-29/ | Studio · Big Update
 - Khóa liên kết Main từ HTML đến hết intro. Loader dùng một engine, font, 6 HTML, CSS, hình, metadata phiên bản, chờ âm nền khi bật. Hiệu ứng tiếp xúc stereo theo chuyển động.
 - 6 trang chuyển cảnh toàn màn hình, cuộn bên trong phần nội dung dài, điều hướng bàn phím/chạm, footer thành cảnh kết, 404 dùng hình xoắn theo con trỏ.

@@ -84,8 +84,9 @@ window.postlainStudio=(page,initial,save)=>{
    const social=q('nav');
    scene(title,cover,q('.cue'),social);
  }else if(kind==='launcher'){
+   const button=q('.download').cloneNode(true);
    scene(q('.sky'));
-   const install=parts.at(-1);install.append(q('.download').cloneNode(true));
+   parts.at(-1).append(button);
  }else if(kind==='lostpain'){
    scene(title,...page.querySelectorAll('.pledge>p'));
  }else scene(title);
@@ -115,7 +116,7 @@ window.postlainStudio=(page,initial,save)=>{
  if(kind==='about'||kind==='artist'||legal)exhibit.append(folio);
  body.append(art,header,exhibit,deck,bar);page.replaceChildren(body);page.classList.add('live');
  const visual=field(art,kind,reduce);
- let active=-1,locked=0,gesture,spent=0;
+ let active=-1,locked=0,gesture,spent=0,wheelDistance=0;
  const cap=n=>Math.max(0,Math.min(scenes.length-1,n));
  const two=n=>String(n).padStart(2,'0');
  function animate(node,frames,ms=740){
@@ -179,7 +180,9 @@ window.postlainStudio=(page,initial,save)=>{
  function wheel(e){
    if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
    const now=performance.now(),rest=now-spent;spent=now;
-   if(rest>145&&Math.abs(e.deltaY)>2&&turn(Math.sign(e.deltaY)))e.preventDefault();
+   if(rest>145)wheelDistance=0;
+   wheelDistance+=e.deltaY*(e.deltaMode===1?20:1);
+   if(Math.abs(wheelDistance)>12&&turn(Math.sign(wheelDistance))){wheelDistance=0;e.preventDefault()}
  }
  function keys(e){
    if(e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return;
@@ -198,6 +201,7 @@ window.postlainStudio=(page,initial,save)=>{
    }
    gesture=null;
  }
+ body.addEventListener('touchcancel',()=>{gesture=null});
  body.addEventListener('touchstart',down,{passive:true});body.addEventListener('touchend',up,{passive:true});
  body.addEventListener('wheel',wheel,{passive:false});
  window.addEventListener('keydown',keys);
