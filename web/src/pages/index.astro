@@ -446,8 +446,46 @@ const jsonLd = {
         }
       }
     </style>
-    <script is:inline defer src="/resonance/studio.js?v=4"></script>
-    <script is:inline defer src="/resonance/continuity.js?v=3"></script>
+    <script is:inline defer src="/resonance/studio.js?v=5"></script>
+    <script is:inline defer src="/resonance/continuity.js?v=5"></script>
+    <style is:inline>
+      #end #credits {
+        position:absolute;bottom:max(3.5svh,env(safe-area-inset-bottom));left:5%;width:90%;
+        display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+        column-gap:clamp(12px,3.8vw,84px);font:500 clamp(13px,1.12vw,21px)/1.2 M,system-ui;
+        letter-spacing:0;text-align:center;pointer-events:auto;
+      }
+      #end #credits a {display:block;margin:0;padding:11px 0;text-decoration:none;font-weight:500;opacity:0;transform:translateY(18px)}
+      #end.landed #credits a {animation:land .68s both;animation-delay:calc(var(--beat)*78ms)}
+      #end #credits a:hover{text-decoration:underline;text-underline-offset:5px}
+      @keyframes land{0%{opacity:0;transform:translateY(22px)}50%{opacity:1;transform:translateY(-5px)}75%{transform:translateY(2px)}100%{transform:none;opacity:1}}
+      @media(max-width:640px){
+        .mechanics #end p{bottom:max(17%,104px)}
+        #end #credits {bottom:max(1.6svh,env(safe-area-inset-bottom));column-gap:5vw}
+        #end #credits a{padding:8px 0}
+      }
+      main[data-away] > section{visibility:hidden!important}
+      .mechanics #world {transform-origin:50% 50%}
+      main[data-away] #world,main[data-intro="done"] #world{transition:transform 1.18s cubic-bezier(.21,.8,.14,1),filter 1s}
+      main[data-away] #world{transform:var(--flight)!important;filter:var(--finish,none)}
+      main[data-away] #space{opacity:1!important}
+      .intro-sound-choice{background:radial-gradient(ellipse at center,transparent 10%,#05050980 80%);font-family:M,system-ui;isolation:isolate}
+      .intro-sound-choice:before{content:"POSTLAIN";position:absolute;top:8svh;font-size:clamp(15px,1.45vw,24px);letter-spacing:-.04em}
+      .intro-sound-choice>div:first-child{position:absolute;bottom:27svh;font-size:clamp(17px,1.8vw,32px)!important;letter-spacing:-.025em!important;opacity:1!important;text-align:center}
+      .intro-sound-choice>div:last-child{position:absolute;bottom:12svh;gap:clamp(30px,7vw,105px)!important}
+      .intro-sound-choice button{flex-direction:column;gap:10px;width:108px!important;height:80px!important;opacity:.92!important}
+      .intro-sound-choice button:after{content:attr(aria-label);font-size:15px;letter-spacing:-.01em}
+      .intro-sound-choice button:hover:after{color:#c2cafa}
+      .intro-sound-choice button svg{display:none!important}
+      .choice-wave{display:flex;align-items:center;justify-content:center;gap:3px;height:32px}
+      .choice-wave i{display:block;width:2px;height:3px;border-radius:4px;background:currentColor}
+      .choice-wave i{transition:transform .35s}
+      [aria-label="Âm thanh"] .choice-wave i{animation:breath 1.8s ease-in-out infinite alternate;animation-delay:calc(var(--beat)*-.32s)}
+      .intro-sound-choice button:hover .choice-wave i{animation-duration:.65s}
+      @keyframes breath{from{transform:scaleY(1.4)}to{transform:scaleY(var(--height))}}
+      @media(max-height:490px){.intro-sound-choice>div:last-child{bottom:2svh}.intro-sound-choice>div:first-child{bottom:28svh}}
+      @media(prefers-reduced-motion:reduce){#end.landed #credits a{opacity:1;transform:none;animation:none}.mechanics #world{transition:none}.choice-wave i{animation:none!important}}
+    </style>
   </head>
   <body>
     <main>
@@ -489,6 +527,9 @@ const jsonLd = {
       <section inert id="end">
         <h2>Vì sao một nghệ sĩ<br />lại làm ứng dụng?</h2>
         <p>Từ một bài hát bạn nghe lại đến một công cụ bạn mở mỗi ngày, điều POSTLAIN quan tâm là lý do bạn quay lại.<br /><a href="/about/">Đọc câu chuyện của POSTLAIN</a></p>
+        <footer id="credits" aria-label="Liên kết cuối trang">
+          <a href="/artist/">Âm nhạc</a><a href="/launcher/">Launcher</a><a href="/lostpain/">LOSTPAIN</a><a href="/privacy/">Quyền riêng tư</a><a href="/terms/">Điều khoản</a>
+        </footer>
       </section>
       <div id="load" data-phase="rim">
         <div id="rim-glow" aria-hidden="true"></div>
@@ -572,6 +613,8 @@ const jsonLd = {
   const loader=document.getElementById("load"),world=document.getElementById("world");
   const liquidEl=document.getElementById("liquid"),rimGlow=document.getElementById("rim-glow");
   const space=document.getElementById("space");
+  document.querySelectorAll('#credits a').forEach((a,i)=>a.style.setProperty('--beat',i));
+  const endScene=document.getElementById('end');
   let restore=0,queued,introLoadBus;
   try {
     const scene=Number(sessionStorage.getItem("postlain.scene"));
@@ -582,11 +625,11 @@ const jsonLd = {
     if(!e.defaultPrevented && e.target.closest("section a"))try{sessionStorage.setItem("postlain.scene",String(Math.round(position)))}catch{}
   });
   let intro=!restore && !reduced.matches,liquid,loadStart=0,fullAt=0,entered=false,touchAt=0,touchX=0,touchY=0,enterPlayed=false;
-  let rimPlayed=false,arrivalPlayed=false;
+  let soundChosenAt=0,rimPlayed=false,arrivalPlayed=false;
   let seqStart=0,gateReady=false,choiceMade=!intro;
   window.__POSTLAIN_INTRO_CHOICE__=(withSound)=>{
     if(choiceMade)return;
-    choiceMade=true;
+    soundChosenAt=performance.now();choiceMade=true;
     muted=!withSound;
     try{localStorage.setItem(preference,muted?"1":"0")}catch{}
     seqStart=0;
@@ -679,11 +722,20 @@ const jsonLd = {
     if(!choiceMade){
       loader.dataset.phase="choice";
       stage.dataset.intro="choice";
-      setLiquid3D(-80,10,0,.82,0);
-      setGlow(0,.8);
+      if(liquid){
+        setLiquid3D(-48,8,0,innerWidth<650?.76:.88,1);
+        liquidEl.style.translate="0 -10svh";
+        setLiquidMask("none","saturate(.62) brightness(1.22)");
+        liquid(time*.00056,.68,0);
+      }
+      setGlow(.18,.8);
       return true;
     }
-    if(!seqStart && liquid)seqStart=time;
+    if(liquidEl)liquidEl.style.translate="";
+    if(!seqStart && liquid){
+      if(!muted && motionEnabled && !foley && time-soundChosenAt<1400)return true;
+      seqStart=time;
+    }
     if(!seqStart)return true;
     
     const age=(time-seqStart)/1000;
@@ -827,7 +879,7 @@ const jsonLd = {
   let W,H,position=restore,anchor=restore,anim,drag,frame=0,prev=restore,clock=0;
   const durations=[1680,1510,1640,1780,1910,1720];
   function wake(){
-    if(!stage.inert && !frame && !document.hidden) frame=requestAnimationFrame(render);
+    if((!stage.inert || stage.hasAttribute("data-away")) && !frame && !document.hidden) frame=requestAnimationFrame(render);
   }
   function resize(){
     const view = window.visualViewport;
@@ -841,6 +893,14 @@ const jsonLd = {
     wake();
   }
   addEventListener("postlain:resume",resize);
+  let travel=null;
+  addEventListener('postlain:flight',e=>{
+    const now=performance.now(),from=travel?travel.at:position;
+    const dest=e.detail?.source??position;
+    if(!travel||travel.to!==dest)travel={start:now,from,to:dest,at:from};
+    if(!e.detail && from===dest)travel=null;
+    wake();
+  });
   addEventListener("resize",resize);
   window.visualViewport?.addEventListener("resize",resize);
   reduced.addEventListener("change",()=>go(anchor));
@@ -976,24 +1036,19 @@ const jsonLd = {
     comp.connect(audio.destination);
     out=gain(comp,0);
 
-    // Subtle procedural room tail for tactile SFX only
-    const ir=audio.createBuffer(2,Math.round(audio.sampleRate*2.2),audio.sampleRate);
-    for(let k=0;k<2;k++){
-      const ch=ir.getChannelData(k);
-      for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/ch.length,4.2);
-    }
-    const tail=audio.createConvolver();
-    tail.buffer=ir;
-    tail.connect(out);
-    room=gain(tail,.22);
-
+    // Separate the transport fades from side-chain attenuation.
+    underlay=gain(out,.34);
+    fxBus=gain(out,motionEnabled?1:0);
+    cueBytes.then(bytes=>bytes && audio.decodeAudioData(bytes.slice(0))).then(buffer=>{
+      if(buffer){foley=buffer;stage.dataset.foley='ready'}
+    }).catch(()=>{stage.dataset.foley='unavailable'});
     // Main track: amber_exhale.mp3 capped strictly at 2:41 (161.0s)
     trackEl=document.createElement("audio");
     trackEl.src=TRACK_URL;
     trackEl.preload=bgEnabled?"auto":"none";
     trackEl.crossOrigin="anonymous";
     trackSrc=audio.createMediaElementSource(trackEl);
-    trackGain=gain(out,0.68);
+    trackGain=gain(underlay,0.68);
     trackSrc.connect(trackGain);
 
     trackEl.addEventListener("ended", () => {
@@ -1026,91 +1081,44 @@ const jsonLd = {
       wake();
     }catch(err){console.warn("Audio unavailable",err)}
   }
-  // Excite a bank of damped, inharmonic modes with filtered friction.
-  // The same contact surface drives the rim, emergence and continuous fill.
-  let material, friction, stroke, fxBus, lastContact=-1;
-  function prepareMaterial(){
-    if(material || !audio)return;
-    fxBus=gain(out,motionEnabled?1:0);
-    fxBus.connect(room);
-    const sr=audio.sampleRate;
-    friction=audio.createBuffer(2,Math.round(sr*2.4),sr);
-    let seed=31731;
-    const random=()=>((seed=Math.imul(seed,16807)>>>0)/2147483648)-1;
-    for(let ch=0;ch<2;ch++){
-      const samples=friction.getChannelData(ch);
-      let a=0,b=0;
-      for(let i=0;i<samples.length;i++){
-        a+=.26*(random()-a);b+=.033*(a-b);
-        const edge=Math.min(1,i/480,(samples.length-1-i)/480);
-        samples[i]=(a-b)*edge*(.68+.16*Math.sin(i*19/sr)+.12*Math.sin(i*31/sr+ch));
-      }
-    }
-    material=audio.createBuffer(2,Math.floor(sr*1.65),sr);
-    for(let ch=0;ch<2;ch++){
-      const data=material.getChannelData(ch);
-      [96,181,323,579,939,1521,2477,3653,5857].forEach((hz,i)=>{
-        const theta=2*Math.PI*hz*(1+ch*.00092)/sr;
-        const r=Math.exp(-1/(sr*(.32-i*.029)));
-        const a=2*r*Math.cos(theta),b=r*r;
-        let y=0,z=-Math.sin(theta)*(.42/(1+i*.33));
-        for(let n=0;n<data.length;n++){
-          const v=a*y-b*z;z=y;y=v;data[n]+=v;
-        }
-      });
-    }
-  }
+  let foley,fxBus,underlay,lastContact=-500,direction=1;
+  const cueBytes=fetch('/resonance/contact-v5.mp3',{signal:window.AbortSignal?.timeout?.(10000)})
+    .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+  const cues={rim:[0,1.65,.64],appear:[1.75,1.46,.88],touch:[3.31,.46,.84],
+    load:[3.87,2.62,.71],release:[6.59,1.38,.92],turn:[8.07,.83,.94],return:[9,.68,.85]};
   function contact(kind){
-    if(muted||!motionEnabled||!audio||!out||document.hidden)return;
-    try{
-      prepareMaterial();
-      const t=audio.currentTime;
-      const [length,attack,lo,hi,amount,body,pan]=({
-        rim:[1.64,.42,550,6400,.21,.042,-.8],
-        appear:[1.78,.54,125,2300,.23,.095,.32],
-        touch:[.55,.014,1900,150,.24,.13,0],
-        load:[2,.36,240,1650,.18,.038,-.28],
-        release:[1.5,.12,2650,90,.26,.18,.12],
-        turn:[.54,.09,380,2950,.14,.052,-.45]
-      })[kind];
-      const source=audio.createBufferSource(),filter=audio.createBiquadFilter();
-      const stereo=audio.createStereoPanner(),env=gain(fxBus,0);
-      source.buffer=friction;source.loop=kind==='load';
-      source.playbackRate.value=kind==='appear'?.58:1;
-      filter.type='bandpass';filter.Q.value=.82;
-      filter.frequency.setValueAtTime(lo,t);
-      filter.frequency.exponentialRampToValueAtTime(hi,t+length*.78);
-      stereo.pan.setValueAtTime(pan,t);stereo.pan.linearRampToValueAtTime(-pan,t+length);
-      source.connect(filter).connect(stereo).connect(env);
-      env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(amount,t+attack);
-      source.start(t);
-      if(kind==='load'){introLoadBus={source,env,filter,stereo};}
-      else{env.gain.exponentialRampToValueAtTime(.0001,t+length);source.stop(t+length+.02)}
-      const impulse=audio.createBufferSource(),ring=gain(fxBus,0);
-      impulse.buffer=material;impulse.playbackRate.value=kind==='rim'?2.34:kind==='release'?.58:1;
-      impulse.connect(ring);
-      ring.gain.setValueAtTime(0,t);ring.gain.linearRampToValueAtTime(body,t+attack*.23);
-      ring.gain.exponentialRampToValueAtTime(.0001,t+length);
-      impulse.start(t);
-      stage.dataset.contact=kind;
-    }catch{}
+    if(muted||!motionEnabled||!audio||!foley||document.hidden)return;
+    const [offset,duration,level]=cues[kind],t=audio.currentTime;
+    const sample=audio.createBufferSource(),pan=audio.createStereoPanner(),env=gain(fxBus,level);
+    sample.buffer=foley;
+    const width=kind==='rim'?.66:kind==='turn'?.33:.09;
+    pan.pan.setValueAtTime(-width*direction,t);
+    pan.pan.linearRampToValueAtTime(width*direction,t+duration*.88);
+    sample.connect(pan).connect(env);
+    // Dip the music rapidly, then recover the original mix over the decay.
+    const bed=underlay.gain;
+    bed.cancelScheduledValues(t);bed.setValueAtTime(bed.value,t);
+    bed.linearRampToValueAtTime(.095,t+.043);
+    bed.setValueAtTime(.095,t+duration*.63);
+    bed.linearRampToValueAtTime(.34,t+duration+.38);
+    sample.start(t,offset,duration);
+    sample.onended=()=>{sample.disconnect();pan.disconnect();env.disconnect()};
+    if(kind==='load')introLoadBus={env};
+    stage.dataset.contact=kind;
   }
-  function updateIntroLoad(pct){
-    if(muted||!motionEnabled||!audio||audio.state!=='running')return;
+  function updateIntroLoad(){
     if(!introLoadBus)contact('load');
-    if(!introLoadBus)return;
-    const t=audio.currentTime;
-    introLoadBus.source.playbackRate.setTargetAtTime(.54+pct*.82,t,.09);
-    introLoadBus.stereo.pan.setTargetAtTime(.22*Math.sin(6.28*pct),t,.12);
   }
   function stopIntroLoad(){
     if(!introLoadBus||!audio)return;
-    const {env,source}=introLoadBus,t=audio.currentTime;
-    env.gain.cancelScheduledValues(t);env.gain.setTargetAtTime(0,t,.08);
-    source.stop(t+.52);introLoadBus=null;
+    introLoadBus.env.gain.setTargetAtTime(0,audio.currentTime,.042);
+    introLoadBus=null;
   }
-  window.addEventListener('postlain:turn',()=>{
-    if(performance.now()-lastContact>240){contact('turn');lastContact=performance.now()}
+  window.addEventListener('postlain:turn',e=>{
+    if(performance.now()-lastContact>270){
+      direction=e.detail?.direction<0?-1:1;
+      contact(direction<0?'return':'turn');lastContact=performance.now();
+    }
   });
   let bgEnabled=true,motionEnabled=true;
   try{bgEnabled=localStorage.getItem("postlain_audio_bg")!=="0"}catch{}
@@ -1307,6 +1315,16 @@ const jsonLd = {
   };
   function render(time){
     frame=0;
+    if(travel){
+      const t=reduced.matches?1:clamp((time-travel.start)/1120);
+      travel.at=mix(travel.from,travel.to,t*t*(3-2*t));
+      if(paint)paint(travel.at,reduced.matches?0:time*.00067,root.dataset.theme==="light");
+      if(stage.inert||t<1){
+        if(!document.hidden&&!reduced.matches)frame=requestAnimationFrame(render);
+        return;
+      }
+      travel=null;
+    }
     if(stage.inert)return;
     const dt=clamp((time-clock)/1000,.001,.08);
     clock=time;
@@ -1318,6 +1336,7 @@ const jsonLd = {
     }
     const p=position;
     stage.dataset.cur=p.toFixed(3);
+    endScene.classList.toggle('landed',p>5.94);
     sections.forEach((el,i)=>{
       const diff=p-i-1;
       const opacity=1-ramp(.065,.34,abs(diff));

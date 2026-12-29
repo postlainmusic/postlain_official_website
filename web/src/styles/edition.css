@@ -220,3 +220,138 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
 .theatre .sleeves strong span{white-space:nowrap}
 .theatre .sleeves strong{text-wrap:balance}
 .theatre .next,.theatre .prior{color:var(--ink)}
+
+/* Main's live WebGL stage remains underneath the destination. */
+:host([data-theme]) .edition.live{background:transparent}
+:host([data-theme]) .theatre{background:linear-gradient(90deg,color-mix(in srgb,var(--base) 92%,transparent),transparent 56%);animation:develop 1.1s both}
+@keyframes develop{from{background-color:transparent}to{background-color:color-mix(in srgb,var(--base) 12%,transparent)}}
+@keyframes unfold{from{clip-path:inset(50% 0 round 50%);transform:scale(.82) rotate(-8deg)}to{clip-path:inset(-35% -35% round 0);transform:none}}
+:host([data-theme]) .theatre:not(.closing) .exhibit{animation:unfold 1.28s .12s cubic-bezier(.21,.82,.21,1) both}
+.theatre .scrub{inset:auto 0 auto auto;top:45%;height:auto;width:44px;display:grid;gap:0;clip-path:inset(50%);pointer-events:none}
+.theatre .scrub:focus-within{clip-path:none;pointer-events:auto}
+.theatre .deck{bottom:max(2svh,env(safe-area-inset-bottom))}
+.theatre header{background:transparent;backdrop-filter:none}
+.theatre .scene{padding-block:2.5svh}
+.theatre .scene:not(.finale){cursor:ns-resize}
+.theatre a{cursor:pointer}
+.theatre.closing{background:var(--base)}
+.theatre .finale{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--wash) 44%,transparent),transparent 70%)}
+.theatre.closing .homeword{font-size:clamp(36px,15vw,270px);line-height:1.14}
+.theatre .finale footer{opacity:.95}
+.artist.live{--artwork:url(/releases/2.jpg)}
+.artist .theatre:before{position:absolute;content:'';inset:0;z-index:-2;background:var(--artwork) center/cover;filter:blur(64px);opacity:.27;transition:background-image .85s}
+.artist .theatre .turntable{perspective:900px}
+.artist .theatre .disc{box-shadow:0 0 0 1px #a7bbdf66,0 15px 64px #02020acc}
+.artist .theatre .sleeves{filter:drop-shadow(0 22px 26px #0004)}
+.artist .theatre .sleeves img{border-radius:2px}
+.artist .theatre .sleeves a{position:relative}
+.stylus{position:absolute;top:-4%;right:-41%;height:42%;width:1.35%;background:linear-gradient(90deg,#332c3c,#fff1d9,#685969);box-shadow:3px 6px 6px #0008;transform-origin:50% 0;transform:rotate(23deg);transition:rotate .85s;pointer-events:none}
+.stylus:before,.stylus:after{content:'';position:absolute;left:50%;transform:translateX(-50%)}
+.stylus:before{top:-4%;width:560%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(#101118 0 2px,#a5a0a6 3px,#433b49 4px)}
+.stylus:after{bottom:-7%;width:310%;height:20%;background:linear-gradient(90deg,#807d86,#17151b 55%,#998c85);border-bottom:3px solid #d55f40}
+.artist .theatre .turntable:has(a:hover) .disc{animation-play-state:paused}
+.artist .theatre .cue{gap:.8em}
+.artist .theatre .cue button{font-size:22px}
+.artist .theatre .cue output{font-variant-numeric:tabular-nums}
+.artist .theatre .folio{font-size:clamp(48px,14vw,230px);font-variant-numeric:tabular-nums}
+.launcher .theatre .device{transform-style:preserve-3d;position:relative;isolation:isolate}
+.glass,.leaf{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.glass{overflow:hidden}
+.glass:after{content:'';position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 39%,#e4efff40,transparent 59%);transform:translateX(-60%);animation:glint 7s infinite}
+@keyframes glint{0%,28%{transform:translateX(-60%)}68%,100%{transform:translateX(60%)}}
+.leaf{border:1px solid #eef5ff1f;inset:calc(var(--layer)*1px)}
+.launcher .theatre .download{border-radius:0;color:inherit;background:none;border-bottom:1px solid currentColor;padding:.55em 0;letter-spacing:-.01em}
+.launcher .theatre .scene:has(#install){font-size:16px}
+.launcher .theatre .scene h2{font-size:min(8.5vw,16vh)}
+.lostpain.live{--wash:#67351e}
+.lostpain .theatre .signal{position:absolute;width:min(34vw,55svh);height:auto;aspect-ratio:1}
+.ray{height:49%;width:2.1%;position:absolute;bottom:50%;left:49%;transform-origin:50% 100%;transform:rotate(var(--bearing));background:linear-gradient(transparent 67%,#c86d35 69%,#ffdcb4 90%,#fff7dd 99%);transition:transform 1.06s cubic-bezier(.2,.95,.16,1),filter .9s}
+.ray.reserved{transform:rotate(var(--bearing)) translateY(-22%);filter:brightness(1.4) drop-shadow(0 0 7px #ffc578)}
+.lostpain .alloy{visibility:hidden}
+.lostpain .theatre[data-scene="2"] .signal{transform:rotate(360deg);transition:transform 2.3s cubic-bezier(.19,.9,.3,1)}
+.lostpain .theatre .scene section h2{font-variant-numeric:tabular-nums;font-size:min(8.5vw,16vh)}
+.lostpain .theatre[data-scene="1"] h2{font-size:min(14vw,28vh)}
+.lostpain .theatre p+p{font-size:.82em}
+.about .theatre .imprint{position:absolute;top:70%;height:32px;font-size:13px;letter-spacing:.25em}
+.about .theatre .signature>div{letter-spacing:-.05em;font-size:6.65vw}
+.about .theatre .signature span{color:var(--ink)}
+.about .theatre .signature span:is(:first-child,:nth-child(5)){color:#9894ff}
+.about .theatre .signature span{font-weight:550}
+.about .theatre .folio{font-size:8.4vw}
+.about .theatre h1,.about .theatre h2{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.047em}
+.theatre.reader,.theatre.reader:not(.closing){background:var(--base);animation:none}
+.reader .contents{counter-reset:entry}
+.reader .contents a{counter-increment:entry;line-height:1.28;min-height:52px;justify-content:space-between;flex-direction:row-reverse}
+.reader .contents a:before{content:counter(entry,decimal-leading-zero);font-size:.68em;opacity:.6}
+.reader .scene section p{max-width:48ch}
+.reader .folio{opacity:.27}
+.reader .legal-eyebrow{letter-spacing:.18em}
+.reader .scene{cursor:auto}
+.reader:has(.contents:not([hidden]))[data-scene="0"] .index{display:none}
+.reader .index{white-space:nowrap}
+.privacy .reader{--base:#11151e;--ink:#f0f4ff;color:var(--ink)}
+.terms .reader{--base:#f3efe6;--ink:#191916;color:var(--ink)}
+.terms .reader .folio{font-family:Georgia,serif;font-style:italic}
+.terms .reader h1,.terms .reader h2{font-family:Georgia,serif;font-weight:400}
+:host([data-theme=dark]) .terms .reader{--base:#1b1817;--ink:#faf3e4}
+:host([data-theme=light]) .privacy .reader{--base:#edf1f6;--ink:#111521}
+@media(min-width:750px){
+ .artist .theatre .scene:first-child{justify-content:flex-end;padding-bottom:12vh}
+ .artist .theatre .scene:first-child h1{position:absolute;top:7vh;left:5vw;font-size:9vw}
+ .artist .theatre .turntable{left:50%;width:min(31vw,54vh);transform:translateY(-50%) rotate(-4deg)}
+ .artist .theatre .turntable:hover{transform:translateY(-50%)}
+ .artist .theatre .turntable{transition:transform .8s}
+ .about .theatre .exhibit,.lostpain .theatre .exhibit{inset:10% 48% 12% 2%}
+ .about .theatre .scene:not(.finale),.lostpain .theatre .scene:not(.finale){padding-left:56%;padding-right:5%}
+ .about .theatre .scene :is(section,h1),.lostpain .theatre .scene :is(section,h1,p){width:100%;max-width:100%}
+ .about .theatre .signature>div{font-size:6.4vw}
+ :host([data-theme]) :is(.about,.lostpain) .theatre{background:linear-gradient(270deg,color-mix(in srgb,var(--base) 95%,transparent) 14%,transparent 70%)}
+ .lostpain .theatre .scene>h1{font-size:6vw}
+ .lostpain .theatre .scene section h2{font-size:6.7vw}
+ .launcher .theatre .scene:nth-child(2){justify-content:flex-end;padding-bottom:7vh}
+ .launcher .theatre .scene:nth-child(2) section{width:100%;display:flex;align-items:end;justify-content:space-between;gap:1em}
+ .launcher .theatre[data-scene="1"] .exhibit{inset:7% 0 34%}
+ .launcher .theatre .scene:nth-child(2) h2{margin:0}
+ .reader .scene:first-child{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:min-content auto;align-content:center;column-gap:8vw}
+ .reader .contents{grid-column:2;grid-row:1/3;width:100%}
+ .reader .scene:first-child h1{font-size:6.8vw}
+ .reader .scene:not(:first-child,:last-child){padding-left:38%}
+ .reader .scene section{width:100%}
+ .reader .exhibit{inset:14% 65% 14% 3%}
+ .reader .scene section h2{max-width:17ch}
+}
+@media(max-width:749px){
+ :host([data-theme]) .theatre:not(.reader){background:linear-gradient(0deg,var(--base) 20%,transparent 62%)}
+ :host([data-theme]) .artist .theatre{background:linear-gradient(var(--base),transparent 39%,var(--base) 94%)}
+ .artist .theatre .scene:first-child{justify-content:safe center}
+ .artist .theatre .scene:first-child h1{font-size:min(14vw,7vh);margin-bottom:.65em}
+ .artist .theatre .turntable{transform:translateX(-20%) rotate(-3deg)}
+ .artist .theatre .sleeves strong{font-size:16px;line-height:1.24}
+ .artist .theatre .cue{margin:2svh 0 0}
+ .launcher .theatre .scene h2{font-size:min(16vw,9svh)}
+ .launcher .theatre .scene:nth-child(2){justify-content:safe center}
+ .launcher .theatre .scene:nth-child(2) p{max-width:27ch}
+ .launcher .theatre .scene:nth-child(3){text-align:right;align-items:flex-end}
+ .launcher .theatre .scene:nth-child(3) p{max-width:25ch;margin-right:0}
+ .launcher .theatre[data-scene="2"] .exhibit{inset:10% 20% 52% 0}
+ .launcher .theatre #install h2{font-size:9vw}
+ .lostpain .theatre .signal{width:min(59vw,30svh)}
+ .lostpain .theatre .scene section h2{font-size:min(15vw,8svh)}
+ .lostpain .theatre[data-scene="1"] h2{font-size:min(24vw,11svh)}
+ .lostpain .theatre .lead{font-size:clamp(19px,5.55vw,28px)}
+ .about .theatre .scene:not(.finale){align-items:start;text-align:left;justify-content:safe center}
+ .about .theatre .scene p{margin:0}
+ .about .theatre .signature>div{font-size:13vw}
+ .about .theatre .folio{font-size:16vw}
+ .about .theatre .scene:not(.finale) h1{font-size:min(13vw,7.6svh)}
+ .theatre.reader[data-scene="0"] .deck{top:12%}
+ .reader .scene:not(.finale){text-align:left;align-items:flex-start}
+ .reader .contents{width:100%}
+ .reader header{gap:.8em;padding-inline:54px;font-size:clamp(10px,3vw,14px)}
+ .reader .scene h1{font-size:12vw}
+ .reader .scene p{margin:0}
+ .reader .scene:not(:first-child) .contents{display:none}
+ .reader .contents a{font-size:16px}
+ .reader .scene .legal-eyebrow{font-size:11px;margin:0 0 1em}
+}
+@media(prefers-reduced-motion:reduce){.theatre,.theatre .exhibit,.theatre *,.theatre *:after{animation:none!important;transition:none!important}}

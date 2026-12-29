@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Main and editions · Big Update
+- Text-only staggered links inside Main scene 6. Live WebGL flight under internally opened editions, vertical/touch storytelling, distinct artwork and type, focus-only chapter controls. Preloader sound choice uses the sculpture and responsive sound glyphs.
+- New original seven-cue foley sprite with a separate ducking bus. Background mix 0.34 of prior level, 0.095 during effects.
+- Pending production/browser checks, physical device timing and playback listening.
+
 /2026-12-29/ | Studio mobile acceptance
 - Firecrawl: repeated silent keyboard Enter and sound-on click both restored 0. Launcher 5 scenes, /download plus digest, Privacy direct chapter and Main restored 3. Desktop 6 destinations 200, missing URL 404. Removed mobile fallback hero padding from enhanced layout.
 - Not measured on physical KL7; studio mix still needs device listening.
