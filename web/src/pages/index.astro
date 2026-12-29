@@ -693,7 +693,7 @@ const jsonLd = {
         setGlow(0,.82);
         return true;
       }
-      // Phase 3 (3.1s - 4.3s): Monochrome emergence
+      // Phase 3 (3.1s - 4.5s): Monochrome emergence
       if(!liquid)return true;
       const liqT=st-3.1;
       const e=clamp(liqT/1.55);
@@ -887,8 +887,12 @@ const jsonLd = {
     if(n){e.preventDefault();go(Math.round(position)+n)}
   });
 
-  // One mix for the continuous atmosphere, surface movement and transitions.
-  let audio,out,slide,filter,pan,room,airCut,bed,muted=false,previousBand=-1;
+  // Clean Web Audio graph: amber_exhale.mp3 trimmed strictly to 0:00 -> 2:41 (161.0s),
+  // zero white/pink noise generators, tactile transient feedback on interactions.
+  const TRACK_URL = "/resonance/amber_exhale.mp3";
+  const TRACK_END_SEC = 161.0; // Strictly stop before trailing breath/clicks after 2:41
+  const TRACK_FADE_SEC = 2.4;
+  let audio,out,room,trackEl,trackSrc,trackGain,trackLoopTimer=null,muted=false,previousBand=-1;
   const preference="postlain_silent";
   try { muted=localStorage.getItem(preference)==="1" } catch {}
   const listeners=new Set();
@@ -900,16 +904,35 @@ const jsonLd = {
     node.connect(parent);
     return node;
   }
-  function breathe(param,hz,range){
-    const lfo=audio.createOscillator();
-    lfo.frequency.value=hz;
-    lfo.connect(gain(param,range));
-    lfo.start();
+  function clearTrackLoop(){
+    if(trackLoopTimer){clearTimeout(trackLoopTimer);trackLoopTimer=null}
   }
-  const textures=[];
+  function scheduleTrackCutoff(){
+    clearTrackLoop();
+    if(!trackEl || !trackGain || !audio || muted)return;
+    const remaining = Math.max(0, TRACK_END_SEC - (trackEl.currentTime || 0));
+    if(remaining <= TRACK_FADE_SEC){
+      const t = audio.currentTime;
+      trackGain.gain.cancelScheduledValues(t);
+      trackGain.gain.setValueAtTime(Math.max(0.0001, trackGain.gain.value), t);
+      trackGain.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.08, remaining));
+      trackLoopTimer = setTimeout(() => {
+        if(!trackEl || muted)return;
+        trackEl.currentTime = 0;
+        const n = audio.currentTime;
+        trackGain.gain.cancelScheduledValues(n);
+        trackGain.gain.setValueAtTime(0.0001, n);
+        trackGain.gain.linearRampToValueAtTime(0.68, n + 1.2);
+        trackEl.play().catch(()=>{});
+        scheduleTrackCutoff();
+      }, Math.max(80, Math.round(remaining * 1000)));
+    } else {
+      const waitMs = Math.max(120, Math.round((remaining - TRACK_FADE_SEC) * 1000));
+      trackLoopTimer = setTimeout(scheduleTrackCutoff, waitMs);
+    }
+  }
   function initAudio(){
     audio=new AudioContext();
-    loadFoley();
     const comp=audio.createDynamicsCompressor();
     comp.threshold.value=-14;
     comp.ratio.value=5;
@@ -917,66 +940,34 @@ const jsonLd = {
     comp.release.value=.28;
     comp.connect(audio.destination);
     out=gain(comp,0);
-    const noise=audio.createBuffer(2,Math.round(audio.sampleRate*4.73),audio.sampleRate);
-    // Clean silent carrier (no white/pink noise bed)
-    for(let k=0;k<2;k++){
-      const ch=noise.getChannelData(k);
-      ch.fill(0);
-    }
-    const source=audio.createBufferSource();
-    source.buffer=noise;
-    source.loop=true;
-    filter=audio.createBiquadFilter();
-    filter.type="bandpass";
-    pan=audio.createStereoPanner();
-    pan.connect(out);
-    slide=gain(pan,0);
-    source.connect(filter).connect(slide);
-    // The leading edge brushes first, then the deeper layers resonate.
-    for(let i=0;i<3;i++){
-      const band=audio.createBiquadFilter(),stereo=audio.createStereoPanner();
-      const amp=gain(stereo,0);
-      band.type="bandpass";band.Q.value=[1.6,5,11][i];
-      source.connect(band).connect(amp);
-      stereo.connect(pan);
-      textures.push({band,stereo,amp});
-    }
 
-    const ir=audio.createBuffer(2,Math.round(audio.sampleRate*2.4),audio.sampleRate);
+    // Subtle procedural room tail for tactile SFX only
+    const ir=audio.createBuffer(2,Math.round(audio.sampleRate*2.2),audio.sampleRate);
     for(let k=0;k<2;k++){
       const ch=ir.getChannelData(k);
-      for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/ch.length,4);
+      for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/ch.length,4.2);
     }
     const tail=audio.createConvolver();
     tail.buffer=ir;
     tail.connect(out);
-    room=gain(tail,.24);
-    pan.connect(room);
-    bed=gain(out,0);
-    bed.connect(gain(tail,.29));
-    airCut=audio.createBiquadFilter();
-    airCut.type="lowpass";
-    airCut.frequency.value=840;
-    breathe(airCut.frequency,.057,185);
-    airCut.connect(bed);
-    // Slowly shifting air resonances and a low, beating pressure layer.
-    for(const [hz,q,level] of [[175,3,.49],[426,6,.26],[1180,3,.115],[3040,2,.041]]){
-      const band=audio.createBiquadFilter();
-      band.type="bandpass";
-      band.frequency.value=hz;
-      band.Q.value=q;
-      breathe(band.frequency,.019+hz*.000021,hz*.16);
-      source.connect(band).connect(gain(airCut,level));
-    }
-    for(const [hz,level] of []){
-      const osc=audio.createOscillator(),amp=gain(airCut,level);
-      osc.frequency.value=hz;
-      breathe(osc.detune,.011+hz*.0001,4);
-      breathe(amp.gain,.027+hz*.00014,level*.45);
-      osc.connect(amp);
-      osc.start();
-    }
-    source.start();
+    room=gain(tail,.22);
+
+    // Main track: amber_exhale.mp3 capped strictly at 2:41 (161.0s)
+    trackEl=document.createElement("audio");
+    trackEl.src=TRACK_URL;
+    trackEl.preload="auto";
+    trackEl.crossOrigin="anonymous";
+    trackSrc=audio.createMediaElementSource(trackEl);
+    trackGain=gain(out,0.68);
+    trackSrc.connect(trackGain);
+
+    trackEl.addEventListener("ended", () => {
+      if(muted || !trackEl)return;
+      trackEl.currentTime=0;
+      trackEl.play().catch(()=>{});
+      scheduleTrackCutoff();
+    });
+
     audio.onstatechange=emit;
   }
   function startAudio(){
@@ -984,36 +975,25 @@ const jsonLd = {
     try{
       if(!audio)initAudio();
       if(audio.state!=="running")audio.resume().catch(emit);
-      out.gain.setTargetAtTime(.74,audio.currentTime,.16);
+      out.gain.setTargetAtTime(.74,audio.currentTime,.18);
+      if(trackEl && trackEl.paused){
+        if(trackEl.currentTime >= TRACK_END_SEC)trackEl.currentTime=0;
+        const t=audio.currentTime;
+        trackGain.gain.cancelScheduledValues(t);
+        trackGain.gain.setValueAtTime(Math.max(0.0001,trackGain.gain.value),t);
+        trackGain.gain.linearRampToValueAtTime(0.68,t+0.8);
+        trackEl.play().then(scheduleTrackCutoff).catch(()=>{});
+      }else{
+        scheduleTrackCutoff();
+      }
       emit();
       wake();
     }catch(err){console.warn("Audio unavailable",err)}
-  }
-  function makePinkBuffer(sec){
-    const len=Math.round(audio.sampleRate*sec);
-    const buf=audio.createBuffer(2,len,audio.sampleRate);
-    for(let ch=0;ch<2;ch++){
-      const d=buf.getChannelData(ch);
-      let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
-      for(let i=0;i<len;i++){
-        const w=Math.sin(i/audio.sampleRate*Math.PI*2*146.83)*0.18+Math.sin(i/audio.sampleRate*Math.PI*2*220.0)*0.12;
-        b0=.99886*b0+w*.0555179;
-        b1=.99332*b1+w*.0750759;
-        b2=.96900*b2+w*.1538520;
-        b3=.86650*b3+w*.3104856;
-        b4=.55000*b4+w*.5329522;
-        b5=-.7616*b5-w*.0168980;
-        d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.055;
-        b6=w*.115926;
-      }
-    }
-    return buf;
   }
   function playIntroAppear(){
     if(muted || !audio || !out)return;
     try{
       const t=audio.currentTime;
-      // 1) Velvet obsidian sub-touch (very low, short, zero harshness).
       const sub=audio.createOscillator(),subEnv=gain(out,0);
       sub.type="sine";
       sub.frequency.setValueAtTime(68,t);
@@ -1023,20 +1003,6 @@ const jsonLd = {
       subEnv.gain.exponentialRampToValueAtTime(.0001,t+.52);
       sub.connect(subEnv);
       sub.start(t);sub.stop(t+.56);
-      // 2) Silky stereo breath transient routed deep into room reverb.
-      const n=audio.createBufferSource();
-      n.buffer=makePinkBuffer(.9);
-      const flt=audio.createBiquadFilter(),nEnv=gain(out,0);
-      flt.type="bandpass";flt.Q.value=.9;
-      flt.frequency.setValueAtTime(340,t);
-      flt.frequency.exponentialRampToValueAtTime(1050,t+.28);
-      flt.frequency.exponentialRampToValueAtTime(420,t+.75);
-      nEnv.gain.setValueAtTime(.0001,t);
-      nEnv.gain.linearRampToValueAtTime(.24,t+.045);
-      nEnv.gain.exponentialRampToValueAtTime(.0001,t+.82);
-      n.connect(flt);flt.connect(nEnv);
-      if(room)nEnv.connect(room);
-      n.start(t);n.stop(t+.85);
     }catch{}
   }
   function updateIntroLoad(pct){
@@ -1059,7 +1025,7 @@ const jsonLd = {
       introLoadBus.o1.frequency.setTargetAtTime(146.83+u*73.17,t,0.08);
       introLoadBus.o2.frequency.setTargetAtTime(220.0+u*110.0,t,0.08);
       introLoadBus.flt.frequency.setTargetAtTime(220+u*640,t,0.08);
-      introLoadBus.env.gain.setTargetAtTime(0.03+u*0.09,t,0.08);
+      introLoadBus.env.gain.setTargetAtTime(0.02+u*0.07,t,0.08);
     }catch{}
   }
   function stopIntroLoad(){
@@ -1075,29 +1041,15 @@ const jsonLd = {
     if(muted || !audio || !out)return;
     try{
       const t=audio.currentTime;
-      // Deep cinema sub release.
       const sub=audio.createOscillator(),sEnv=gain(out,0);
       sub.type="sine";
       sub.frequency.setValueAtTime(58,t);
-      sub.frequency.exponentialRampToValueAtTime(32,t+1.35);
+      sub.frequency.exponentialRampToValueAtTime(32,t+1.2);
       sEnv.gain.setValueAtTime(.0001,t);
-      sEnv.gain.linearRampToValueAtTime(.26,t+.055);
-      sEnv.gain.exponentialRampToValueAtTime(.0001,t+1.65);
+      sEnv.gain.linearRampToValueAtTime(.24,t+.055);
+      sEnv.gain.exponentialRampToValueAtTime(.0001,t+1.45);
       sub.connect(sEnv);
-      sub.start(t);sub.stop(t+1.7);
-      // Warm atmospheric air veil dissolving into the main stage reverb.
-      const n=audio.createBufferSource();
-      n.buffer=makePinkBuffer(2.0);
-      const flt=audio.createBiquadFilter(),nEnv=gain(out,0);
-      flt.type="lowpass";flt.Q.value=.6;
-      flt.frequency.setValueAtTime(980,t);
-      flt.frequency.exponentialRampToValueAtTime(210,t+1.75);
-      nEnv.gain.setValueAtTime(.0001,t);
-      nEnv.gain.linearRampToValueAtTime(.28,t+.08);
-      nEnv.gain.exponentialRampToValueAtTime(.0001,t+1.9);
-      n.connect(flt);flt.connect(nEnv);
-      if(room)nEnv.connect(room);
-      n.start(t);n.stop(t+1.95);
+      sub.start(t);sub.stop(t+1.5);
     }catch{}
   }
   window.__POSTLAIN_AUDIO__={getState:state,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},
@@ -1105,8 +1057,13 @@ const jsonLd = {
       muted=state().active;
       try {localStorage.setItem(preference,muted?"1":"0")} catch {}
       if(muted){
-        out.gain.setTargetAtTime(0,audio.currentTime,.022);
-        setTimeout(()=>{if(muted)audio.suspend().catch(emit)},170);
+        clearTrackLoop();
+        if(out && audio)out.gain.setTargetAtTime(0,audio.currentTime,.025);
+        setTimeout(()=>{
+          if(!muted)return;
+          if(trackEl)trackEl.pause();
+          audio?.suspend().catch(emit);
+        },160);
         emit();
       }else startAudio();
     }
@@ -1118,22 +1075,16 @@ const jsonLd = {
   for(const name of ["pointerdown","pointerup","touchend","keydown","click","wheel"])
     window.addEventListener(name,unlock,{capture:true,passive:true});
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden)audio?.suspend().catch(emit);
-    else {startAudio();wake()}
+    if(document.hidden){
+      clearTrackLoop();
+      if(trackEl)trackEl.pause();
+      audio?.suspend().catch(emit);
+    } else {
+      startAudio();
+      wake();
+    }
   });
   window.addEventListener("pageshow",()=>{startAudio();wake()});
-  // Six individual, gaplessly decoded surface sounds, 1.2 s apart.
-  let samples,voice,lastFoley=-10;
-  const file=fetch("/resonance/layers-v4.mp3").then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
-  function loadFoley(){
-    file.then(data=>data && audio.decodeAudioData(data)).then(buffer=>{ samples=buffer }).catch(()=>{});
-  }
-  function releaseVoice(){
-    if(!voice)return;
-    voice.level.gain.setTargetAtTime(0,audio.currentTime,.036);
-    voice.node.stop(audio.currentTime+.18);
-    voice=null;
-  }
   function playObjectTouch(nx,ny){
     if(muted || !audio || !out)return;
     try{
@@ -1149,38 +1100,6 @@ const jsonLd = {
       sub.connect(env);env.connect(pan);pan.connect(out);if(room)pan.connect(room);
       sub.start(t);sub.stop(t+0.35);
     }catch{}
-  }
-    function playSurface(id,dir){
-    if(muted || !audio || !out || audio.currentTime-lastFoley<.16)return;
-    releaseVoice();
-    const t=audio.currentTime;
-    const sub=audio.createOscillator(),subEnv=gain(out,0);
-    const body=audio.createOscillator(),flt=audio.createBiquadFilter(),bodyEnv=gain(out,0);
-    const pan=audio.createStereoPanner();
-    const base=[65.41,73.42,82.41,92.5,110.0,98.0][clamp(id,0,5)];
-    sub.type="sine";
-    sub.frequency.setValueAtTime(dir<0?base*1.12:base*0.92,t);
-    sub.frequency.exponentialRampToValueAtTime(base,t+0.42);
-    subEnv.gain.setValueAtTime(0.0001,t);
-    subEnv.gain.linearRampToValueAtTime(0.18,t+0.09);
-    subEnv.gain.exponentialRampToValueAtTime(0.0001,t+0.78);
-    body.type="triangle";
-    body.frequency.setValueAtTime(base*2,t);
-    body.frequency.exponentialRampToValueAtTime(base*(dir<0?1.5:2.5),t+0.55);
-    flt.type="lowpass";flt.Q.value=1.2;
-    flt.frequency.setValueAtTime(180,t);
-    flt.frequency.exponentialRampToValueAtTime(520,t+0.2);
-    flt.frequency.exponentialRampToValueAtTime(160,t+0.68);
-    bodyEnv.gain.setValueAtTime(0.0001,t);
-    bodyEnv.gain.linearRampToValueAtTime(0.075,t+0.12);
-    bodyEnv.gain.exponentialRampToValueAtTime(0.0001,t+0.72);
-    pan.pan.setValueAtTime(dir<0?0.32:-0.32,t);
-    pan.pan.linearRampToValueAtTime(dir<0?-0.32:0.32,t+0.62);
-    sub.connect(subEnv);subEnv.connect(pan);
-    body.connect(flt);flt.connect(bodyEnv);bodyEnv.connect(pan);
-    pan.connect(out);if(room)pan.connect(room);
-    sub.start(t);body.start(t);sub.stop(t+0.82);body.stop(t+0.78);
-    lastFoley=t;
   }
   let motionOsc=null,motionFlt=null,motionGain=null,motionPan=null;
   function ensureMotionVoice(){
@@ -1209,17 +1128,13 @@ const jsonLd = {
     const e=clamp(layers.energy*0.85+speed*0.45,0,1);
     const freq=73.42+clamp(p/6,0,1)*110.0+speed*42.0;
     const cutoff=160+e*520;
-    const vol=e>0.015?Math.min(0.14,e*0.16):0;
+    const vol=e>0.015?Math.min(0.11,e*0.13):0;
     motionOsc.frequency.setTargetAtTime(freq,t,0.06);
     motionFlt.frequency.setTargetAtTime(cutoff,t,0.06);
     motionGain.gain.setTargetAtTime(vol,t,0.07);
     motionPan.pan.setTargetAtTime(clamp(layers.tilt*0.55,-0.65,0.65),t,0.08);
     previousBand=e<0.01?p:-1;
   }
-  // Use the original instancing, logo scan, deformation curves and camera.
-  // Shader variation follows individual leaves rather than screen coordinates.
-  // Each leaf trails the driver slightly. The envelope returns to zero at
-  // authored keyframes so neither the logo nor the settled silhouettes drift.
   const groups=Array.from({length:8},()=>({x:0,v:0}));
   const layers={spread:0,tilt:0,energy:0,edge:0,groups,zoom:0,roll:0};
   let displacement=0,velocity=0;
@@ -1250,7 +1165,7 @@ const jsonLd = {
     layers.roll=arc*[.012,-.038,.104,-.046,.071,-.028][id]*(.65+.35*fraction);
   }
   const reveal={value:0};
-  function surface({slices,frames,terrain,wire,environment,texture}){
+  function surface({slices,frames,terrain,wire,environment,textures}){
     const softbox=(x,y,w,h,tint)=>{
       const light=environment.createLinearGradient(x,y,x+w,y);
       light.addColorStop(0,"transparent");
@@ -1286,7 +1201,7 @@ const jsonLd = {
           float trim=1.0-step(.5,mod(layer,mix(23.0,11.0,uFrame)));
           float enamel=1.0-step(.5,mod(layer+2.0,mix(13.0,7.0,uFrame)));
           float satin=step(.5,mod(floor(layer/mix(12.0,4.0,uFrame)),2.0));
-          float axis=mix(vLocal.y,vLocal.z*14.7,uFrame);
+          float axis=mix(vLocal.y,vLocal.x*14.7,uFrame);
           float phase=axis*185.0+layer*7.13;
           float fine=sin(phase)*(1.0-smoothstep(.4,3.0,fwidth(phase)));
           float edge=smoothstep(.38,.495,abs(axis));
@@ -1373,7 +1288,6 @@ const jsonLd = {
     sound(p,dt);
     prev=p;
     if(anim || !reduced.matches)wake();
-    else if(audio && slide)slide.gain.setTargetAtTime(0,audio.currentTime,.03);
   }
   resize();
   startAudio();
