@@ -581,7 +581,7 @@ const jsonLd = {
   const loader=document.getElementById("load"),world=document.getElementById("world");
   const liquidEl=document.getElementById("liquid"),rimGlow=document.getElementById("rim-glow");
   const space=document.getElementById("space");
-  let restore=0,queued;
+  let restore=0,queued,introLoadBus;
   try {
     const scene=Number(sessionStorage.getItem("postlain.scene"));
     if(document.referrer.startsWith(location.origin+"/") && Number.isInteger(scene))restore=clamp(scene,0,6);
@@ -952,7 +952,6 @@ const jsonLd = {
       wake();
     }catch(err){console.warn("Audio unavailable",err)}
   }
-  let introLoadBus;
   function makePinkBuffer(sec){
     const len=Math.round(audio.sampleRate*sec);
     const buf=audio.createBuffer(2,len,audio.sampleRate);

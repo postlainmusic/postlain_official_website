@@ -5,6 +5,7 @@
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
 /2026-12-29/ | Big Update · S00–S06
+- Sửa thứ tự khởi tạo âm thanh khi quay lại và khi giảm chuyển động. Tên miền Launcher chuyển hướng tại Cloudflare.
 - Owner mở toàn bộ phạm vi trong mỗi Big Update và giao quyền biên tập đến khi xuất bản.
 - Main giữ hình gốc, thêm quán tính theo lớp, âm ma sát và khôi phục cảnh. Trang con bỏ chờ lặp, thêm bìa phát hành, đường tải Android, giải thích LOSTPAIN và câu chuyện cá nhân.
 - Cần nghe và đo trên máy thật. Ảnh nền Launcher lấy từ APK, không phải video thao tác.

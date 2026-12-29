@@ -158,3 +158,4 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 - Main giữ hình gốc, thêm quán tính theo lớp, âm ma sát và khôi phục cảnh. Trang con bỏ chờ lặp, thêm bìa phát hành, đường tải Android, giải thích LOSTPAIN và câu chuyện cá nhân.
 - Cần nghe và đo trên máy thật. Ảnh nền Launcher lấy từ APK, không phải video thao tác.
 
+- Kiểm thử quay lại phát hiện lỗi khởi tạo âm thanh trước khi mở cảnh. Đã chuyển khai báo lên đầu và tách chuyển hướng tên miền sang Cloudflare.
