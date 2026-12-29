@@ -978,14 +978,15 @@ const jsonLd = {
       if(!audio)initAudio();
       if(audio.state!=="running")audio.resume().catch(emit);
       out.gain.setTargetAtTime(.74,audio.currentTime,.18);
-      if(trackEl && trackEl.paused){
+      if(trackEl)trackEl.muted=!bgEnabled;
+      if(entered && bgEnabled && trackEl && trackEl.paused){
         if(trackEl.currentTime >= TRACK_END_SEC)trackEl.currentTime=0;
         const t=audio.currentTime;
         trackGain.gain.cancelScheduledValues(t);
         trackGain.gain.setValueAtTime(Math.max(0.0001,trackGain.gain.value),t);
         trackGain.gain.linearRampToValueAtTime(0.68,t+0.8);
         trackEl.play().then(scheduleTrackCutoff).catch(()=>{});
-      }else{
+      }else if(entered && bgEnabled){
         scheduleTrackCutoff();
       }
       emit();
