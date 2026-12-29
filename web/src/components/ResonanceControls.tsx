@@ -59,18 +59,21 @@ function SpringSwitch({ checked, isLight }: { checked: boolean; isLight: boolean
         position: "relative",
         display: "inline-flex",
         alignItems: "center",
-        width: "30px",
+        width: "32px",
+        minWidth: "32px",
         height: "18px",
+        minHeight: "18px",
         padding: "2px",
+        boxSizing: "border-box",
         borderRadius: "999px",
         background: checked
           ? isLight
-            ? "rgba(16, 19, 25, 0.88)"
-            : "rgba(247, 248, 252, 0.9)"
+            ? "rgba(16, 19, 25, 0.9)"
+            : "rgba(247, 248, 252, 0.92)"
           : isLight
-            ? "rgba(16, 19, 25, 0.14)"
-            : "rgba(247, 248, 252, 0.16)",
-        transition: "background 0.28s ease",
+            ? "rgba(16, 19, 25, 0.16)"
+            : "rgba(247, 248, 252, 0.18)",
+        transition: "background 0.25s ease",
         flexShrink: 0,
       }}
     >
@@ -80,21 +83,35 @@ function SpringSwitch({ checked, isLight }: { checked: boolean; isLight: boolean
         style={{
           display: "block",
           width: "14px",
+          minWidth: "14px",
           height: "14px",
-          borderRadius: "50%",
-          marginLeft: checked ? "auto" : 0,
+          minHeight: "14px",
+          borderRadius: "999px",
+          marginLeft: checked ? "auto" : "0px",
           background: checked
             ? isLight
               ? "#f7f8fc"
               : "#0b0d12"
             : isLight
-              ? "rgba(16, 19, 25, 0.55)"
-              : "rgba(247, 248, 252, 0.65)",
+              ? "rgba(16, 19, 25, 0.52)"
+              : "rgba(247, 248, 252, 0.62)",
         }}
       />
     </span>
   );
 }
+
+const bareBtnStyle = {
+  background: "transparent",
+  border: "none",
+  outline: "none",
+  padding: 0,
+  margin: 0,
+  cursor: "pointer",
+  color: "inherit",
+  boxShadow: "none",
+  WebkitTapHighlightColor: "transparent",
+} as const;
 
 export default function ResonanceControls() {
   const [theme, setTheme] = useState<ThemeMode>("dark");
@@ -216,17 +233,11 @@ export default function ResonanceControls() {
   const bgOn = audio.bgEnabled !== false;
   const motionOn = audio.motionEnabled !== false;
   const isPlaying = audio.active && !audio.muted && audio.ctxState === "running" && (bgOn || motionOn);
-
-  const iconSurface = {
-    border: isLight ? "1px solid rgba(16, 19, 25, 0.12)" : "1px solid rgba(247, 248, 252, 0.14)",
-    background: isLight ? "rgba(245, 245, 247, 0.56)" : "rgba(10, 12, 18, 0.44)",
-    color: isLight ? "#101319" : "#f7f8fc",
-    backdropFilter: "blur(14px)",
-    WebkitBackdropFilter: "blur(14px)",
-  };
+  const fg = isLight ? "#101319" : "#f7f8fc";
 
   return (
     <>
+      {/* Initial black screen sound choice: label above + 2 pure icons (no text, no dot) */}
       <AnimatePresence>
         {showChoice && (
           <motion.div
@@ -240,6 +251,7 @@ export default function ResonanceControls() {
               inset: 0,
               zIndex: 80,
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
               gap: "24px",
@@ -247,75 +259,114 @@ export default function ResonanceControls() {
               color: "#f2f3f5",
             }}
           >
-            <motion.button
-              type="button"
-              onClick={() => handleIntroChoice(true)}
-              whileHover={{ opacity: 1, scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
+            <div
               style={{
-                background: "transparent",
-                border: "none",
-                color: "inherit",
-                cursor: "pointer",
-                fontSize: "11px",
-                fontWeight: 500,
-                letterSpacing: "0.28em",
-                textIndent: "0.28em",
-                textTransform: "uppercase",
-                opacity: 0.78,
-                padding: "14px 10px",
+                fontSize: "12px",
+                fontWeight: 400,
+                letterSpacing: "0.08em",
+                opacity: 0.68,
+                userSelect: "none",
               }}
             >
-              Sound
-            </motion.button>
-            <span
-              aria-hidden="true"
+              Lựa chọn im lặng hoặc âm thanh
+            </div>
+
+            <div
               style={{
-                width: "3px",
-                height: "3px",
-                borderRadius: "50%",
-                background: "currentColor",
-                opacity: 0.32,
-              }}
-            />
-            <motion.button
-              type="button"
-              onClick={() => handleIntroChoice(false)}
-              whileHover={{ opacity: 0.92, scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
-              style={{
-                background: "transparent",
-                border: "none",
-                color: "inherit",
-                cursor: "pointer",
-                fontSize: "11px",
-                fontWeight: 500,
-                letterSpacing: "0.28em",
-                textIndent: "0.28em",
-                textTransform: "uppercase",
-                opacity: 0.44,
-                padding: "14px 10px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "44px",
               }}
             >
-              Silent
-            </motion.button>
+              {/* Mute icon */}
+              <motion.button
+                type="button"
+                aria-label="Im lặng"
+                onClick={() => handleIntroChoice(false)}
+                whileHover={{ opacity: 1, scale: 1.12 }}
+                whileTap={{ scale: 0.92 }}
+                style={{
+                  ...bareBtnStyle,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "44px",
+                  height: "44px",
+                  opacity: 0.5,
+                }}
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  style={{ width: "22px", height: "22px", display: "block" }}
+                >
+                  <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                  <line x1="22" y1="9" x2="16" y2="15" />
+                  <line x1="16" y1="9" x2="22" y2="15" />
+                </svg>
+              </motion.button>
+
+              {/* Sound icon */}
+              <motion.button
+                type="button"
+                aria-label="Âm thanh"
+                onClick={() => handleIntroChoice(true)}
+                whileHover={{ opacity: 1, scale: 1.12 }}
+                whileTap={{ scale: 0.92 }}
+                style={{
+                  ...bareBtnStyle,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "44px",
+                  height: "44px",
+                  opacity: 0.88,
+                }}
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  style={{ width: "22px", height: "22px", display: "block" }}
+                >
+                  <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              </motion.button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* TOP LEFT: Minimal sound icon + icon-only spring toggle popover */}
+      {/* TOP LEFT: Bare minimalist sound icon (no circle) + clean spring switch popover */}
       <div
         ref={soundWrapRef}
         className="resonance-controls resonance-controls--sound"
         style={{
           position: "fixed",
-          left: "max(16px, 2.8vw)",
-          top: "max(14px, env(safe-area-inset-top))",
+          left: "max(18px, 3vw)",
+          top: "max(16px, env(safe-area-inset-top))",
           zIndex: 60,
           display: "flex",
           flexDirection: "column",
           alignItems: "flex-start",
-          gap: "8px",
+          gap: "10px",
+          color: fg,
           pointerEvents: "auto",
         }}
       >
@@ -325,36 +376,30 @@ export default function ResonanceControls() {
           aria-label={isPlaying ? "Cài đặt âm thanh (đang bật)" : "Cài đặt âm thanh (đang tắt)"}
           aria-expanded={menuOpen}
           aria-haspopup="menu"
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.92 }}
+          whileHover={{ opacity: 1, scale: 1.08 }}
+          whileTap={{ scale: 0.9 }}
           transition={{ type: "spring", stiffness: 460, damping: 28 }}
           style={{
-            ...iconSurface,
-            position: "relative",
+            ...bareBtnStyle,
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            width: "34px",
-            height: "34px",
-            padding: 0,
-            borderRadius: "999px",
-            cursor: "pointer",
-            transition: "background 0.35s ease, color 0.35s ease, border-color 0.35s ease",
+            width: "28px",
+            height: "28px",
+            opacity: isPlaying ? 0.9 : 0.55,
           }}
         >
           <span
             aria-hidden="true"
             style={{
-              position: "relative",
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: "2px",
-              height: "12px",
-              width: "14px",
+              gap: "2.5px",
+              height: "14px",
             }}
           >
-            {[0.45, 1, 0.7].map((baseScale, idx) => (
+            {[0.48, 1, 0.7].map((baseScale, idx) => (
               <motion.span
                 key={baseScale}
                 animate={
@@ -363,7 +408,7 @@ export default function ResonanceControls() {
                         scaleY: [baseScale, 1.15, 0.34, 0.92, baseScale],
                         opacity: 1,
                       }
-                    : { scaleY: 0.24, opacity: 0.45 }
+                    : { scaleY: 0.28, opacity: 0.65 }
                 }
                 transition={
                   isPlaying
@@ -377,8 +422,8 @@ export default function ResonanceControls() {
                 }
                 style={{
                   display: "block",
-                  width: "1.6px",
-                  height: "12px",
+                  width: "1.8px",
+                  height: "14px",
                   borderRadius: "2px",
                   backgroundColor: "currentColor",
                   transformOrigin: "center",
@@ -393,20 +438,26 @@ export default function ResonanceControls() {
             <motion.div
               role="menu"
               aria-label="Lớp âm thanh"
-              initial={{ opacity: 0, y: -6, scale: 0.94 }}
+              initial={{ opacity: 0, y: -6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, scale: 0.94 }}
+              exit={{ opacity: 0, y: -4, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 460, damping: 32 }}
               style={{
-                ...iconSurface,
-                borderRadius: "14px",
-                padding: "8px 10px",
                 display: "flex",
                 flexDirection: "column",
-                gap: "8px",
+                gap: "12px",
+                padding: "12px 14px",
+                borderRadius: "14px",
+                border: isLight
+                  ? "1px solid rgba(16, 19, 25, 0.12)"
+                  : "1px solid rgba(247, 248, 252, 0.12)",
+                background: isLight ? "rgba(245, 245, 247, 0.78)" : "rgba(12, 14, 20, 0.76)",
+                backdropFilter: "blur(18px)",
+                WebkitBackdropFilter: "blur(18px)",
+                boxSizing: "border-box",
               }}
             >
-              {/* Background audio toggle (icon + spring switch, no verbose text) */}
+              {/* Background audio switch */}
               <button
                 type="button"
                 role="menuitemcheckbox"
@@ -414,15 +465,14 @@ export default function ResonanceControls() {
                 aria-checked={bgOn}
                 onClick={() => handleToggleLayer("bg")}
                 style={{
+                  ...bareBtnStyle,
                   display: "flex",
+                  flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: "12px",
-                  padding: "2px 0",
-                  border: "none",
-                  background: "transparent",
-                  color: "inherit",
-                  cursor: "pointer",
+                  gap: "16px",
+                  width: "68px",
+                  height: "20px",
                 }}
               >
                 <svg
@@ -435,7 +485,15 @@ export default function ResonanceControls() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
-                  style={{ opacity: bgOn ? 0.95 : 0.38, transition: "opacity 0.2s ease" }}
+                  style={{
+                    width: "15px",
+                    height: "15px",
+                    minWidth: "15px",
+                    display: "block",
+                    flexShrink: 0,
+                    opacity: bgOn ? 0.92 : 0.36,
+                    transition: "opacity 0.2s ease",
+                  }}
                 >
                   <path d="M9 18V5l12-2v13" />
                   <circle cx="6" cy="18" r="3" />
@@ -444,7 +502,7 @@ export default function ResonanceControls() {
                 <SpringSwitch checked={bgOn} isLight={isLight} />
               </button>
 
-              {/* Motion audio toggle (icon + spring switch, no verbose text) */}
+              {/* Motion audio switch */}
               <button
                 type="button"
                 role="menuitemcheckbox"
@@ -452,15 +510,14 @@ export default function ResonanceControls() {
                 aria-checked={motionOn}
                 onClick={() => handleToggleLayer("motion")}
                 style={{
+                  ...bareBtnStyle,
                   display: "flex",
+                  flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: "12px",
-                  padding: "2px 0",
-                  border: "none",
-                  background: "transparent",
-                  color: "inherit",
-                  cursor: "pointer",
+                  gap: "16px",
+                  width: "68px",
+                  height: "20px",
                 }}
               >
                 <svg
@@ -473,7 +530,15 @@ export default function ResonanceControls() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
-                  style={{ opacity: motionOn ? 0.95 : 0.38, transition: "opacity 0.2s ease" }}
+                  style={{
+                    width: "15px",
+                    height: "15px",
+                    minWidth: "15px",
+                    display: "block",
+                    flexShrink: 0,
+                    opacity: motionOn ? 0.92 : 0.36,
+                    transition: "opacity 0.2s ease",
+                  }}
                 >
                   <circle cx="12" cy="12" r="2.5" />
                   <path d="M6.8 6.8a7.4 7.4 0 0 0 0 10.4" />
@@ -486,46 +551,45 @@ export default function ResonanceControls() {
         </AnimatePresence>
       </div>
 
-      {/* TOP RIGHT: Minimal light / dark icon */}
+      {/* TOP RIGHT: Bare minimalist light / dark icon (no circle) */}
       <motion.button
         type="button"
         className="resonance-controls resonance-controls--theme"
         onClick={handleToggleTheme}
         aria-label={isLight ? "Chuyển sang chế độ tối" : "Chuyển sang chế độ sáng"}
         aria-pressed={isLight}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.92 }}
+        whileHover={{ opacity: 1, scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
         transition={{ type: "spring", stiffness: 460, damping: 28 }}
         style={{
-          ...iconSurface,
+          ...bareBtnStyle,
           position: "fixed",
-          right: "max(16px, 2.8vw)",
-          top: "max(14px, env(safe-area-inset-top))",
+          right: "max(18px, 3vw)",
+          top: "max(16px, env(safe-area-inset-top))",
           zIndex: 60,
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
-          width: "34px",
-          height: "34px",
-          padding: 0,
-          borderRadius: "999px",
-          cursor: "pointer",
+          width: "28px",
+          height: "28px",
+          color: fg,
+          opacity: 0.78,
           pointerEvents: "auto",
-          transition: "background 0.35s ease, color 0.35s ease, border-color 0.35s ease",
         }}
       >
         <motion.svg
-          width="15"
-          height="15"
+          width="17"
+          height="17"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.7"
+          strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
           animate={{ rotate: isLight ? 0 : 90, scale: 1 }}
           transition={{ type: "spring", stiffness: 320, damping: 24 }}
+          style={{ width: "17px", height: "17px", display: "block" }}
         >
           {isLight ? (
             <>
