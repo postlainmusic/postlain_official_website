@@ -4,6 +4,10 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Mobile review
+- Firecrawl production: 6 routes 200, missing route 404. Main → Artist → Privacy → Main restored scene 1 in reduced motion. Launcher → Main → Launcher → Back restored scene 3, 1.0.155 · 10,49 MB. Mobile review: remove dark edges behind sticky objects, fit record, adjust spacing, prepare navigation on touch.
+- Pending physical Android FPS/audio and verified Launcher capture.
+
 /2026-12-29/ | Big Update · Continuity
 - Main giữ WebGL, âm thanh, theme và lịch sử khi mở sáu trang nội bộ. Trang trực tiếp giữ HTML, link APK, chính sách. Artist kéo bìa, Launcher xoay vật thể với sky.webp, LOSTPAIN 6%, About đổi L/P, mục lục và tiến độ đọc. 404 đã xác minh HTTP qua Firecrawl trước đợt này.
 - Chưa có tư liệu màn hình APK được xác minh. Cần kiểm tra triển khai và hiệu năng máy thật.

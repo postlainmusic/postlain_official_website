@@ -6,7 +6,7 @@ body{margin:0;background:#060609}
  --line:color-mix(in srgb,currentColor 21%,transparent);
  background:radial-gradient(ellipse 84% 95svh at 73% 12svh,var(--wash),transparent),var(--base);
  color:var(--ink);min-height:100svh;padding:0 var(--edge);
- font:500 clamp(17px,1.45vw,23px)/1.5 M,system-ui,sans-serif;letter-spacing:-.023em;
+ font:500 clamp(17px,1.45vw,23px)/1.5 M,system-ui,sans-serif;letter-spacing:-.008em;
  overflow-x:clip;outline:none;isolation:isolate
 }
 .artist{--wash:#452538}.launcher{--wash:#172e58}.lostpain{--wash:#472816}.about{--wash:#31304c}
@@ -24,13 +24,13 @@ nav a,footer a{gap:.35em}
 footer,nav{border-top:1px solid var(--line);padding:4vh 0}
 footer{margin-top:5svh;padding-bottom:max(5svh,env(safe-area-inset-bottom))}
 h1,h2,p,ol{margin:0}
-h1,h2{font-weight:500;line-height:1.06;letter-spacing:-.065em;text-wrap:balance}
+h1,h2{font-weight:500;line-height:1.06;letter-spacing:-.038em;text-wrap:balance}
 h1{font-size:min(10.6vw,16vh);padding:10svh 0}
 h2{font-size:clamp(2.2rem,5.8vw,8rem)}
 p{max-width:39ch;text-wrap:pretty}
 section{display:grid;grid-template-columns:1fr 1fr;align-items:baseline;gap:2rem;border-top:1px solid var(--line);padding:11svh 0}
 section>*{min-width:0}
-.artist h1{font-size:min(16vw,23svh);text-align:center;padding:4svh 0 0;letter-spacing:-.08em}
+.artist h1{font-size:min(16vw,23svh);text-align:center;padding:4svh 0 0;letter-spacing:-.05em}
 .turntable{position:relative;width:min(42vw,54svh);margin:-.6em auto 0;transform:translateX(-16%)}
 .disc,.disc i{position:absolute;border-radius:50%;aspect-ratio:1}
 .disc{width:97%;top:1%;left:48%;background:repeating-radial-gradient(#02030a66 0 1px,transparent 1.4px 3px),conic-gradient(#090a10,#8f97af 12%,#12131b 18%,#050609 44%,#64445c 57%,#d5c9da 62%,#171421 67%,#090a10);box-shadow:0 0 0 1px #8888,0 20px 55px #0005}
@@ -58,6 +58,7 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
 .signature>div{display:grid;grid-template-columns:repeat(8,.82em);font-size:6.1vw;letter-spacing:-.08em;text-align:center;line-height:1}
 .signature span{width:.82em}
 .signature span:first-child,.signature span:nth-child(5){color:#a69dff}
+[data-theme=light] .signature span:first-child,[data-theme=light] .signature span:nth-child(5),:host([data-theme=light]) .signature span:first-child,:host([data-theme=light]) .signature span:nth-child(5){color:#514391}
 .origins h1{width:49%;min-height:69svh;display:flex;align-items:center}
 .legal-page h1{font-size:clamp(40px,7vw,125px);padding:2vh 0 9vh}
 .legal-eyebrow{margin-top:8vh;font-size:13px;letter-spacing:.14em}
@@ -80,9 +81,10 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
  section{grid-template-columns:1fr;padding:7svh 0;gap:1em}
  nav,footer{gap:.35em 1em}
  .artist h1{font-size:17vw;padding:8svh 0 0}
- .turntable{width:62vw;margin-top:-.2em}
+ .turntable{width:58vw;margin-top:-.2em}
  .artist nav{padding-bottom:7svh}
- .orbit,.alloy,.signature{width:100%;height:38svh;top:72px;margin-bottom:0;z-index:2;background:linear-gradient(180deg,var(--base),color-mix(in srgb,var(--base) 94%,transparent) 83%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 93%,transparent)}
+ .orbit,.alloy,.signature{width:calc(100% + 2 * var(--edge));margin-inline:calc(-1 * var(--edge));height:38svh;top:72px;margin-bottom:0;z-index:2}
+ .orbit::before,.alloy::before,.signature::before{content:"";position:absolute;inset:-16px 0 -10px;z-index:-1;background:linear-gradient(180deg,var(--base) 75%,transparent);opacity:var(--cover,0);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
  .orbit,.alloy{height:41svh}
  .device{width:min(77vw,36svh)}
  .alloy svg{width:min(75vw,39svh)}
@@ -92,7 +94,7 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
  .pledge h1,.pledge section h2{font-size:15vw;padding:3vh 0}
  .pledge>p{width:100%}
  .signature{height:27svh}.signature>div{font-size:12.6vw}
- .origins h1{align-items:flex-start}
+ .origins h1{align-items:flex-start;min-height:34svh;padding-bottom:7svh}
  .contents{position:static;float:none;width:100%}
  .legal-page section{margin:0}
 }
