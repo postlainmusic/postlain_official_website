@@ -4,6 +4,9 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Mobile install composition
+- Allow the device shadow to fall outside its frame and tighten the gap above the Android instructions after the 360 × 719 production check.
+
 /2026-12-29/ | Sound and layout review
 - Right-side motion glass controls, explicit per-layer mute and no foreground sculpture at initial choice. New original afterglow.mp3 on the post-load wordmark. Main closing text only. Six edition routes now stop at the final real chapter, retaining legal support contact. Launcher GPU handoff and bounded install layout.
 - Pending live browser check and physical Android audio listening.

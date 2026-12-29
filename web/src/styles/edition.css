@@ -378,7 +378,8 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
 .launcher .theatre #install details{margin-top:1.35em}
 .launcher .theatre #install code{display:block;overflow-wrap:anywhere;padding-block:1em}
 .launcher .theatre #install .download{margin-top:.7em}
-.launcher .theatre[data-scene="3"] .device{width:min(54svh,37vw)}
+.launcher .theatre[data-scene="3"] .exhibit{overflow:visible}
+.launcher .theatre[data-scene="3"] .device{width:min(54svh,37vw);box-shadow:0 0 0 1px #a0a6b8,0 2px 0 3px #4d526a,0 10px 24px #05092330}
 @media(max-width:749px){
  .launcher .theatre[data-scene="3"]{--art-height:clamp(112px,23svh,230px)}
  .launcher .theatre[data-scene="3"] .exhibit{inset:var(--rail) 0 auto;height:var(--art-height)}
@@ -396,4 +397,9 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
 @media(max-height:490px) and (max-width:749px){
  .launcher .theatre[data-scene="3"] .exhibit{display:none}
  .launcher .theatre[data-scene="3"] .deck{top:var(--rail)}
+}
+
+@media(max-width:749px) and (min-height:600px){
+ .launcher .theatre[data-scene="3"]{--art-height:clamp(142px,29svh,270px)}
+ .launcher .theatre[data-scene="3"] .deck .scene{justify-content:flex-start;padding-top:clamp(20px,5svh,54px)}
 }
