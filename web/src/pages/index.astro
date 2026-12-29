@@ -644,7 +644,7 @@ const jsonLd = {
     if(!seqStart)seqStart=time;
     if(!liquid && time-seqStart>5500){finishIntro();return false}
     const age=(time-seqStart)/1000;
-    const st=Math.min(age*2,3.6)+Math.max(0,age-1.8);
+    const st=age;
     // Phase 1 (0.0s - 1.5s): Real #liquid silhouette traced in pure monochrome (zero spectrum).
     if(!entered){
       if(st<1.5){
@@ -718,7 +718,9 @@ const jsonLd = {
     if(time>12000+touchAt){finishIntro();return false}
     if(!loadStart)loadStart=time;
     const elapsed=(time-loadStart)/1000;
-    const pct=clamp(elapsed/.9);
+    const targetPct=typeof window.__POSTLAIN_LOAD_PCT__==="number"?window.__POSTLAIN_LOAD_PCT__:clamp(elapsed/1.8);
+    window.__POSTLAIN_LOAD_SMOOTH__=mix(window.__POSTLAIN_LOAD_SMOOTH__||0,targetPct,0.14);
+    const pct=clamp(Math.min(window.__POSTLAIN_LOAD_SMOOTH__,elapsed>=.5?1:elapsed/.5));
     if(paint && elapsed>=.9 && !fullAt)fullAt=time;
     const r=fullAt?(time-fullAt)/1000:-1;
     if(r<1.2){
@@ -884,9 +886,10 @@ const jsonLd = {
     comp.connect(audio.destination);
     out=gain(comp,0);
     const noise=audio.createBuffer(2,Math.round(audio.sampleRate*4.73),audio.sampleRate);
+    // Clean silent carrier (no white/pink noise bed)
     for(let k=0;k<2;k++){
       const ch=noise.getChannelData(k);
-      for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+      ch.fill(0);
     }
     const source=audio.createBufferSource();
     source.buffer=noise;
@@ -933,7 +936,7 @@ const jsonLd = {
       breathe(band.frequency,.019+hz*.000021,hz*.16);
       source.connect(band).connect(gain(airCut,level));
     }
-    for(const [hz,level] of [[99,.026],[99.08,.018],[198.3,.016],[296.8,.008]]){
+    for(const [hz,level] of [[73.42,.085],[110.0,.065],[185.0,.048],[277.18,.032],[329.63,.026]]){
       const osc=audio.createOscillator(),amp=gain(airCut,level);
       osc.frequency.value=hz;
       breathe(osc.detune,.011+hz*.0001,4);
@@ -961,7 +964,7 @@ const jsonLd = {
       const d=buf.getChannelData(ch);
       let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
       for(let i=0;i<len;i++){
-        const w=Math.random()*2-1;
+        const w=Math.sin(i/audio.sampleRate*Math.PI*2*146.83)*0.18+Math.sin(i/audio.sampleRate*Math.PI*2*220.0)*0.12;
         b0=.99886*b0+w*.0555179;
         b1=.99332*b1+w*.0750759;
         b2=.96900*b2+w*.1538520;
@@ -1108,20 +1111,23 @@ const jsonLd = {
     voice=null;
   }
   function playSurface(id,dir){
-    if(!samples || audio.currentTime-lastFoley<.13)return;
+    if(muted || !audio || !out || audio.currentTime-lastFoley<.13)return;
     releaseVoice();
-    const node=audio.createBufferSource(),at=audio.createStereoPanner(),level=gain(at,0);
-    node.buffer=samples;
-    node.connect(level);
-    at.connect(out);
-    at.connect(room);
-    const vol=[.61,.55,.48,.58,.32,.54][id];
-    const pitch=[1.04,1.12,.79,.91,.84,.78][id]*(dir<0?.9:1)*(.965+.07*Math.random());
-    voice={node,level,at,vol,pitch,dir};
-    node.onended=()=>{if(voice?.node===node)voice=null};
-    lastFoley=audio.currentTime;
-    node.playbackRate.value=pitch;
-    node.start(lastFoley,id*1.2,1.14);
+    const t=audio.currentTime;
+    const notes=[293.66,329.63,369.99,440.0,493.88,587.33];
+    const baseHz=notes[clamp(id,0,5)]*(dir<0?0.94387:1);
+    const osc=audio.createOscillator(),over=audio.createOscillator();
+    const env=gain(out,0),at=audio.createStereoPanner();
+    osc.type="sine";osc.frequency.setValueAtTime(baseHz,t);
+    over.type="triangle";over.frequency.setValueAtTime(baseHz*2,t);
+    const oGain=gain(env,0.14);over.connect(oGain);osc.connect(env);
+    env.connect(at);at.connect(out);if(room)at.connect(room);
+    at.pan.setValueAtTime(clamp((id-2.5)*0.22,-0.6,0.6),t);
+    env.gain.setValueAtTime(0.0001,t);
+    env.gain.linearRampToValueAtTime(0.16,t+0.025);
+    env.gain.exponentialRampToValueAtTime(0.0001,t+0.68);
+    osc.start(t);over.start(t);osc.stop(t+0.72);over.stop(t+0.72);
+    lastFoley=t;
   }
   function sound(p,dt){
     if(muted || audio?.state!=="running")return;
@@ -1319,6 +1325,24 @@ const jsonLd = {
   }
   resize();
   startAudio();
+  window.__POSTLAIN_TRACK_INIT__=1;window.__POSTLAIN_LOAD_PCT__=0.05;
+  {
+    let fp=0,rp=0;
+    const sync=()=>{window.__POSTLAIN_LOAD_PCT__=clamp(0.05+fp*0.35+rp*0.60);};
+    if(document.fonts?.ready)document.fonts.ready.then(()=>{fp=1;sync();}).catch(()=>{fp=1;sync();});
+    else{fp=1;sync();}
+    fetch("/resonance/resonance.js?surface=5").then(r=>{
+      if(!r.body||!r.headers.get("content-length")){rp=1;sync();return;}
+      const total=Number(r.headers.get("content-length"))||520328;
+      const reader=r.body.getReader();
+      let got=0;
+      const pump=()=>reader.read().then(({done,value})=>{
+        if(done){rp=1;sync();return;}
+        got+=value.byteLength;rp=clamp(got/total);sync();return pump();
+      }).catch(()=>{rp=1;sync();});
+      return pump();
+    }).catch(()=>{rp=1;sync();});
+  }
   const engine=document.createElement("script");
   engine.src="/resonance/resonance.js?surface=5";
   engine.onerror=window.__resonancePreview.failed;
