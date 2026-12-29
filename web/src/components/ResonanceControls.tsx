@@ -78,12 +78,6 @@ export default function ResonanceControls() {
 
   useEffect(() => {
     const checkChoice = () => {
-      try {
-        if (window.sessionStorage.getItem("postlain_entered") === "1") {
-          setShowChoice(false);
-          return;
-        }
-      } catch {}
       const stage = document.querySelector("main");
       const phase = stage?.dataset.intro;
       setShowChoice(phase === "choice");
@@ -99,9 +93,6 @@ export default function ResonanceControls() {
   }, []);
 
   const handleIntroChoice = useCallback((withSound: boolean) => {
-    try {
-      window.sessionStorage.setItem("postlain_entered", "1");
-    } catch {}
     setShowChoice(false);
     window.__POSTLAIN_INTRO_CHOICE__?.(withSound);
   }, []);
