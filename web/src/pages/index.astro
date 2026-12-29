@@ -446,8 +446,8 @@ const jsonLd = {
         }
       }
     </style>
-    <script is:inline defer src="/resonance/studio.js?v=5"></script>
-    <script is:inline defer src="/resonance/continuity.js?v=5"></script>
+    <script is:inline defer src="/resonance/studio.js?v=6"></script>
+    <script is:inline defer src="/resonance/continuity.js?v=6"></script>
     <style is:inline>
       #end #credits {
         position:absolute;bottom:max(3.5svh,env(safe-area-inset-bottom));left:5%;width:90%;
@@ -463,11 +463,18 @@ const jsonLd = {
         .mechanics #end p{bottom:max(17%,104px)}
         #end #credits {bottom:max(1.6svh,env(safe-area-inset-bottom));column-gap:5vw}
         #end #credits a{padding:8px 0}
+        #end #credits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 4px;max-width:360px;left:50%;transform:translateX(-50%)}
+        #end #credits a{grid-column:span 2}
+        #end #credits a:nth-child(4){grid-column:1/4;text-align:right;padding-right:1em}
+        #end #credits a:nth-child(5){grid-column:4/7;text-align:left;padding-left:1em}
       }
       main[data-away] > section{visibility:hidden!important}
       .mechanics #world {transform-origin:50% 50%}
       main[data-away] #world,main[data-intro="done"] #world{transition:transform 1.18s cubic-bezier(.21,.8,.14,1),filter 1s}
       main[data-away] #world{transform:var(--flight)!important;filter:var(--finish,none)}
+      main[data-away="lostpain"] #world,main[data-away="launcher"] #world{mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 61%,transparent 92%);mask-composite:intersect}
+      main[data-away="lostpain"] #world{mask-image:linear-gradient(90deg,transparent,#000 10%,#000 86%,transparent),linear-gradient(transparent,#000 14%,#000 61%,transparent 88%)}
+      main[data-away="about"] #world{filter:brightness(.72)}
       main[data-away] #space{opacity:1!important}
       .intro-sound-choice{background:radial-gradient(ellipse at center,transparent 10%,#05050980 80%);font-family:M,system-ui;isolation:isolate}
       .intro-sound-choice:before{content:"POSTLAIN";position:absolute;top:8svh;font-size:clamp(15px,1.45vw,24px);letter-spacing:-.04em}
@@ -1320,7 +1327,7 @@ const jsonLd = {
       travel.at=mix(travel.from,travel.to,t*t*(3-2*t));
       if(paint)paint(travel.at,reduced.matches?0:time*.00067,root.dataset.theme==="light");
       if(stage.inert||t<1){
-        if(!document.hidden&&!reduced.matches)frame=requestAnimationFrame(render);
+        if(!document.hidden&&!reduced.matches&&(!stage.inert||!['terms','privacy'].includes(stage.dataset.away)))frame=requestAnimationFrame(render);
         return;
       }
       travel=null;

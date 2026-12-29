@@ -189,7 +189,14 @@ window.postlainStudio=(page,initial,save)=>{
    const imprint=create('imprint');
    imprint.setAttribute('aria-hidden','true');exhibit.append(imprint);
  }
- if(legal)body.classList.add('reader');
+ if(legal){
+   body.classList.add('reader');
+   const seal=create('seal');seal.setAttribute('aria-hidden','true');
+   for(let i=0;i<24;i++){
+     const leaf=create('fold','i');leaf.style.setProperty('--leaf',i);seal.append(leaf);
+   }
+   exhibit.prepend(seal);
+ }
  let active=-1,locked=0,gesture,spent=0,wheelDistance=0;
  const cap=n=>Math.max(0,Math.min(scenes.length-1,n));
  const two=n=>String(n).padStart(2,'0');
@@ -204,7 +211,7 @@ window.postlainStudio=(page,initial,save)=>{
    const dir=n>active?1:-1,old=active;
    active=n;save(n);
    const end=n===scenes.length-1;
-   body.dataset.scene=n;body.classList.toggle('closing',end);
+   body.dataset.scene=n;body.style.setProperty('--open',(n*(kind==='terms'?7:32))+'deg');body.classList.toggle('closing',end);
    visual.set(n,end?'end':kind);
    scenes.forEach((s,i)=>{s.hidden=i!==n;marks[i].setAttribute('aria-current',String(i===n))});
    const visible=scenes[n];visible.scrollTop=0;

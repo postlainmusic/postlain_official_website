@@ -4,6 +4,10 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Flight review
+- Cloudflare success, Firecrawl: audio sprite ready, links in scene 6, verified return from LOSTPAIN to 6, live world on About, Artist, Launcher. Extended edge masks, corrected device orientation, balanced mobile credits and added chapter-specific seals.
+- Device listening and hardware FPS pending.
+
 /2026-12-29/ | Main and editions · Big Update
 - Text-only staggered links inside Main scene 6. Live WebGL flight under internally opened editions, vertical/touch storytelling, distinct artwork and type, focus-only chapter controls. Preloader sound choice uses the sculpture and responsive sound glyphs.
 - New original seven-cue foley sprite with a separate ducking bus. Background mix 0.34 of prior level, 0.095 during effects.

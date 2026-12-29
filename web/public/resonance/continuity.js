@@ -104,13 +104,13 @@
       const destination=({artist:1,launcher:chapter===1?2:3,lostpain:4,about:6})[kind];
       const source=destination??Number(stage.dataset.cur);
       const transforms={
-        artist:portrait?'translateY(-21vh) scale(.84)':'translateY(4vh) scale(1.24)',
-        launcher:portrait?'translateY(-19vh) scale(.76)':chapter===1?'translate(-12vw,0) scale(1.1)':'translate(30vw,1vh) scale(1.04)',
-        lostpain:portrait?'translateY(-20vh) scale(.86)':'translate(-18vw,-2vh) scale(1.24)',
+        artist:portrait?'translateY(-21vh) scale(1.08)':'translateY(4vh) scale(1.24)',
+        launcher:portrait?'translateY(-19vh) scale(.76)':chapter===1?'translate(-12vw,0) scale(1.1)':'translate(30vw,1vh) scale(1.08)',
+        lostpain:portrait?'translateY(-20vh) scale(1.03)':'translate(-18vw,-2vh) scale(1.45)',
         about:portrait?'translateY(-18vh) scale(.9)':'translate(1vw,0) scale(1.16)'
       };
       stage.style.setProperty('--flight',transforms[kind]||'scale(.9)');
-      stage.style.setProperty('--finish',kind==='lostpain'?'sepia(.86) saturate(1.7)':kind==='artist'?'hue-rotate(38deg)':'none');
+      stage.style.setProperty('--finish',kind==='lostpain'?'sepia(.86) saturate(1.7)':kind==='artist'?'hue-rotate(38deg)':kind==='about'?'brightness(.72)':'none');
       window.dispatchEvent(new CustomEvent('postlain:flight',{detail:{source}}));
       return;
     }

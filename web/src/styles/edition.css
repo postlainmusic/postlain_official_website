@@ -265,7 +265,7 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
 .launcher .theatre .scene h2{font-size:min(8.5vw,16vh)}
 .lostpain.live{--wash:#67351e}
 .lostpain .theatre .signal{position:absolute;width:min(34vw,55svh);height:auto;aspect-ratio:1}
-.ray{height:49%;width:2.1%;position:absolute;bottom:50%;left:49%;transform-origin:50% 100%;transform:rotate(var(--bearing));background:linear-gradient(transparent 67%,#c86d35 69%,#ffdcb4 90%,#fff7dd 99%);transition:transform 1.06s cubic-bezier(.2,.95,.16,1),filter .9s}
+.ray{height:49%;width:2.1%;position:absolute;bottom:50%;left:49%;transform-origin:50% 100%;transform:rotate(var(--bearing));background:linear-gradient(#fff7dd,#ffdcb4 14%,#c86d35 29%,transparent 31%);transition:transform 1.06s cubic-bezier(.2,.95,.16,1),filter .9s}
 .ray.reserved{transform:rotate(var(--bearing)) translateY(-22%);filter:brightness(1.4) drop-shadow(0 0 7px #ffc578)}
 .lostpain .alloy{visibility:hidden}
 .lostpain .theatre[data-scene="2"] .signal{transform:rotate(360deg);transition:transform 2.3s cubic-bezier(.19,.9,.3,1)}
@@ -355,3 +355,28 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
  .reader .scene .legal-eyebrow{font-size:11px;margin:0 0 1em}
 }
 @media(prefers-reduced-motion:reduce){.theatre,.theatre .exhibit,.theatre *,.theatre *:after{animation:none!important;transition:none!important}}
+
+.launcher .glass:before{content:'';position:absolute;left:50%;top:50%;width:100%;height:216%;background:linear-gradient(135deg,#dadfff20,transparent),url('/releases/sky.webp') center/cover;transform:translate(-50%,-50%);opacity:0;transition:opacity .45s,transform 1.2s cubic-bezier(.18,.88,.21,1)}
+.launcher .theatre:is([data-scene="2"],[data-scene="3"]) .glass:before{opacity:1;transform:translate(-50%,-50%) rotate(-90deg)}
+.about .theatre :is(.signature,.folio,.imprint),.artist .theatre .folio{text-shadow:0 1px 3px #10101a80,0 4px 22px #07071590}
+.lostpain .ray{width:1.55%;left:49.225%}
+.theatre.reader:not(.closing) .exhibit .folio{place-items:center;font-size:min(8vw,9vh);opacity:.9}
+.reader .seal{position:absolute!important;inset:auto!important;display:grid;place-items:center;aspect-ratio:1;height:auto!important;width:min(24vw,42vh)!important;pointer-events:none}
+.reader .seal i{grid-area:1/1;width:100%;height:100%;border:1px solid currentColor;opacity:.13;transform:rotate(calc(var(--leaf)*9deg + var(--open))) scale(calc(.57 + var(--leaf)*.018));transition:transform 1.4s cubic-bezier(.15,.9,.22,1)}
+.privacy .seal i{border-radius:48% 16% 48% 19%;color:#939ffa;opacity:.35}
+.terms .seal i{width:72%;border-radius:1px;transform:rotate(calc(var(--leaf)*2.6deg - 28deg + var(--open))) translateY(calc(var(--leaf)*-.24%))}
+.reader[data-scene="0"] .exhibit{visibility:hidden}
+@media(max-width:749px){
+ .reader:not([data-scene="0"]) .seal{width:min(40vw,21vh)!important}
+ .theatre.reader:not(.closing) .exhibit .folio{font-size:min(12vw,6vh)}
+ .reader:not(.closing):not([data-scene="0"]) .exhibit{inset:10% 0 66%}
+ .theatre.reader:not(.closing):not([data-scene="0"]) .deck{top:35%}
+ .reader .scene:not(:first-child,:last-child){justify-content:flex-start;padding-top:5vh}
+ .reader .scene:first-child{justify-content:safe center}
+ .theatre .scene .contents a{gap:.7em}
+ .about .theatre .scene:not(.finale){padding-bottom:11svh}
+}
+@media(min-width:750px){
+ .reader .scene:first-child{grid-template-rows:min-content min-content}
+ .reader .scene:first-child .contents{align-self:center}
+}
