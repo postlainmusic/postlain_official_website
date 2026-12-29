@@ -696,12 +696,12 @@ const jsonLd = {
       // Phase 3 (3.1s - 4.3s): Monochrome emergence
       if(!liquid)return true;
       const liqT=st-3.1;
-      const e=clamp(liqT/1.2);
-      const spring=1-Math.pow(1-e,3)+sin(e*PI)*Math.pow(1-e,1.6)*.1;
-      const sc=.72+.28*spring;
-      const tz=-95*(1-ease(e));
-      const rx=16*(1-ease(e));
-      const op=clamp(e*1.4);
+      const e=clamp(liqT/1.55);
+      const cine=1-Math.pow(1-e,4);
+      const sc=.94+.06*cine;
+      const tz=-18*(1-cine);
+      const rx=6*(1-cine);
+      const op=Math.pow(e,1.6);
       const idle=time*.001;
       // Blend tactile object nudge when user taps the object directly
       const nt=clamp((time-nudgeAt)/520);
@@ -710,7 +710,8 @@ const jsonLd = {
       const nRx=nudgeY*nf*16;
       const nRy=-nudgeX*nf*16;
       const nTz=-nf*42;
-      setLiquidMask("none","grayscale(1) brightness("+(1.06+nf*0.24).toFixed(2)+") contrast(1.12)");
+      const blurPx=((1-cine)*14).toFixed(1);
+      setLiquidMask("none","grayscale(1) blur("+blurPx+"px) brightness("+(1.04+nf*0.22+cine*0.04).toFixed(2)+") contrast("+(1.08+cine*0.08).toFixed(2)+")");
       setLiquid3D(tz+nTz,rx+sin(idle*.7)*1.8+nRx,cos(idle*.55)*2.1+nRy,sc*nScale,op);
       setGlow(0,.9);
       liquid(liqT,.02+.12*ease(e)+nf*0.08,0);
@@ -751,8 +752,8 @@ const jsonLd = {
     const elapsed=(time-loadStart)/1000;
     const targetPct=typeof window.__POSTLAIN_LOAD_PCT__==="number"?window.__POSTLAIN_LOAD_PCT__:clamp(elapsed/1.8);
     window.__POSTLAIN_LOAD_SMOOTH__=mix(window.__POSTLAIN_LOAD_SMOOTH__||0,targetPct,0.14);
-    const pct=clamp(Math.min(window.__POSTLAIN_LOAD_SMOOTH__,elapsed>=.5?1:elapsed/.5));
-    if(paint && elapsed>=.9 && !fullAt)fullAt=time;
+    const pct=clamp(Math.min(window.__POSTLAIN_LOAD_SMOOTH__,elapsed/2.6));
+    if(paint && elapsed>=2.6 && pct>=0.985 && !fullAt)fullAt=time;
     const r=fullAt?(time-fullAt)/1000:-1;
     if(r<1.2){
       loader.dataset.phase="loading";
@@ -951,7 +952,7 @@ const jsonLd = {
     tail.connect(out);
     room=gain(tail,.24);
     pan.connect(room);
-    bed=gain(out,.8);
+    bed=gain(out,0);
     bed.connect(gain(tail,.29));
     airCut=audio.createBiquadFilter();
     airCut.type="lowpass";
@@ -967,7 +968,7 @@ const jsonLd = {
       breathe(band.frequency,.019+hz*.000021,hz*.16);
       source.connect(band).connect(gain(airCut,level));
     }
-    for(const [hz,level] of [[73.42,.085],[110.0,.065],[185.0,.048],[277.18,.032],[329.63,.026]]){
+    for(const [hz,level] of []){
       const osc=audio.createOscillator(),amp=gain(airCut,level);
       osc.frequency.value=hz;
       breathe(osc.detune,.011+hz*.0001,4);
@@ -1043,29 +1044,22 @@ const jsonLd = {
     try{
       const t=audio.currentTime;
       if(!introLoadBus){
-        const n=audio.createBufferSource();
-        n.buffer=makePinkBuffer(3.2);
-        n.loop=true;
-        const nFlt=audio.createBiquadFilter(),nEnv=gain(out,0);
-        nFlt.type="lowpass";nFlt.Q.value=.7;nFlt.frequency.value=220;
-        n.connect(nFlt);nFlt.connect(nEnv);
-        if(room)nEnv.connect(room);
-        // Ultra-warm dark harmonic pad (D2 / A2) — zero shrill sweeping tone.
-        const p1=audio.createOscillator(),p2=audio.createOscillator();
-        const pFlt=audio.createBiquadFilter(),pEnv=gain(out,0);
-        p1.type="sine";p1.frequency.value=73.42;
-        p2.type="sine";p2.frequency.value=110.0;
-        pFlt.type="lowpass";pFlt.frequency.value=190;
-        p1.connect(pFlt);p2.connect(pFlt);pFlt.connect(pEnv);
-        if(room)pEnv.connect(room);
-        n.start(t);p1.start(t);p2.start(t);
-        introLoadBus={n,nFlt,nEnv,p1,p2,pFlt,pEnv};
+        const o1=audio.createOscillator(),o2=audio.createOscillator();
+        const flt=audio.createBiquadFilter(),env=gain(out,0);
+        o1.type="sine";o2.type="triangle";
+        o1.frequency.setValueAtTime(146.83,t);
+        o2.frequency.setValueAtTime(220.0,t);
+        flt.type="lowpass";flt.Q.value=0.8;flt.frequency.setValueAtTime(200,t);
+        o1.connect(flt);o2.connect(flt);flt.connect(env);
+        if(room)env.connect(room);
+        o1.start(t);o2.start(t);
+        introLoadBus={o1,o2,flt,env};
       }
       const u=clamp(pct);
-      introLoadBus.nFlt.frequency.setTargetAtTime(220+u*680,t,.09);
-      introLoadBus.nEnv.gain.setTargetAtTime(.08+u*.16,t,.09);
-      introLoadBus.pFlt.frequency.setTargetAtTime(170+u*280,t,.12);
-      introLoadBus.pEnv.gain.setTargetAtTime(.035+u*.075,t,.12);
+      introLoadBus.o1.frequency.setTargetAtTime(146.83+u*73.17,t,0.08);
+      introLoadBus.o2.frequency.setTargetAtTime(220.0+u*110.0,t,0.08);
+      introLoadBus.flt.frequency.setTargetAtTime(220+u*640,t,0.08);
+      introLoadBus.env.gain.setTargetAtTime(0.03+u*0.09,t,0.08);
     }catch{}
   }
   function stopIntroLoad(){
@@ -1073,9 +1067,8 @@ const jsonLd = {
     try{
       const b=introLoadBus,t=audio.currentTime;
       introLoadBus=null;
-      b.nEnv.gain.setTargetAtTime(0,t,.14);
-      b.pEnv.gain.setTargetAtTime(0,t,.14);
-      b.n.stop(t+.6);b.p1.stop(t+.6);b.p2.stop(t+.6);
+      b.env.gain.setTargetAtTime(0,t,.18);
+      b.o1.stop(t+.55);b.o2.stop(t+.55);
     }catch{}
   }
   function playIntroEnter(){
@@ -1189,40 +1182,39 @@ const jsonLd = {
     sub.start(t);body.start(t);sub.stop(t+0.82);body.stop(t+0.78);
     lastFoley=t;
   }
+  let motionOsc=null,motionFlt=null,motionGain=null,motionPan=null;
+  function ensureMotionVoice(){
+    if(motionOsc || !audio || !out)return;
+    motionOsc=audio.createOscillator();
+    motionFlt=audio.createBiquadFilter();
+    motionGain=gain(out,0);
+    motionPan=audio.createStereoPanner();
+    motionOsc.type="sine";
+    motionOsc.frequency.value=110;
+    motionFlt.type="lowpass";
+    motionFlt.Q.value=0.9;
+    motionFlt.frequency.value=180;
+    motionOsc.connect(motionFlt);
+    motionFlt.connect(motionGain);
+    motionGain.connect(motionPan);
+    motionPan.connect(out);
+    if(room)motionPan.connect(room);
+    motionOsc.start();
+  }
   function sound(p,dt){
-    if(muted || audio?.state!=="running")return;
-    const t=audio.currentTime,energy=layers.energy;
-    if(abs(p-prev)<.00001 && energy<.002 && !voice && previousBand===p)return;
-    const id=Math.min(5,Math.floor(p)),u=ease(p-id);
-    const tone=[700,1190,590,820,465,1330,640];
-    const depth=ramp(4,4.8,p)*(1-ramp(5,6,p));
-    airCut.frequency.setTargetAtTime(mix(tone[id],tone[id+1],u),t,.32);
-    bed.gain.setTargetAtTime(.82-.15*energy,t,.24);
-    textures.forEach(({band,stereo,amp},i)=>{
-      const group=groups[i*3],speed=clamp(abs(group.v)*.14);
-      const center=[360,520,245,690,160,310][id];
-      band.frequency.setTargetAtTime(center*[3.1,1,.55][i]*(1+.28*speed+.09*group.x),t,.09);
-      stereo.pan.setTargetAtTime(clamp((i-1)*.36+group.x*.26,-1,1),t,.12);
-      amp.gain.setTargetAtTime([.046,.11,.16][i]*(.5*speed+.5*abs(group.x))*layers.spread,t,.06+i*.04);
-    });
-    filter.frequency.setTargetAtTime([830,1220,345,1650,285,510][id]*(.75+energy*.42),t,.08);
-    slide.gain.setTargetAtTime([.059,.076,.1,.029,.14,.052][id]*energy,t,.06);
-    pan.pan.setTargetAtTime(.3*layers.tilt,t,.08);
-    room.gain.setTargetAtTime(.22+depth*.6,t,.14);
-    if(!reduced.matches && anim && !anim.voiced && abs(anchor-anim.from)>.45 &&
-        abs(p-anim.from)>.016 && samples){
-      anim.voiced=true;
-      playSurface(Math.min(Math.round(anim.from),anchor),Math.sign(anchor-anim.from));
-    }
-    if(voice){
-      if(drag?.held && (p-prev)*voice.dir<-.001)releaseVoice();
-      else{
-        voice.level.gain.setTargetAtTime(voice.vol*clamp(.12+energy*1.15+layers.spread*.25),t,.064);
-        voice.node.playbackRate.setTargetAtTime(voice.pitch*(.91+.16*energy),t,.09);
-        voice.at.pan.setTargetAtTime((u-.5)*.75,t,.09);
-      }
-    }
-    previousBand=energy<.002?p:-1;
+    if(muted || !audio || audio.state!=="running")return;
+    ensureMotionVoice();
+    const t=audio.currentTime;
+    const speed=clamp(Math.abs((p-prev)/Math.max(dt,0.004)),0,3);
+    const e=clamp(layers.energy*0.85+speed*0.45,0,1);
+    const freq=73.42+clamp(p/6,0,1)*110.0+speed*42.0;
+    const cutoff=160+e*520;
+    const vol=e>0.015?Math.min(0.14,e*0.16):0;
+    motionOsc.frequency.setTargetAtTime(freq,t,0.06);
+    motionFlt.frequency.setTargetAtTime(cutoff,t,0.06);
+    motionGain.gain.setTargetAtTime(vol,t,0.07);
+    motionPan.pan.setTargetAtTime(clamp(layers.tilt*0.55,-0.65,0.65),t,0.08);
+    previousBand=e<0.01?p:-1;
   }
   // Use the original instancing, logo scan, deformation curves and camera.
   // Shader variation follows individual leaves rather than screen coordinates.
