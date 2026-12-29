@@ -29,7 +29,9 @@ Treat the following under `docs/` as historical/superseded unless explicitly req
 - `docs/FINANCE_SITE_UPDATE_5.0.md` (private/separate Finance surface; excluded from public POSTLAIN storytelling)
 
 ## Section Lock Table (Single Source of Truth — no separate lock `.md`)
-Rules for every AI/agent session:
+**Owner override for Big Update / bigupdate (2026-12-29).** An explicit owner request for a Big Update activates every section S00–S06 for that update, including locked, pending and frozen paths. This supersedes section restrictions and separate design and copy approvals for in-scope work through publication. Preserve verified facts, data integrity and release checks. Default locks resume when the update ends.
+
+Default rules outside Big Updates:
 - Only edit files owned by `ACTIVE_SECTION` (plus `AGENTS.md` / `PLOG.md` / `MEMORY.md` when explicitly updating governance/status).
 - DO NOT edit files in `LOCKED` or `FROZEN` sections without explicit owner unlock in the current turn.
 - Keep `tsc --noEmit`, Biome, and `web/` build green; report *implemented*, *verified*, *deployed*, and *device-accepted* separately.
@@ -53,7 +55,7 @@ Rules for every AI/agent session:
 - No shared/global ecosystem navigation is required across sub-sites. On each public sub-site, POSTLAIN in the header returns to Main.
 - POSTLAIN ID is infrastructure, not a public product page unless owner policy changes.
 - POSTLAIN Life/Finance is private/family and must not be presented, linked, marketed or semantically indexed as a public POSTLAIN ecosystem branch.
-- User-facing copy that is new or materially revised must be shown to the owner for approval before commit/publication.
+- Outside Big Updates, user-facing copy that is new or materially revised must be shown to the owner for approval before commit/publication.
 
 ## Creative execution
 Target original Awwwards-WOTY-level craft without cloning reference brands. Use POSTLAIN truth first. Apply the current creative directive and the four-reference synthesis where documented: Aesop for contextual direction, MUJI for restraint, Apple for motion discipline, Framer for interaction grammar. Never turn these into visual skins.

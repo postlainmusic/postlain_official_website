@@ -152,3 +152,9 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 
 ## 2026-12-29 | S01_MAIN_HOME intro, layer separation and sound
 - Restored liquid preloader on Main, removed preview rail and added damped instance movement. web/public/resonance/layers-v4.mp3 is an original 7.2 s effect sprite (five synthesized Foley gestures and one filtered-air segment). Sound follows motion, preserves explicit mute and falls back to filtered texture if decoding fails.
+
+## /2026-12-29/ | Big Update · S00–S06
+- Owner mở toàn bộ phạm vi trong mỗi Big Update và giao quyền biên tập đến khi xuất bản.
+- Main giữ hình gốc, thêm quán tính theo lớp, âm ma sát và khôi phục cảnh. Trang con bỏ chờ lặp, thêm bìa phát hành, đường tải Android, giải thích LOSTPAIN và câu chuyện cá nhân.
+- Cần nghe và đo trên máy thật. Ảnh nền Launcher lấy từ APK, không phải video thao tác.
+

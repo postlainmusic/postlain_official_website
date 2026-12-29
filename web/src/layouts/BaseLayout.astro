@@ -1,10 +1,5 @@
 ---
-import { ClientRouter } from "astro:transitions";
-import AmbientField from "@/components/AmbientField.astro";
-import Curtain from "@/components/Curtain.astro";
-import OpticalDefs from "@/components/OpticalDefs.astro";
-import "@/styles/layers.css";
-
+import "@/styles/edition.css";
 interface Props {
   title: string;
   description: string;
@@ -38,12 +33,7 @@ const { title, description, canonical = "https://postlain.com/" } = Astro.props;
     <link rel="prefetch" href="/launcher/" />
     <link rel="prefetch" href="/lostpain/" />
     <link rel="prefetch" href="/about/" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/resonance/font-m.ttf" as="font" crossorigin />
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "Organization",
@@ -56,12 +46,9 @@ const { title, description, canonical = "https://postlain.com/" } = Astro.props;
         "https://music.apple.com/vn/artist/postlain/1857356536?l=vi",
       ],
     })} />
-    <ClientRouter />
+    <style is:global>@view-transition {navigation:auto}</style>
   </head>
-  <body>
-    <OpticalDefs />
-    <AmbientField />
-    <Curtain />
+  <body class={Astro.url.pathname.split("/")[1]}>
     <slot />
   </body>
 </html>
