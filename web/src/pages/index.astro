@@ -1327,33 +1327,22 @@ const jsonLd = {
     const sync=()=>{window.__POSTLAIN_LOAD_PCT__=clamp(0.05+fp*0.35+rp*0.60);};
     if(document.fonts?.ready)document.fonts.ready.then(()=>{fp=1;sync();}).catch(()=>{fp=1;sync();});
     else{fp=1;sync();}
-    const injectScript=(src,revoke)=>{
-      const engine=document.createElement("script");
-      engine.src=src;
-      engine.onload=()=>{if(revoke)URL.revokeObjectURL(src)};
-      engine.onerror=()=>{if(revoke)URL.revokeObjectURL(src);window.__resonancePreview.failed()};
-      document.body.append(engine);
-    };
     fetch("/resonance/resonance.js?surface=5").then(r=>{
-      if(!r.ok)throw new Error("load failed");
-      if(!r.body){rp=1;sync();return r.blob().then(b=>injectScript(URL.createObjectURL(b),true));}
+      if(!r.body||!r.headers.get("content-length")){rp=1;sync();return;}
       const total=Number(r.headers.get("content-length"))||520328;
       const reader=r.body.getReader();
-      const chunks=[];
       let got=0;
       const pump=()=>reader.read().then(({done,value})=>{
-        if(done){
-          rp=1;sync();
-          const blob=new Blob(chunks,{type:"text/javascript"});
-          injectScript(URL.createObjectURL(blob),true);
-          return;
-        }
-        chunks.push(value);
+        if(done){rp=1;sync();return;}
         got+=value.byteLength;rp=clamp(got/total);sync();return pump();
-      });
+      }).catch(()=>{rp=1;sync();});
       return pump();
-    }).catch(()=>{rp=1;sync();injectScript("/resonance/resonance.js?surface=5",false);});
+    }).catch(()=>{rp=1;sync();});
   }
+  const engine=document.createElement("script");
+  engine.src="/resonance/resonance.js?surface=5";
+  engine.onerror=window.__resonancePreview.failed;
+  document.body.append(engine);
 })();
     </script>
   </body>
