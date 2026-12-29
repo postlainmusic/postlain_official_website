@@ -252,7 +252,7 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
 .ray{height:49%;width:2.1%;position:absolute;bottom:50%;left:49%;transform-origin:50% 100%;transform:rotate(var(--bearing));background:linear-gradient(#fff7dd,#ffdcb4 14%,#c86d35 29%,transparent 31%);transition:transform 1.06s cubic-bezier(.2,.95,.16,1),filter .9s}
 .ray.reserved{transform:rotate(var(--bearing)) translateY(-22%);filter:brightness(1.4) drop-shadow(0 0 7px #ffc578)}
 .lostpain .alloy{visibility:hidden}
-.lostpain .theatre[data-scene="2"] .signal{transform:rotate(360deg);transition:transform 2.3s cubic-bezier(.19,.9,.3,1)}
+
 .lostpain .theatre .scene section h2{font-variant-numeric:tabular-nums;font-size:min(8.5vw,16vh)}
 .lostpain .theatre[data-scene="1"] h2{font-size:min(14vw,28vh)}
 .lostpain .theatre p+p{font-size:.82em}
@@ -403,3 +403,9 @@ ol{padding-left:1em}li{margin-bottom:1em}details{margin-top:2em}summary{cursor:p
  .launcher .theatre[data-scene="3"]{--art-height:clamp(142px,29svh,270px)}
  .launcher .theatre[data-scene="3"] .deck .scene{justify-content:flex-start;padding-top:clamp(20px,5svh,54px)}
 }
+
+.lostpain .signal{pointer-events:none;display:grid;place-items:center;isolation:isolate}
+.lostpain .signal svg{width:100%;grid-area:1/1;transition:transform 1.35s cubic-bezier(.2,.8,.2,1);transform:translateY(var(--drift)) scale(calc(.82 + var(--reach)*.14))}
+.lostpain .ember{grid-area:1/1;width:32%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#fff9df 0%,#ffc38a 5%,#e88a5038 26%,transparent);transition:transform 1.4s;transform:translateY(var(--drift)) scale(var(--reach))}
+@media(prefers-reduced-motion:no-preference){.lostpain .ember{animation:breathe-light 3.5s ease-in-out infinite alternate}}
+@keyframes breathe-light{from{opacity:.55;scale:.85}to{opacity:1;scale:1.13}}

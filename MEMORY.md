@@ -4,6 +4,9 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Continuous object transitions
+- Smooth SVG at rest, wave slices follow the rounded Console perimeter, then the frame stack rotates and opens in pairs for LOSTPAIN. Removed the terrain and radial chart. Added Console chapter entry and a black interval for the sound choice.
+
 /2026-12-29/ | Mobile install composition
 - Allow the device shadow to fall outside its frame and tighten the gap above the Android instructions after the 360 × 719 production check.
 

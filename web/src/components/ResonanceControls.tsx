@@ -192,9 +192,9 @@ export default function ResonanceControls() {
         {showChoice && (
           <motion.div
             className="intro-sound-choice"
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 0 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            exit={{ opacity: 0, y: 0, transition: { duration: 0.55, ease: "easeInOut" } }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             style={{
               position: "fixed",

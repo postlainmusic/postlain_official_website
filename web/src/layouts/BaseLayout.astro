@@ -48,8 +48,8 @@ const { title, description, canonical = "https://postlain.com/" } = Astro.props;
     <script is:inline>
       try {document.documentElement.dataset.theme=localStorage.getItem("postlain_theme")==="light"?"light":"dark"} catch {}
     </script>
-    <script is:inline defer src="/resonance/studio.js?v=7"></script>
-    <script is:inline defer src="/resonance/continuity.js?v=7"></script>
+    <script is:inline defer src="/resonance/studio.js?v=8"></script>
+    <script is:inline defer src="/resonance/continuity.js?v=8"></script>
   </head>
   <body>
     <div class:list={["edition", Astro.url.pathname.split("/")[1]]} tabindex="-1">

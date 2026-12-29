@@ -106,11 +106,11 @@
       const transforms={
         artist:portrait?'translateY(-21vh) scale(1.08)':'translateY(4vh) scale(1.24)',
         launcher:portrait?'translateY(-19vh) scale(.76)':chapter===1?'translate(-12vw,0) scale(1.1)':'translate(30vw,1vh) scale(1.08)',
-        lostpain:portrait?'translateY(-20vh) scale(1.03)':'translate(-18vw,-2vh) scale(1.45)',
+        lostpain:portrait?'translateY(-21vh) scale(.88)':'translate(-23vw,-2vh) scale(1.02)',
         about:portrait?'translateY(-18vh) scale(.9)':'translate(1vw,0) scale(1.16)'
       };
       stage.style.setProperty('--flight',transforms[kind]||'scale(.9)');
-      stage.style.setProperty('--finish',kind==='lostpain'?'sepia(.86) saturate(1.7)':kind==='artist'?'hue-rotate(38deg)':kind==='about'?'brightness(.72)':'none');
+      stage.style.setProperty('--finish',kind==='lostpain'?'saturate(.94)':kind==='artist'?'hue-rotate(38deg)':kind==='about'?'brightness(.72)':'none');
       window.dispatchEvent(new CustomEvent('postlain:flight',{detail:{source}}));
       return;
     }
@@ -147,7 +147,8 @@
       const next=document.importNode(doc.querySelector('.edition'),true);
       if(!entry){
         entry={editionKey:Date.now(),editionDepth:depth+1};
-        history.pushState(entry,'',path);
+        if(source?.hasAttribute('data-console'))scenes.set(entry.editionKey,1);
+        history.pushState(entry,'',path+(source?.hasAttribute('data-console')?'#console':''));
       }
       lastKey=entry.editionKey||0;depth=entry.editionDepth||0;
       cleanup?.();
@@ -209,7 +210,7 @@
     const a=link(e);
     if(!a || e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||a.target||a.hasAttribute('download')||a.origin!==location.origin||a.search)return;
     if(stage && !current && (stage.dataset.intro!=='done'||!stage.dataset.cur||a.closest('section')?.inert)){e.preventDefault();return}
-    if(a.hash){
+    if(a.hash && !(a.pathname==="/launcher/" && a.hash==="#console")){
       if(current && !current.classList.contains('live') && a.pathname===active && /^#muc-\d+$/.test(a.hash)){
         e.preventDefault();
         current.querySelector(a.hash)?.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
