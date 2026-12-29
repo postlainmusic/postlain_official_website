@@ -4,6 +4,10 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | 404 · Signal
+- Firecrawl: 4 trang con + privacy, terms. URL sai trả Main 200. Thêm web/public/404.html, mắt đĩa thay số 0, đường về Main, hỗ trợ giảm chuyển động.
+- Chờ xác minh bản triển khai và thiết bị. Hướng chuyển cảnh của 6 trang còn ở bước thiết kế.
+
 /2026-12-29/ | Big Update · S00–S06
 - Sửa thứ tự khởi tạo âm thanh khi quay lại và khi giảm chuyển động. Tên miền Launcher chuyển hướng tại Cloudflare.
 - Owner mở toàn bộ phạm vi trong mỗi Big Update và giao quyền biên tập đến khi xuất bản.

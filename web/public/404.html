@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060609">
+<title>404 · Không tìm thấy trang — POSTLAIN</title>
+<link rel="icon" href="/assets/brand-p-64.webp">
+<style>
+@font-face{font-family:M;src:url(/resonance/font-m.ttf);font-display:swap}
+@view-transition{navigation:auto}
+*{box-sizing:border-box}
+body{margin:0;background:#060609;color:#f7f8fc;font:500 1rem M,system-ui,sans-serif}
+main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 5vw;text-align:center;background:radial-gradient(ellipse at 50% 43%,#262334,transparent 54%)}
+figure{display:flex;align-items:center;margin:0 0 clamp(2rem,7vh,5rem);font-size:min(40vw,47vh);line-height:1;letter-spacing:-.07em;padding-right:.07em;font-weight:600}
+i{display:grid;place-items:center;position:relative;width:.76em;aspect-ratio:1;border-radius:50%;margin:0 .03em 0 .08em;box-shadow:0 0 0 1px #fff6,0 .08em .16em #0009;background:repeating-radial-gradient(#09091466 0 1px,transparent 1.4px 3px),conic-gradient(from 36deg,#0c0c13,#525773 13%,#dcdcff 17%,#38344d 21%,#090910 31%,#191924 45%,#080812 52%,#82789c 66%,#ecccbc 69%,#272836 75%,#0c0c13 92%)}
+i:before,i:after{content:"";position:absolute;border-radius:50%;aspect-ratio:1}
+i:before{width:32%;background:linear-gradient(135deg,#ffc098,#ff7043 72%);box-shadow:0 0 0 .014em #090913}
+i:after{width:4%;background:#141222}
+h1{font-size:clamp(1.45rem,3vw,3.4rem);letter-spacing:-.045em;margin:0;font-weight:500}
+a{color:inherit;display:inline-flex;align-items:center;min-height:48px;gap:.7em;margin-top:1.4rem;text-decoration:underline;text-underline-offset:.38em}
+a:focus-visible{outline:2px solid #ff9966;outline-offset:5px}
+@media(prefers-reduced-motion:no-preference){
+i{animation:turn 20s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+a span{transition:transform .35s ease}
+a:is(:hover,:focus-visible) span{transform:translateX(-.35em)}
+}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation:none}}
+</style>
+</head>
+<body>
+<main>
+<figure aria-hidden="true">4<i></i>4</figure>
+<h1 aria-label="404 — Không tìm thấy trang này.">Không tìm thấy trang này.</h1>
+<a href="/"><span aria-hidden="true">←</span> Về POSTLAIN</a>
+</main>
+</body>
+</html>

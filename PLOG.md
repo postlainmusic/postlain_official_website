@@ -159,3 +159,5 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 - Cần nghe và đo trên máy thật. Ảnh nền Launcher lấy từ APK, không phải video thao tác.
 
 - Kiểm thử quay lại phát hiện lỗi khởi tạo âm thanh trước khi mở cảnh. Đã chuyển khai báo lên đầu và tách chuyển hướng tên miền sang Cloudflare.
+
+- 2026-12-29: web/public/404.html supplies the root Pages fallback for unknown URLs. Preserve /download and Functions routes.
