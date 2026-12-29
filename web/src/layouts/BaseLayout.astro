@@ -30,10 +30,6 @@ const { title, description, canonical = "https://postlain.com/" } = Astro.props;
     <meta name="twitter:image" content="https://postlain.com/assets/brand-p.png" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/assets/brand-p-64.webp" type="image/webp" />
-    <link rel="prefetch" href="/artist/" />
-    <link rel="prefetch" href="/launcher/" />
-    <link rel="prefetch" href="/lostpain/" />
-    <link rel="prefetch" href="/about/" />
     <link rel="preload" href="/resonance/font-m.ttf" as="font" crossorigin />
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
@@ -52,7 +48,8 @@ const { title, description, canonical = "https://postlain.com/" } = Astro.props;
     <script is:inline>
       try {document.documentElement.dataset.theme=localStorage.getItem("postlain_theme")==="light"?"light":"dark"} catch {}
     </script>
-    <script is:inline defer src="/resonance/continuity.js?v=2"></script>
+    <script is:inline defer src="/resonance/studio.js?v=3"></script>
+    <script is:inline defer src="/resonance/continuity.js?v=3"></script>
   </head>
   <body>
     <div class:list={["edition", Astro.url.pathname.split("/")[1]]} tabindex="-1">

@@ -4,6 +4,11 @@
 // Role: Real-time task log for AI agents (contents in repo, not internal AI memory)
 // Read depth: 1 log (default) -> 5 logs (context shift) -> deeper logs (debugging)
 
+/2026-12-29/ | Studio · Big Update
+- Khóa liên kết Main từ HTML đến hết intro. Loader dùng một engine, font, 6 HTML, CSS, hình, metadata phiên bản, chờ âm nền khi bật. Hiệu ứng tiếp xúc stereo theo chuyển động.
+- 6 trang chuyển cảnh toàn màn hình, cuộn bên trong phần nội dung dài, điều hướng bàn phím/chạm, footer thành cảnh kết, 404 dùng hình xoắn theo con trỏ.
+- Cần kiểm tra production, âm lượng và chi phí dựng trên thiết bị thật.
+
 /2026-12-29/ | Mobile review
 - Firecrawl production: 6 routes 200, missing route 404. Main → Artist → Privacy → Main restored scene 1 in reduced motion. Launcher → Main → Launcher → Back restored scene 3, 1.0.155 · 10,49 MB. Mobile review: remove dark edges behind sticky objects, fit record, adjust spacing, prepare navigation on touch.
 - Pending physical Android FPS/audio and verified Launcher capture.

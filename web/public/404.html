@@ -4,38 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#060609">
-<title>404 · Không tìm thấy trang — POSTLAIN</title>
+<title>404 · Lạc tín hiệu — POSTLAIN</title>
+<meta name="theme-color" content="#08080e">
 <link rel="icon" href="/assets/brand-p-64.webp">
 <style>
 @font-face{font-family:M;src:url(/resonance/font-m.ttf);font-display:swap}
 @view-transition{navigation:auto}
 *{box-sizing:border-box}
-body{margin:0;background:#060609;color:#f7f8fc;font:500 1rem M,system-ui,sans-serif}
-main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 5vw;text-align:center;background:radial-gradient(ellipse at 50% 43%,#262334,transparent 54%)}
-figure{display:flex;align-items:center;margin:0 0 clamp(2rem,7vh,5rem);font-size:min(40vw,47vh);line-height:1;letter-spacing:-.07em;padding-right:.07em;font-weight:600}
-i{height:.76em;color:transparent;overflow:hidden;display:grid;place-items:center;position:relative;width:.76em;aspect-ratio:1;border-radius:50%;margin:0 .03em 0 .08em;box-shadow:0 0 0 1px #fff6,0 .08em .16em #0009;background:repeating-radial-gradient(#09091466 0 1px,transparent 1.4px 3px),conic-gradient(from 36deg,#0c0c13,#525773 13%,#dcdcff 17%,#38344d 21%,#090910 31%,#191924 45%,#080812 52%,#82789c 66%,#ecccbc 69%,#272836 75%,#0c0c13 92%)}
-i:before,i:after{content:"";position:absolute;border-radius:50%;aspect-ratio:1}
-i:before{width:32%;background:linear-gradient(135deg,#ffc098,#ff7043 72%);box-shadow:0 0 0 .014em #090913}
-i:after{width:4%;background:#141222}
-h1{font-size:clamp(1.45rem,3vw,3.4rem);letter-spacing:-.045em;margin:0;font-weight:500}
-a{color:inherit;display:inline-flex;align-items:center;min-height:48px;gap:.7em;margin-top:1.4rem;text-decoration:underline;text-underline-offset:.38em}
-a:focus-visible{outline:2px solid #ff9966;outline-offset:5px}
-@media(prefers-reduced-motion:no-preference){
-i{animation:turn 20s linear infinite}
-@keyframes turn{to{transform:rotate(1turn)}}
-a span{transition:transform .35s ease}
-a:is(:hover,:focus-visible) span{transform:translateX(-.35em)}
-}
-@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation:none}}
-@media(prefers-reduced-motion:no-preference){main:has(a:hover) i{animation-play-state:paused}}
+body{margin:0;color:#f7f6ff;background:#07070c;font:500 16px M,system-ui,sans-serif}
+main{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;place-items:center;background:radial-gradient(ellipse at 50% 43%,#32285877,transparent 61%);padding:5svh 0 7svh;isolation:isolate}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1{font-size:clamp(26px,3.6vw,76px);font-weight:500;margin:0 0 .4em;letter-spacing:-.05em}
+a{color:inherit;text-decoration:none;padding:14px;display:inline-block}
+a:focus-visible{outline:2px solid #b0a2ff}
+header{letter-spacing:.14em;font-size:13px}
+figure{font-size:min(39vw,48svh);line-height:1;letter-spacing:-.07em;display:flex;align-items:center;justify-content:space-between;margin:0;width:min(90vw,112svh);padding-right:.06em;mix-blend-mode:screen}
+figure span{background:linear-gradient(128deg,#8781b5,#fff 38%,#b0b2cd 62%,#686083);background-clip:text;color:transparent}
+figure i{color:white;font-size:13px;letter-spacing:.28em;font-style:normal}
+section{text-align:center}
+section a{border-bottom:1px solid #dad4ff80;transition:letter-spacing .45s}
+section a:hover{letter-spacing:.06em}
+@media(max-width:749px){main{padding-bottom:13svh}figure{font-size:41vw}}
 </style>
+<script defer src="/resonance/studio.js?v=3"></script>
 </head>
 <body>
 <main>
-<figure aria-hidden="true">4<i><span style="position:absolute;clip-path:inset(50%)">0</span></i>4</figure>
-<h1 aria-label="404 — Không tìm thấy trang này.">Không tìm thấy trang này.</h1>
-<a href="/"><span aria-hidden="true">←</span> Về POSTLAIN</a>
+<canvas id="rift" aria-hidden="true"></canvas>
+<header><a href="/">POSTLAIN</a></header>
+<figure aria-label="404"><span>4</span><i>0</i><span>4</span></figure>
+<section><h1>Lạc tín hiệu.</h1><a href="/">← Trở về POSTLAIN</a></section>
 </main>
 </body>
 </html>

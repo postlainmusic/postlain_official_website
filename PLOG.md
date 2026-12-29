@@ -163,3 +163,5 @@ Added D1 migration for one pseudonymous installation hash per account/platform, 
 - 2026-12-29: web/public/404.html supplies the root Pages fallback for unknown URLs. Preserve /download and Functions routes.
 
 - 2026-12-29: web/public/resonance/continuity.js manages six same-origin edition routes, shadow style isolation from Main, history restoration and the existing latest.json release checks. Static Astro pages remain direct destinations. Download, external links and Functions bypass routing.
+
+- 2026-12-29: web/public/resonance/studio.js owns projected filaments, chapter controls and scene cleanup for six editions and the 404 canvas. Native HTML remains available if scripts fail. The intro keeps underlying links inert and prepares route documents and large images before reveal.
