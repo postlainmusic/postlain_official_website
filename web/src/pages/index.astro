@@ -653,32 +653,34 @@ const jsonLd = {
         setGlow(0,.82);
         return true;
       }
-      // Phase 3 (2.0s - 3.1s): Physical Awwwards emergence with full living spectrum.
+      // Phase 3 (2.0s - 3.1s): Physical Awwwards emergence in pure monochrome (no spectrum yet).
       if(!liquid)return true;
-      setLiquidMask("none","none");
-      const e=clamp((st-2.0)/1.1);
+      const liqT=st-2.0;
+      const e=clamp(liqT/1.1);
       const spring=1-Math.pow(1-e,3)+sin(e*PI)*Math.pow(1-e,1.6)*.14;
       const sc=.68+.32*spring;
       const tz=-110*(1-ease(e));
       const rx=20*(1-ease(e));
       const op=clamp(e*1.45);
       const idle=time*.001;
+      setLiquidMask("none","grayscale(1) brightness(1.08) contrast(1.12)");
       setLiquid3D(tz,rx+sin(idle*.7)*1.8,cos(idle*.55)*2.1,sc,op);
-      setGlow(sin(e*PI)*.55,.88+e*.22);
-      liquid((st-2.0),.02+.12*ease(e),0);
+      setGlow(sin(e*PI)*.48,.88+e*.22);
+      liquid(liqT,.02+.12*ease(e),0);
       if(st<3.6){
         loader.dataset.phase="emerge";
         stage.dataset.intro="emerge";
         gateReady=false;
         return true;
       }
-      // Phase 4 (+0.5s after emerge): ENTER breathes gently below the living object.
+      // Phase 4 (+0.5s after emerge): ENTER breathes gently below the same monochrome object.
       gateReady=true;
       loader.dataset.phase="gate";
       stage.dataset.intro="gate";
       return true;
     }
-    // Phase 5: Tactile 3D touch reaction (0.62s) BEFORE loading starts.
+    const liqT=st-2.0;
+    // Phase 5: Tactile 3D touch reaction (0.62s) on the exact same object BEFORE loading starts.
     const tt=(time-touchAt)/1000;
     if(tt<.62){
       loader.dataset.phase="touch";
@@ -689,12 +691,13 @@ const jsonLd = {
       const tz=-dip*64+shimmer*14;
       const rx=touchY*dip*15;
       const ry=-touchX*dip*15;
+      setLiquidMask("none","grayscale(1) brightness("+(1.08+shimmer*.22).toFixed(2)+") contrast(1.14)");
       setLiquid3D(tz,rx,ry,sc,1);
-      setGlow(shimmer*.85,1.02+shimmer*.16);
-      if(liquid)liquid(st,.14+shimmer*.08,0);
+      setGlow(shimmer*.8,1.02+shimmer*.16);
+      if(liquid)liquid(liqT,.14+shimmer*.04,0);
       return true;
     }
-    // Phase 6: Loading 0% -> 100% begins cleanly after the touch response finishes.
+    // Phase 6: Loading 0% -> 100% seamlessly continues the SAME object and blooms spectrum.
     if(!liquid)return true;
     if(time>12000+touchAt){finishIntro();return false}
     if(!loadStart)loadStart=time;
@@ -705,9 +708,11 @@ const jsonLd = {
     if(r<1.85){
       loader.dataset.phase="loading";
       stage.dataset.intro="liquid";
+      const sat=ease(pct);
+      setLiquidMask("none",sat>=.999?"none":`grayscale(${(1-sat).toFixed(3)})`);
       setLiquid3D(0,sin(elapsed*1.2)*1.5,cos(elapsed*.9)*1.5,1+pct*.03,1);
       setGlow(.12+pct*.22,1.02+pct*.08);
-      liquid(elapsed,pct,clamp((r-.55)/1.3));
+      liquid(liqT,.14+.86*pct,clamp((r-.55)/1.3));
       if(r<0)updateIntroLoad(pct);
       else if(!enterPlayed){
         enterPlayed=true;
