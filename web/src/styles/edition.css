@@ -6,6 +6,9 @@
 * {
   box-sizing: border-box;
 }
+html {
+  scroll-behavior: smooth;
+}
 body {
   margin: 0;
   padding: 0 6vw;
@@ -13,10 +16,17 @@ body {
   color: #121a31;
   font: clamp(17px, 1.55vw, 24px) / 1.54 M, Arial, sans-serif;
   letter-spacing: -.025em;
+  overflow-x: clip;
 }
 a {
   color: inherit;
   text-underline-offset: .22em;
+  transition: opacity .28s cubic-bezier(0.22, 1, 0.36, 1), letter-spacing .35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+a:focus-visible {
+  outline: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 header,
 footer,
@@ -29,6 +39,13 @@ nav {
   padding: clamp(20px, 4vw, 55px) 0;
   font-size: clamp(14px, 1.15vw, 19px);
 }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
 header a,
 footer a,
 nav a,
@@ -40,13 +57,45 @@ header a {
   font-weight: bold;
   letter-spacing: .01em;
 }
+header a:hover,
+footer a:hover,
+nav a:hover {
+  opacity: 0.72;
+}
 header span {
-  opacity: 0.76;
+  opacity: 0.72;
 }
 footer,
 section {
-  border-top: 1px solid #80859866;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
   margin-top: 7vh;
+}
+main > nav {
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  margin-top: 4vh;
+  padding: clamp(18px, 3vw, 34px) 0;
+  justify-content: flex-start;
+  gap: 10px 28px;
+}
+main > nav a {
+  position: relative;
+  font-weight: 500;
+}
+main > nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+main > nav a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 h1,
 h2,
@@ -57,7 +106,7 @@ p {
 h1,
 h2 {
   letter-spacing: -.065em;
-  line-height: 1.05;
+  line-height: 1.03;
   text-wrap: balance;
 }
 h1 {
@@ -76,7 +125,8 @@ section {
   display: grid;
   grid-template-columns: 45% auto;
   gap: 3vw;
-  padding: 5vh 0;
+  padding: clamp(40px, 6.5vh, 84px) 0;
+  align-items: start;
 }
 .launcher,
 .artist {
@@ -148,7 +198,7 @@ section > div {
   width: 100%;
   height: auto;
   margin-bottom: 1em;
-  box-shadow: 0 2vh 4vh #0004;
+  box-shadow: 0 2.2vh 5vh rgba(0, 0, 0, 0.36);
 }
 .sleeves strong {
   display: block;
@@ -166,7 +216,7 @@ section > div {
 }
 .lead {
   font-size: clamp(26px, 4vw, 76px);
-  line-height: 1.16;
+  line-height: 1.14;
   letter-spacing: -.05em;
   max-width: 25ch;
   margin: .8em 0;
@@ -230,18 +280,37 @@ section > div {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity .78s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform .85s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
   .sleeves img,
   .download {
-    transition: transform .55s cubic-bezier(0.22, 0.8, 0.24, 1);
+    transition: transform .55s cubic-bezier(0.22, 0.8, 0.24, 1), box-shadow .55s cubic-bezier(0.22, 0.8, 0.24, 1);
   }
   .sleeves a:is(:hover, :focus-visible) img,
   .download:hover {
     transform: translateY(-6px);
   }
+  .sleeves a:is(:hover, :focus-visible) img {
+    box-shadow: 0 3vh 6.5vh rgba(0, 0, 0, 0.48);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*) {
     animation: none;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }
 .artist::before {
