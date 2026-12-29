@@ -392,7 +392,7 @@ export default function ResonanceControls() {
         style={{
           ...bareBtnStyle,
           position: "fixed",
-          left: "max(18px, 3vw)",
+          right: "max(18px, 3vw)",
           top: "max(16px, env(safe-area-inset-top))",
           zIndex: 60,
           display: "inline-flex",
