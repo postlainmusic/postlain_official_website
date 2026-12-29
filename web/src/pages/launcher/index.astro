@@ -19,7 +19,8 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
   <section><h2>Console</h2><p>Đặt điện thoại nằm ngang. Kết nối tay cầm để duyệt thư viện và chọn trò chơi đã cài.</p></section>
   <section><h2>Personal</h2><p>Cầm máy theo chiều dọc. Dùng ngón tay để tìm và mở ứng dụng hằng ngày trên màn hình chính.</p></section>
   <section><h2>Cài trên Android</h2><div><ol><li>Tải APK từ trang này và mở tệp vừa tải.</li><li>Nếu Android hỏi, cho phép trình duyệt cài ứng dụng từ nguồn này. Tắt lại quyền sau khi cài xong.</li><li>Chọn Cài đặt, sau đó mở POSTLAIN Launcher.</li></ol>
-  <details hidden id="digest"><summary>Mã kiểm tra SHA-256</summary><code></code></details></div></section>
+  <details id="digest" hidden><summary>Mã kiểm tra SHA-256</summary><code></code></details></div></section>
+  <nav><a href="/artist/">Các bản thu</a><a href="/lostpain/">LOSTPAIN</a><a href="/about/">Câu chuyện</a></nav>
   <script>
     async function release(){
       const res=await fetch("/latest.json",{cache:"no-store"});
