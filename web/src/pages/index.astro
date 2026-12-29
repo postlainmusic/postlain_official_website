@@ -583,7 +583,18 @@ const jsonLd = {
     if(e.target.closest("section a"))try{sessionStorage.setItem("postlain.scene",String(Math.round(position)))}catch{}
   });
   let intro=!restore && !reduced.matches,liquid,loadStart=0,fullAt=0,entered=false,touchAt=0,touchX=0,touchY=0,enterPlayed=false;
-  let seqStart=0,gateReady=false;
+  let seqStart=0,gateReady=false,choiceMade=!intro;
+  window.__POSTLAIN_INTRO_CHOICE__=(withSound)=>{
+    if(choiceMade)return;
+    choiceMade=true;
+    muted=!withSound;
+    try{localStorage.setItem(preference,muted?"1":"0")}catch{}
+    seqStart=0;
+    if(withSound)startAudio();
+    emit();
+    window.dispatchEvent(new CustomEvent("postlain:intro-choice",{detail:{withSound:Boolean(withSound)}}));
+    wake();
+  };
   mark.inert=true;
   function setLiquid3D(tz,rx,ry,sc,op){
     if(!liquidEl)return;
@@ -620,7 +631,7 @@ const jsonLd = {
     return Math.hypot(dx,dy)<0.22;
   }
   function enterGate(e){
-    if(!intro || entered)return;
+    if(!intro || !choiceMade || entered)return;
     if(e.type==="keydown" && !["Enter"," "].includes(e.key))return;
     if(e.target?.closest?.(".resonance-controls"))return;
     if(!gateReady){
@@ -658,6 +669,13 @@ const jsonLd = {
   function opening(time){
     if(!intro)return false;
     if(reduced.matches){finishIntro();return false}
+    if(!choiceMade){
+      loader.dataset.phase="choice";
+      stage.dataset.intro="choice";
+      setLiquid3D(-80,10,0,.82,0);
+      setGlow(0,.8);
+      return true;
+    }
     if(!seqStart)seqStart=time;
     if(!liquid && time-seqStart>5500){finishIntro();return false}
     const age=(time-seqStart)/1000;

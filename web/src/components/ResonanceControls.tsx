@@ -99,6 +99,7 @@ function SpringSwitch({ checked, isLight }: { checked: boolean; isLight: boolean
 export default function ResonanceControls() {
   const [theme, setTheme] = useState<ThemeMode>("dark");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showChoice, setShowChoice] = useState(false);
   const [audio, setAudio] = useState<AudioState>({
     active: false,
     muted: false,
@@ -107,6 +108,27 @@ export default function ResonanceControls() {
     motionEnabled: true,
   });
   const soundWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const checkChoice = () => {
+      const stage = document.querySelector("main");
+      const phase = stage?.dataset.intro;
+      setShowChoice(phase === "choice");
+    };
+    checkChoice();
+    const timer = window.setTimeout(checkChoice, 60);
+    const onChosen = () => setShowChoice(false);
+    window.addEventListener("postlain:intro-choice", onChosen);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("postlain:intro-choice", onChosen);
+    };
+  }, []);
+
+  const handleIntroChoice = useCallback((withSound: boolean) => {
+    setShowChoice(false);
+    window.__POSTLAIN_INTRO_CHOICE__?.(withSound);
+  }, []);
 
   useEffect(() => {
     const initial = getInitialTheme();
@@ -205,6 +227,82 @@ export default function ResonanceControls() {
 
   return (
     <>
+      <AnimatePresence>
+        {showChoice && (
+          <motion.div
+            className="intro-sound-choice"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 80,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "24px",
+              pointerEvents: "auto",
+              color: "#f2f3f5",
+            }}
+          >
+            <motion.button
+              type="button"
+              onClick={() => handleIntroChoice(true)}
+              whileHover={{ opacity: 1, scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: "inherit",
+                cursor: "pointer",
+                fontSize: "11px",
+                fontWeight: 500,
+                letterSpacing: "0.28em",
+                textIndent: "0.28em",
+                textTransform: "uppercase",
+                opacity: 0.78,
+                padding: "14px 10px",
+              }}
+            >
+              Sound
+            </motion.button>
+            <span
+              aria-hidden="true"
+              style={{
+                width: "3px",
+                height: "3px",
+                borderRadius: "50%",
+                background: "currentColor",
+                opacity: 0.32,
+              }}
+            />
+            <motion.button
+              type="button"
+              onClick={() => handleIntroChoice(false)}
+              whileHover={{ opacity: 0.92, scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: "inherit",
+                cursor: "pointer",
+                fontSize: "11px",
+                fontWeight: 500,
+                letterSpacing: "0.28em",
+                textIndent: "0.28em",
+                textTransform: "uppercase",
+                opacity: 0.44,
+                padding: "14px 10px",
+              }}
+            >
+              Silent
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* TOP LEFT: Minimal sound icon + icon-only spring toggle popover */}
       <div
         ref={soundWrapRef}
